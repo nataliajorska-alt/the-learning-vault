@@ -14,7 +14,8 @@ export type SpineClass =
 
 export type GiltIconName =
   | "globe" | "glass" | "translate" | "palette" | "music" | "crown"
-  | "brain" | "columns" | "trend" | "spade" | "plane" | "sheet" | "trophy";
+  | "brain" | "columns" | "trend" | "spade" | "plane" | "sheet" | "trophy"
+  | "book";
 
 /* slug → spine class (each book its own colour) — shared by Sekcje
    and the dashboard shelf strip */
@@ -32,6 +33,7 @@ export const SPINE_BY_SLUG: Record<string, SpineClass> = {
   avia: "spine-steel",
   excel: "spine-moss",
   sport: "spine-maroon",
+  lit: "spine-forest-v2",
 };
 
 export interface BookcaseVault {
@@ -183,6 +185,15 @@ export function GiltIcon({
         <svg width={size} height={size} viewBox="0 0 16 16">
           <path
             d="M5 2.5h6v3a3 3 0 0 1-6 0v-3zM4 4H2.5v1.5A2.5 2.5 0 0 0 5 8M12 4h1.5v1.5A2.5 2.5 0 0 1 11 8M8 8.5v3M5.5 13.5h5M6.5 11.5h3"
+            {...stroke}
+          />
+        </svg>
+      );
+    case "book":
+      return (
+        <svg width={size} height={size} viewBox="0 0 16 16">
+          <path
+            d="M8 4.2C6.6 3.2 4.6 2.8 2 3v9.2c2.6-.2 4.6.2 6 1.2 1.4-1 3.4-1.4 6-1.2V3c-2.6-.2-4.6.2-6 1.2zM8 4.2v9.2"
             {...stroke}
           />
         </svg>

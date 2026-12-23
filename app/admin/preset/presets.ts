@@ -13915,4 +13915,267 @@ export const PRESETS: Preset[] = [
       },
     },
   },
+
+  // ============================================================
+  // 139. Literatura: Kafka i „Proces” (nowy vault "lit")
+  // ============================================================
+  // Pierwszy preset sekcji Literatura. vaultMeta tworzy vault on-demand
+  // (ensureVault); oba presety Kafki mają te same metadane, więc kolejność
+  // importu nie ma znaczenia.
+  {
+    slug: "literatura-kafka-proces",
+    vaultSlug: "lit",
+    label: "Literatura — Kafka, „Proces” (kontekst, paraboliczność, „kafkowski”)",
+    vaultMeta: {
+      name: "Literatura",
+      icon: "BookOpen",
+      level: "Obycie",
+      color: "forest",
+      order: 15,
+    },
+    payload: {
+      title: "Kafka i „Proces”",
+      summary:
+        "Człowiek zostaje aresztowany i nigdy nie dowiaduje się za co. Najgorsze nie jest to, że system jest absurdalny, tylko to, że bohater zaczyna z nim współpracować. Kontekst, dwa poziomy czytania i słowo „kafkowski” użyte tak, jak trzeba.",
+      theory:
+        "Fabuła w pięciu zdaniach. Józef K., prokurent bankowy, w dniu trzydziestych urodzin dowiaduje się, że jest aresztowany. Nikt nie mówi za co. Co dziwniejsze, może dalej chodzić do pracy: formalnie nic się nie zmienia, a zmienia się wszystko. K. szuka sądu, adwokatów i znajomości, ale zarzutu nie pozna nigdy. W przeddzień trzydziestych pierwszych urodzin dwaj panowie wyprowadzają go do kamieniołomu i zabijają.\n\nKontekst. Franz Kafka (1883–1924) był praskim Żydem piszącym po niemiecku i prawnikiem w zakładzie ubezpieczeń od wypadków przy pracy, więc biurokrację znał od środka. „Proces” pisał od sierpnia 1914 do stycznia 1915, tuż po zerwaniu zaręczyn z Felicją Bauer. Rozmowę, która je zakończyła, przeżył jak rozprawę przed trybunałem. Powieści nie skończył, ale uwaga: zakończenie istnieje, luki są w środku.\n\nProśba o ogień. Kafka zostawił przyjacielowi, Maxowi Brodowi, polecenie spalenia nieopublikowanych papierów. Powodów możemy się domyślać: perfekcjonizm, poczucie niedokończenia, prywatność. Brod odmówił, a później twierdził, że zapowiedział to Kafce jeszcze za jego życia, więc gdyby ten naprawdę chciał ognia, powinien był wybrać innego wykonawcę. W 1925 roku wydał „Proces” i sam ułożył kolejność rozdziałów, dlatego do dziś jest ona sporna. Nie wszystko jednak zawdzięczamy Brodowi: „Wyrok”, „Przemianę” i „Kolonię karną” Kafka opublikował sam. Brod ocalił przede wszystkim powieści.\n\nPowieść paraboliczna działa na dwóch poziomach naraz. Dosłownie to historia urzędnika i dziwnego sądu. Symbolicznie to opowieść o człowieku wobec czegoś, co go osądza i z niczego się nie tłumaczy. Dlatego świat jest uproszczony, a bohater ma zamiast nazwiska literę: ma być figurą, nie portretem. Parabola to nie to samo co alegoria. W alegorii da się podstawić klucz, jak w „Folwarku zwierzęcym”, gdzie Napoleon to Stalin. W paraboli jednego klucza nie ma, jest kilka równoległych odczytań. Podobnie wielowarstwowo działa „Dżuma” Camusa.\n\nCzym jest sąd? Można go czytać jako system i biurokrację, wobec których jednostka jest bezradna. Jako sumienie i winę, która nie potrzebuje powodu. Jako Boga albo Prawo, którego nie da się poznać. Najmocniejszy jest jednak sam mechanizm: nikt K. nie zamyka, to on zaczyna żyć wyłącznie procesem. W katedrze usłyszy, że wyrok nie zapada nagle, tylko postępowanie stopniowo przechodzi w wyrok.\n\n„Kafkowski” nie znaczy „irytujący” ani „dziwny”. To sytuacja, w której działa system o regułach, których nikt ci nie wyjaśni, a ty mimo to zaczynasz się tłumaczyć. Kolejka na poczcie nie jest kafkowska. Kafkowskie jest to, że dostajesz wezwanie w sprawie, której nikt nie umie ci opisać, i od razu zaczynasz zbierać dokumenty na swoją obronę. Do tego dochodzi styl: chłodny, rzeczowy, niemal urzędniczy. Groza bierze się stąd, że absurd jest opisany tonem protokołu.\n\nCo zabrać dla siebie. Poczucie winy nie jest dowodem winy, a czasem bywa narzędziem kontroli. Zanim zaczniesz grać lepiej, sprawdź, czy ktokolwiek zna zasady tej gry. Bywa, że rozsądniej jest wstać od stołu.",
+      learningPoints: [
+        "powieść paraboliczna a alegoria",
+        "Max Brod i rękopisy",
+        "mechanizm winy bez zarzutu",
+        "co naprawdę znaczy „kafkowski”",
+      ],
+      questions: [
+        {
+          type: "abc",
+          text: "Co dzieje się z Józefem K. zaraz po aresztowaniu?",
+          options: [
+            "trafia do celi i czeka na rozprawę",
+            "ucieka z miasta i ukrywa się przed sądem",
+            "może dalej pracować i żyć prawie normalnie",
+          ],
+          correctAnswer: 2,
+          explanation:
+            "Tu jest sedno. Nikt go nie zamyka, a mimo to proces przejmuje całe jego życie. Klatkę K. w dużej mierze buduje sobie sam.",
+          skill: "fabuła i sens",
+        },
+        {
+          type: "abc",
+          text: "Czym parabola różni się od alegorii?",
+          options: [
+            "parabola opisuje fakty, a alegoria jest zmyślona",
+            "parabola dopuszcza kilka odczytań, a alegoria ma jeden klucz",
+            "parabola jest zawsze krótka, a alegoria ma formę powieści",
+          ],
+          correctAnswer: 1,
+          explanation:
+            "W „Folwarku zwierzęcym” Napoleon to Stalin i klucz pasuje. W „Procesie” sąd może być systemem, sumieniem albo Bogiem, i żadne odczytanie nie zamyka pozostałych.",
+          skill: "paraboliczność",
+        },
+        {
+          type: "abc",
+          text: "Która sytuacja jest naprawdę kafkowska?",
+          options: [
+            "zbierasz dowody na obronę w sprawie, której nikt nie umie ci wyjaśnić",
+            "stoisz godzinę w kolejce, bo w całym urzędzie działa jedno okienko",
+            "urzędnik jest nieuprzejmy i odsyła cię po pieczątkę do innego pokoju",
+          ],
+          correctAnswer: 0,
+          explanation:
+            "Kolejka i zły humor urzędnika to zwykła irytacja. Kafkowskie robi się wtedy, gdy reguł nie da się poznać, a ty i tak zaczynasz się tłumaczyć.",
+          skill: "„kafkowski”",
+        },
+        {
+          type: "fill",
+          text: "Rękopisów Kafki nie spalił jego przyjaciel, Max _____ .",
+          options: null,
+          correctAnswer: "Brod",
+          explanation:
+            "Max Brod wydał „Proces” w 1925 roku, rok po śmierci Kafki, i sam ustalił kolejność rozdziałów.",
+          skill: "Brod i rękopisy",
+        },
+        {
+          type: "fill",
+          text: "Powieść, która działa jednocześnie na poziomie dosłownym i symbolicznym, to powieść _____ (przymiotnik od słowa „parabola”).",
+          options: null,
+          correctAnswer: "paraboliczna",
+          explanation:
+            "Parabola to inaczej przypowieść. Powieść paraboliczna działa jak przypowieść rozbudowana do rozmiarów książki.",
+          skill: "paraboliczność",
+        },
+        {
+          type: "spot_error",
+          text: "Ktoś mówi: „Kafka prosił o spalenie papierów, a Brod odmówił. Gdyby nie on, nie znalibyśmy żadnego tekstu Kafki, nawet «Przemiany»”. Gdzie jest błąd?",
+          options: [
+            "Kafka nigdy nie prosił o spalenie papierów",
+            "Brod spełnił prośbę, a teksty ocalały przypadkiem",
+            "„Przemianę” Kafka wydał sam, jeszcze za życia",
+            "wszystko się zgadza",
+          ],
+          correctAnswer: 2,
+          explanation:
+            "Za życia Kafki ukazały się m.in. „Wyrok”, „Przemiana” i „Kolonia karna”. Brodowi zawdzięczamy przede wszystkim powieści: „Proces”, „Zamek” i „Amerykę”.",
+          skill: "Brod i rękopisy",
+        },
+        {
+          type: "open",
+          text: "Dlaczego „Proces” czyta się jako opowieść o winie, skoro K. nigdy nie poznaje zarzutu?",
+          options: null,
+          correctAnswer:
+            "Bo właśnie brak zarzutu uruchamia poczucie winy. K. nie ma czego odeprzeć, więc zaczyna się tłumaczyć, szukać pomocy i podporządkowywać całe życie procesowi. Wina staje się stanem, a nie skutkiem konkretnego czynu, i system nie musi używać siły.",
+          explanation:
+            "Pytanie „czy K. jest winny” prowadzi donikąd. Ciekawsze brzmi: dlaczego zachowuje się tak, jakby musiał się bronić.",
+          skill: "mechanizm winy",
+        },
+        {
+          type: "open",
+          text: "Ktoś przy stole mówi: „«Proces» jest o tym, że biurokracja jest zła”. Co odpowiesz w dwóch, trzech zdaniach?",
+          options: null,
+          correctAnswer:
+            "Biurokracja to tylko jeden poziom. „Proces” jest powieścią paraboliczną, więc sąd można czytać także jako sumienie, Boga albo lęk przed oceną. Najciekawsze jest to, że K. sam zaczyna współpracować z systemem, którego nikt mu nie wyjaśnił.",
+          explanation:
+            "Dobra odpowiedź nie wyśmiewa rozmówcy, tylko dokłada drugi poziom. To jest różnica między streszczeniem a rozmową.",
+          skill: "rozmowa",
+        },
+      ],
+      salon: {
+        short:
+          "„Proces” nie jest dla mnie książką o sądzie, tylko o człowieku, który zaczyna się tłumaczyć, zanim ktokolwiek powie mu, co zrobił. Nikt go nawet nie zamyka.",
+        expand:
+          "Jest też świetny polski wątek. Pierwszy przekład z 1936 roku podpisał Bruno Schulz, a naprawdę przetłumaczyła go jego narzeczona, Józefina Szelińska. Głośno zrobiło się o tym dopiero po latach. A cała powieść istnieje dlatego, że Max Brod odmówił spalenia papierów Kafki. Twierdził, że go o tym uprzedził, więc jeśli Kafka naprawdę chciał ognia, wybrał zły adres.",
+        trap:
+          "Nie nazywaj kafkowską zwykłej kolejki. Nie mów, że Kafka opisał totalitaryzmy XX wieku: „Proces” powstał w latach 1914–1915, przed rewolucją w Rosji i przed nazizmem. Pasuje do nich, ale nie jest o nich. I nie mów, że wszystko zawdzięczamy Brodowi, bo „Przemianę” Kafka wydał sam.",
+      },
+    },
+  },
+
+  // ============================================================
+  // 140. Literatura: „Przed prawem” — przypowieść z „Procesu”
+  // ============================================================
+  {
+    slug: "literatura-kafka-przed-prawem",
+    vaultSlug: "lit",
+    label: "Literatura — Kafka, „Przed prawem” (przypowieść z „Procesu”)",
+    vaultMeta: {
+      name: "Literatura",
+      icon: "BookOpen",
+      level: "Obycie",
+      color: "forest",
+      order: 15,
+    },
+    payload: {
+      title: "„Przed prawem”: przypowieść z „Procesu”",
+      summary:
+        "Człowiek całe życie czeka przed otwartą bramą na pozwolenie, żeby wejść. Na końcu słyszy, że była przeznaczona tylko dla niego. Najkrótsza droga do całego Kafki i jeden z najlepszych tematów do rozmowy.",
+      theory:
+        "Historia. Do Prawa prowadzi otwarta brama, a przed nią stoi strażnik. Przychodzi człowiek ze wsi i prosi, żeby go wpuścić. Strażnik odpowiada, że teraz nie może. A później? Możliwe, ale nie teraz. Kiedy człowiek zagląda do środka, strażnik się śmieje: niech spróbuje wejść mimo zakazu, ale niech wie, że dalej stoją kolejni strażnicy, każdy potężniejszy od poprzedniego. Człowiek postanawia poczekać. Czeka całe życie.\n\nFinał. Człowiek oddaje strażnikowi wszystko, co ma. Ten przyjmuje łapówki i tłumaczy, że robi to tylko po to, by człowiek nie myślał, że czegoś zaniedbał. Po latach człowiek zna nawet pchły w jego futrzanym kołnierzu. Tuż przed śmiercią, prawie ślepy, widzi blask bijący z bramy i zadaje ostatnie pytanie: dlaczego przez tyle lat nikt inny nie prosił o wejście? Bo to wejście było przeznaczone tylko dla ciebie, odpowiada strażnik. Teraz je zamknę.\n\nGdzie to jest. Kafka wydał przypowieść osobno, w 1915 roku w praskim tygodniku „Selbstwehr”, a potem w zbiorze „Lekarz wiejski”. To jedyny fragment „Procesu”, który opublikował za życia. W powieści opowiada ją Józefowi K. w katedrze kapelan więzienny, czyli człowiek należący do sądu.\n\nSymbole. Prawo to nie kodeks. Czyta się je jako sens, sprawiedliwość, Boga albo własne życie. Strażnik to autorytet, instytucja, lęk. Najważniejszy szczegół: brama jest otwarta przez cały czas. Zakaz pada, ale nikt nie egzekwuje go siłą. Wystarczy ostrzeżenie, resztę człowiek robi sam.\n\nSpór w katedrze. Najciekawsze zaczyna się po przypowieści. K. od razu ogłasza, że strażnik oszukał człowieka. Ksiądz go hamuje: nie spiesz się, o oszustwie nie ma tam ani słowa. Równie dobrze oszukany może być strażnik, bo nie zna wnętrza i sam się go boi. Można go nawet uznać za podwładnego: człowiek przyszedł z własnej woli, a strażnik musi tam stać. Ksiądz dodaje, że nie trzeba wszystkiego uważać za prawdę, wystarczy uznać to za konieczne. K. odpowiada, że w ten sposób z kłamstwa robi się porządek świata.\n\nCo zabrać dla siebie. Człowiek nie przegrywa z siłą, tylko z czekaniem. Ale nie rób z tego plakatu „bądź odważna i wchodź”. Kafka nie obiecuje, że za bramą byłoby dobrze. Pyta tylko, ile życia można przesiedzieć na stołku obok otwartych drzwi.",
+      learningPoints: [
+        "przebieg przypowieści",
+        "symbolika Prawa i strażnika",
+        "zakaz bez użycia siły",
+        "spór K. z księdzem",
+      ],
+      questions: [
+        {
+          type: "abc",
+          text: "Kto opowiada tę przypowieść Józefowi K.?",
+          options: [
+            "adwokat, który prowadzi jego sprawę",
+            "kapelan więzienny, w katedrze",
+            "malarz, który portretuje sędziów",
+          ],
+          correctAnswer: 1,
+          explanation:
+            "Ksiądz jest kapelanem więziennym, czyli należy do sądu. To ważne: przypowieść o strażniku opowiada ktoś, kto sam jest trochę strażnikiem.",
+          skill: "kontekst w powieści",
+        },
+        {
+          type: "abc",
+          text: "Co strażnik mówi o wejściu, gdy człowiek zagląda przez bramę?",
+          options: [
+            "spróbuj wejść mimo mojego zakazu, ale dalej są kolejni strażnicy",
+            "nie wejdziesz nigdy, bo Prawo nie jest dla ludzi ze wsi",
+            "wejdziesz, kiedy przyniesiesz odpowiednie dokumenty",
+          ],
+          correctAnswer: 0,
+          explanation:
+            "Pułapka jest taka: zakaz istnieje, ale jest zarazem prowokacją. Strażnik nie grozi siłą, tylko opowiada, co czeka dalej. To wystarcza.",
+          skill: "zakaz i lęk",
+        },
+        {
+          type: "abc",
+          text: "Co człowiek słyszy tuż przed śmiercią?",
+          options: [
+            "że Prawo nigdy nie istniało",
+            "że zadał niewłaściwe pytanie",
+            "że to wejście było tylko dla niego",
+          ],
+          correctAnswer: 2,
+          explanation:
+            "I zaraz potem, że brama zostanie zamknięta. Najbardziej osobista rzecz w jego życiu przepadła, bo czekał na cudzą zgodę.",
+          skill: "przebieg przypowieści",
+        },
+        {
+          type: "fill",
+          text: "Przez całe życie człowieka brama do Prawa jest _____ (jedno słowo, przymiotnik).",
+          options: null,
+          correctAnswer: "otwarta",
+          explanation:
+            "To najważniejszy szczegół tekstu. Gdyby brama była zamknięta, byłaby to historia o przemocy. Jest otwarta, więc to historia o czekaniu.",
+          skill: "symbolika",
+        },
+        {
+          type: "fill",
+          text: "Kafka włączył przypowieść do wydanego za życia zbioru „Lekarz _____ ”.",
+          options: null,
+          correctAnswer: "wiejski",
+          explanation:
+            "To jedyny fragment „Procesu”, który Kafka opublikował sam. Reszta powieści ukazała się dopiero po jego śmierci.",
+          skill: "kontekst",
+        },
+        {
+          type: "spot_error",
+          text: "Ktoś streszcza: „Strażnik siłą zatrzymuje człowieka przed zamkniętą bramą”. Co jest nie tak?",
+          options: [
+            "błędne jest tylko słowo „siłą”",
+            "błędne są oba słowa, „siłą” i „zamkniętą”",
+            "błędne jest tylko słowo „zamkniętą”",
+            "wszystko się zgadza",
+          ],
+          correctAnswer: 1,
+          explanation:
+            "Nikt nie używa siły, a brama stoi otwarta. Strażnik zakazuje i ostrzega, ale to człowiek decyduje, że poczeka.",
+          skill: "zakaz i lęk",
+        },
+        {
+          type: "open",
+          text: "Czym może być Prawo w tej przypowieści? Podaj dwa odczytania i krótko je uzasadnij.",
+          options: null,
+          correctAnswer:
+            "Na przykład: Prawo jako Bóg albo sens, bo człowiek szuka go całe życie i na końcu widzi tylko blask. Prawo jako własne życie, bo wejście było przeznaczone wyłącznie dla niego. Możliwe są też sprawiedliwość i system, do którego zwykły człowiek nie ma dostępu. Nie chodzi o kodeks.",
+          explanation:
+            "To parabola, więc nie ma jednego klucza. Liczy się to, czy odczytanie trzyma się szczegółów tekstu: otwartej bramy, blasku, wejścia dla jednej osoby.",
+          skill: "symbolika",
+        },
+        {
+          type: "open",
+          text: "K. twierdzi, że strażnik oszukał człowieka. Ksiądz się z tym nie zgadza. Wybierz stronę i podaj argument.",
+          options: null,
+          correctAnswer:
+            "Wystarczy jedno stanowisko z argumentem. Za K.: strażnik dopiero na końcu mówi, że wejście było tylko dla tego człowieka, choć wcześniej brał łapówki i kazał czekać. Za księdzem: strażnik od początku mówił, że wejście jest możliwe, ale nie teraz, nie użył siły, sam nie zna wnętrza, a człowiek czekał z własnej woli.",
+          explanation:
+            "Kafka celowo tego nie rozstrzyga. Jeśli umiesz obronić obie strony, masz gotową rozmowę na cały wieczór.",
+          skill: "spór K. z księdzem",
+        },
+      ],
+      salon: {
+        short:
+          "Człowiek całe życie czeka przed otwartą bramą na pozwolenie, a na końcu słyszy, że była tylko dla niego. Nie znam lepszej metafory przeczekania własnego życia.",
+        expand:
+          "Najbardziej lubię to, co dzieje się potem. K. od razu woła, że to oszustwo, a ksiądz pokazuje mu, że oszukany może być równie dobrze strażnik: nie zna wnętrza, sam się go boi i nie może odejść. Orson Welles otworzył tą przypowieścią swój film „Proces” z 1962 roku. A pytanie na stół jest proste: przed jaką otwartą bramą sami siedzimy na stołku?",
+        trap:
+          "Nie mów, że strażnik niczego nie zabraniał. Zakaz pada, tylko nikt nie egzekwuje go siłą. Nie tłumacz Prawa jako kodeksu. I nie zamieniaj tego w coaching: Kafka nie obiecuje, że za bramą czekałoby szczęście.",
+      },
+    },
+  },
 ];

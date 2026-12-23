@@ -45,6 +45,7 @@ const VAULT_VISUALS: Record<string, { motif: string; accent: string }> = {
   avia:      { motif: "△",  accent: "#2f4658" },
   excel:     { motif: "Σ",  accent: "#3a3a1c" },
   sport:     { motif: "Ⓢ",  accent: "#4a1414" },
+  lit:       { motif: "❦",  accent: "#1d3a25" },
 };
 
 interface SalonEntry {

@@ -46,6 +46,7 @@ const VAULT_VISUALS: Record<string, { motif: string; accent: string }> = {
   avia:      { motif: "✈",  accent: "#2a3438" },
   excel:     { motif: "fx", accent: "#2c3a22" },
   sport:     { motif: "☘",  accent: "#3a2a18" },
+  lit:       { motif: "❦",  accent: "#1d3a25" },
 };
 
 /* ---------- Page ------------------------------------------------------ */

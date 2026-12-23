@@ -31,7 +31,7 @@ function toMillis(v: unknown): number {
 
 /* shelf assignment: I — cultural; II — practical/strategy */
 const SHELF_BY_SLUG: Record<string, 1 | 2> = {
-  es: 1, wine: 1, en: 1, art: 1, music: 1, savoir: 1,
+  es: 1, wine: 1, en: 1, art: 1, music: 1, savoir: 1, lit: 1,
   phil: 2, hist: 2, econ: 2, blackjack: 2, avia: 2, excel: 2, sport: 2,
 };
 
@@ -50,6 +50,7 @@ const ICON_MAP: Record<string, GiltIconName> = {
   FileSpreadsheet: "sheet",
   Languages: "translate",
   Trophy: "trophy",
+  BookOpen: "book",
 };
 
 /* per-slug variance for natural shelving */
@@ -67,10 +68,11 @@ const VARIANCE: Record<string, { h: number; r: number }> = {
   avia:      { h: -26, r:  0 },
   excel:     { h: -16, r:  0 },
   sport:     { h: -30, r: -1.8 },
+  lit:       { h: -10, r:  0 },
 };
 
 const ROMAN_NUMERALS = [
-  "I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII",
+  "I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV","XV",
 ];
 
 const MONTHS_PL_SHORT = ["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"];

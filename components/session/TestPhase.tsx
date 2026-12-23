@@ -35,6 +35,7 @@ const VAULT_SIGIL: Record<string, { sigil: string; roman: string }> = {
   avia: { sigil: "✈", roman: "§ XI" },
   excel: { sigil: "fx", roman: "§ XII" },
   sport: { sigil: "☘", roman: "§ XIII" },
+  lit: { sigil: "❦", roman: "§ XV" },
 };
 
 function vaultSig(name: string): string {

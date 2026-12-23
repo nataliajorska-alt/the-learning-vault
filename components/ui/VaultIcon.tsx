@@ -31,6 +31,7 @@ const map: Record<string, React.ComponentType<{ className?: string }>> = {
   Languages,
   Trophy,
   Compass,
+  BookOpen,
 };
 
 export function VaultIcon({
