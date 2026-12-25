@@ -13,17 +13,23 @@ export type AiFailure = AiErrorCode | "offline" | "denied" | "aborted";
 export type AiResult<T> = { ok: true; data: T } | { ok: false; reason: AiFailure };
 
 const TIMEOUT_MS = 20_000;
-/** Ułożenie całego tematu to najdłuższe wywołanie: serwer ma na nie minutę. */
-const GENERATE_TIMEOUT_MS = 65_000;
+/** Ułożenie całego tematu to najdłuższe wywołanie: serwer ma na nie dwie minuty. */
+const GENERATE_TIMEOUT_MS = 125_000;
 
 const CODES: readonly AiErrorCode[] = [
-  "config", "credits", "limit", "timeout", "too_long", "unavailable",
+  "config", "credits", "limit", "timeout", "too_long", "refused", "unavailable",
 ];
 
-/** Powód z treści odpowiedzi, a gdy jej nie ma (np. przerwała ją sama platforma), ze statusu. */
+/** Powód z treści odpowiedzi. null, gdy treść nic nie mówi o niepowodzeniu. */
+function codeIn(body: unknown): AiErrorCode | null {
+  const code = (body as { code?: AiErrorCode } | null)?.code;
+  return code && CODES.includes(code) ? code : null;
+}
+
+/** Powód z treści, a gdy jej nie ma (np. odpowiedź przerwała sama platforma), ze statusu. */
 async function failureOf(res: Response): Promise<AiFailure> {
-  const body = (await res.json().catch(() => null)) as { code?: AiErrorCode } | null;
-  if (body?.code && CODES.includes(body.code)) return body.code;
+  const code = codeIn(await res.json().catch(() => null));
+  if (code) return code;
   if (res.status === 429) return "limit";
   if (res.status === 401 || res.status === 403) return "denied";
   if (res.status === 504) return "timeout";
@@ -55,7 +61,14 @@ async function post<T>(
       body: JSON.stringify(body),
       signal: timeout.signal,
     });
-    if (res.ok) return { ok: true, data: (await res.json()) as T };
+    if (res.ok) {
+      const data = (await res.json()) as T;
+      // Długa odpowiedź zaczyna się, zanim wiadomo, czy się uda (lib/slow-json.ts).
+      const code = codeIn(data);
+      if (!code) return { ok: true, data };
+      console.warn(`${path}: ${code}`);
+      return { ok: false, reason: code };
+    }
     const reason = await failureOf(res);
     console.warn(`${path}: HTTP ${res.status} (${reason})`);
     return { ok: false, reason };
@@ -184,9 +197,11 @@ export function generateFailureText(reason: AiFailure): string {
     case "denied":
       return "Serwer nie rozpoznał konta. Wyloguj się, zaloguj ponownie i spróbuj jeszcze raz.";
     case "timeout":
-      return "AI nie zdążyło w minutę. Skróć notatki o połowę albo podziel je na dwa tematy.";
+      return "AI nie zdążyło w dwie minuty. Skróć notatki o połowę albo podziel je na dwa tematy.";
     case "too_long":
       return "Z tych notatek wyszedł za długi temat. Podziel je na dwie części.";
+    case "refused":
+      return "Filtr bezpieczeństwa AI zatrzymał te notatki. Usuń fragment, który mógł go zaniepokoić, albo dodaj temat od zera.";
     case "credits":
       return "Na koncie Anthropic skończyły się środki. Doładuj je w konsoli Anthropic, a na razie dodaj gotową lekcję albo temat od zera.";
     case "config":

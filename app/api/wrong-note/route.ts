@@ -1,12 +1,5 @@
 import { NextResponse } from "next/server";
-import {
-  aiErrorResponse,
-  aiFailed,
-  getAnthropic,
-  jsonOf,
-  MODEL_GRADE,
-  textOf,
-} from "@/lib/anthropic";
+import { aiErrorResponse, aiFailed, askBriefly, jsonOf } from "@/lib/anthropic";
 import { requireAuth } from "@/lib/api-auth";
 import { checkRateLimit, clientKey } from "@/lib/rate-limit";
 
@@ -55,33 +48,19 @@ export async function POST(req: Request) {
   }
 
   try {
-    const response = await getAnthropic().messages.create({
-      model: MODEL_GRADE,
-      max_tokens: 220,
-      system: [
-        {
-          type: "text",
-          text: SYSTEM_PROMPT,
-          cache_control: { type: "ephemeral" },
-        },
-      ],
-      messages: [
-        {
-          role: "user",
-          content:
-            `Pytanie: ${body.question}\n` +
-            `Typ: ${body.questionType}\n` +
-            `Skill: ${body.skill ?? "brak"}\n` +
-            `Poprawna odpowiedź: ${body.modelAnswer}\n` +
-            `Odpowiedź Natalii: ${(body.userAnswer ?? "").trim() || "(brak)"}\n` +
-            `Wyjaśnienie w bazie: ${body.explanation}`,
-        },
-      ],
-    });
-
-    const feedback = String(jsonOf(textOf(response))?.feedback ?? "").trim();
+    const reply = await askBriefly(
+      "wrong-note",
+      SYSTEM_PROMPT,
+      `Pytanie: ${body.question}\n` +
+        `Typ: ${body.questionType}\n` +
+        `Skill: ${body.skill ?? "brak"}\n` +
+        `Poprawna odpowiedź: ${body.modelAnswer}\n` +
+        `Odpowiedź Natalii: ${(body.userAnswer ?? "").trim() || "(brak)"}\n` +
+        `Wyjaśnienie w bazie: ${body.explanation}`
+    );
+    const feedback = String(jsonOf(reply)?.feedback ?? "").trim();
     if (!feedback) {
-      console.error("wrong-note: nieczytelna odpowiedź modelu", response.stop_reason);
+      console.error("wrong-note: brak czytelnej uwagi");
       return aiFailed("unavailable");
     }
     return NextResponse.json({ feedback });

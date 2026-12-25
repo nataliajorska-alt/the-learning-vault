@@ -1,11 +1,5 @@
 import { NextResponse } from "next/server";
-import {
-  aiErrorResponse,
-  aiFailed,
-  getAnthropic,
-  MODEL_GRADE,
-  textOf,
-} from "@/lib/anthropic";
+import { aiErrorResponse, aiFailed, askBriefly } from "@/lib/anthropic";
 import { requireAuth } from "@/lib/api-auth";
 import { checkRateLimit, clientKey } from "@/lib/rate-limit";
 
@@ -57,25 +51,11 @@ export async function POST(req: Request) {
   const ref = body.reference ?? { short: "", expand: "", trap: "" };
 
   try {
-    const response = await getAnthropic().messages.create({
-      model: MODEL_GRADE,
-      max_tokens: 400,
-      system: [
-        {
-          type: "text",
-          text: SYSTEM_PROMPT,
-          cache_control: { type: "ephemeral" },
-        },
-      ],
-      messages: [
-        {
-          role: "user",
-          content: `Temat: ${body.topic}\n\nReferencja:\n- Krótko: ${ref.short}\n- Rozwinięcie: ${ref.expand}\n- Pułapka: ${ref.trap}\n\nWersja Natalii:\n${attempt}`,
-        },
-      ],
-    });
-
-    const feedback = textOf(response);
+    const feedback = await askBriefly(
+      "salon-feedback",
+      SYSTEM_PROMPT,
+      `Temat: ${body.topic}\n\nReferencja:\n- Krótko: ${ref.short}\n- Rozwinięcie: ${ref.expand}\n- Pułapka: ${ref.trap}\n\nWersja Natalii:\n${attempt}`
+    );
     return feedback ? NextResponse.json({ feedback }) : aiFailed("unavailable");
   } catch (err: unknown) {
     return aiErrorResponse(err, "salon-feedback");

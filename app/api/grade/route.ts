@@ -1,12 +1,5 @@
 import { NextResponse } from "next/server";
-import {
-  aiErrorResponse,
-  aiFailed,
-  getAnthropic,
-  jsonOf,
-  MODEL_GRADE,
-  textOf,
-} from "@/lib/anthropic";
+import { aiErrorResponse, aiFailed, askBriefly, jsonOf } from "@/lib/anthropic";
 import { requireAuth } from "@/lib/api-auth";
 import { checkRateLimit, clientKey } from "@/lib/rate-limit";
 
@@ -62,27 +55,14 @@ export async function POST(req: Request) {
   }
 
   try {
-    const response = await getAnthropic().messages.create({
-      model: MODEL_GRADE,
-      max_tokens: 256,
-      system: [
-        {
-          type: "text",
-          text: SYSTEM_PROMPT,
-          cache_control: { type: "ephemeral" },
-        },
-      ],
-      messages: [
-        {
-          role: "user",
-          content: `Pytanie: ${question}\nWzorcowa odpowiedź: ${modelAnswer}\nOdpowiedź użytkowniczki: ${trimmed}`,
-        },
-      ],
-    });
-
-    const parsed = jsonOf(textOf(response));
+    const reply = await askBriefly(
+      "grade",
+      SYSTEM_PROMPT,
+      `Pytanie: ${question}\nWzorcowa odpowiedź: ${modelAnswer}\nOdpowiedź użytkowniczki: ${trimmed}`
+    );
+    const parsed = jsonOf(reply);
     if (!parsed || !("verdict" in parsed)) {
-      console.error("grade: nieczytelna odpowiedź modelu", response.stop_reason);
+      console.error("grade: brak czytelnej oceny");
       return aiFailed("unavailable");
     }
     return NextResponse.json({ verdict: parsed.verdict, feedback: parsed.feedback });

@@ -10,13 +10,7 @@
  */
 
 import { NextResponse } from "next/server";
-import {
-  aiErrorResponse,
-  aiFailed,
-  getAnthropic,
-  MODEL_GRADE,
-  textOf,
-} from "@/lib/anthropic";
+import { aiErrorResponse, aiFailed, askBriefly } from "@/lib/anthropic";
 import { requireAuth } from "@/lib/api-auth";
 import { checkRateLimit, clientKey } from "@/lib/rate-limit";
 
@@ -80,25 +74,11 @@ export async function POST(req: Request) {
   ].join("\n");
 
   try {
-    const response = await getAnthropic().messages.create({
-      model: MODEL_GRADE,
-      max_tokens: 320,
-      system: [
-        {
-          type: "text",
-          text: SYSTEM_PROMPT,
-          cache_control: { type: "ephemeral" },
-        },
-      ],
-      messages: [
-        {
-          role: "user",
-          content: `Liczby minionego tygodnia:\n${facts}\n\nNapisz list.`,
-        },
-      ],
-    });
-
-    const letter = textOf(response);
+    const letter = await askBriefly(
+      "weekly-letter",
+      SYSTEM_PROMPT,
+      `Liczby minionego tygodnia:\n${facts}\n\nNapisz list.`
+    );
     return letter ? NextResponse.json({ letter }) : aiFailed("unavailable");
   } catch (err: unknown) {
     return aiErrorResponse(err, "weekly-letter");

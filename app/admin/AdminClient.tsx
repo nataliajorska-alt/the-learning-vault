@@ -258,7 +258,7 @@ function NotesStep({
               <button type="button" className="btn-primary" onClick={generate}>
                 Ułóż temat z notatek
               </button>
-              <p className="field-hint">Może to potrwać do minuty.</p>
+              <p className="field-hint">Może to potrwać do dwóch minut.</p>
             </div>
           )}
         </div>
@@ -278,7 +278,7 @@ function Working({ onCancel }: { onCancel: () => void }) {
     <div className="working">
       <p role="status">
         <b>Układam temat z notatek</b>
-        Nie zamykaj tej karty, najdłużej potrwa to minutę.
+        Nie zamykaj tej karty, najdłużej potrwa to dwie minuty.
       </p>
       <p className="num" aria-hidden>
         {seconds} s
