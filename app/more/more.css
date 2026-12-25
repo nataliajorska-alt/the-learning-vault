@@ -1,4 +1,4 @@
-/* Więcej: konto, dane i przeliczanie terminów. */
+/* Więcej: konto, dane, przeliczanie terminów i aktualizacja lekcji. */
 
 .more-nav {
   margin-bottom: 48px;
@@ -113,4 +113,106 @@
 }
 .dates-foot {
   margin-top: 26px;
+}
+
+/* --- Aktualizacja lekcji ------------------------------------------------------ */
+
+.fixes {
+  margin-top: 22px;
+  border-bottom: 1px solid var(--p-rule);
+}
+.fix {
+  border-top: 1px solid var(--p-rule);
+}
+.fix > summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 20px;
+  align-items: center;
+  gap: 0 14px;
+  min-height: 52px;
+  padding: 10px 0;
+  cursor: pointer;
+  list-style: none;
+}
+.fix > summary::-webkit-details-marker {
+  display: none;
+}
+.fix h2,
+.fix h3,
+.fix h4 {
+  font-family: var(--font-manrope), system-ui, sans-serif;
+  letter-spacing: 0;
+}
+.fix h2 {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.fix > summary:hover h2 {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.fix > summary > svg {
+  color: var(--p-soft);
+  transition: transform 160ms ease-out;
+}
+.fix[open] > summary > svg {
+  transform: rotate(180deg);
+}
+.fix-q {
+  padding: 6px 0 26px;
+}
+.fix-q + .fix-q {
+  padding-top: 20px;
+  border-top: 1px dashed var(--p-rule);
+}
+.fix h3 {
+  max-width: var(--measure);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.fix-sides {
+  display: grid;
+  gap: 16px 32px;
+  margin-top: 12px;
+}
+.fix h4 {
+  margin-bottom: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--p-soft);
+}
+.fix li {
+  padding: 7px 0 7px 26px;
+  font-size: 15px;
+  line-height: 1.45;
+  overflow-wrap: break-word;
+}
+.fix li + li {
+  border-top: 1px solid var(--p-rule);
+}
+.fix .is-right {
+  display: flex;
+  gap: 10px;
+  padding-left: 0;
+  font-weight: 600;
+}
+.fix .is-right svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--p-good);
+}
+.fix-sides p {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+@media (min-width: 768px) {
+  .fix-sides {
+    grid-template-columns: 1fr 1fr;
+  }
 }

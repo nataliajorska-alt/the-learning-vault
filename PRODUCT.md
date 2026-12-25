@@ -29,7 +29,7 @@ Trzy rzeczy naraz, których nie łączą zwykłe fiszki (wniosek): powtórka ca�
 ## Capabilities and Constraints
 
 - Next.js 14, Firebase (Google Auth i Firestore), Claude po stronie serwera. Szczegóły w `README.md`.
-- Cała nauka działa bez internetu na tematach zapisanych w urządzeniu. AI, kopia zapasowa i przeliczanie terminów wymagają sieci i mówią o tym wprost.
+- Cała nauka działa bez internetu na tematach zapisanych w urządzeniu. AI, kopia zapasowa, aktualizacja lekcji i przeliczanie terminów wymagają sieci i mówią o tym wprost.
 - Dane widzi tylko właścicielka konta (`firestore.rules`).
 - Nazwy, których się trzymamy: Dziś, Sekcje, Ucz mnie, Errata, Salon, Statystyki. Stany tematu: nowy, do powtórki, trudny, opanowany.
 
@@ -45,7 +45,7 @@ Trzy rzeczy naraz, których nie łączą zwykłe fiszki (wniosek): powtórka ca�
 1. Najpierw przypomnij sobie, potem sprawdź. Odpowiedź nigdy nie leży na wierzchu przed próbą.
 2. Zaległości nie są karą. Kolejka bierze najpilniejsze i nie każe nadrabiać wszystkiego naraz.
 3. Liczby mają się zgadzać. Lepiej powiedzieć „jeszcze nie wiadomo” niż pokazać zmyślony postęp.
-4. Nic nie ginie. Odpowiedzi zapisują się od razu, szkice zostają na urządzeniu, zmiany w terminach można cofnąć.
+4. Nic nie ginie. Odpowiedzi zapisują się od razu, szkice zostają na urządzeniu, nowe terminy i poprawki lekcji można cofnąć.
 5. Aplikacja ma się skończyć. Po sesji mówi, co dalej, i puszcza do życia.
 
 ## Accessibility & Inclusion
