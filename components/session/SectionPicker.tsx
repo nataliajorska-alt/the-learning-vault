@@ -28,7 +28,7 @@ export function SectionPicker() {
               const waiting = queueSummary(reviews.length, fresh.length);
               return (
                 <li key={v.id}>
-                  <VaultIcon name={v.icon} className="w-5 h-5 text-[#6b4a26]" />
+                  <VaultIcon name={v.icon} className="w-5 h-5 text-[color:var(--p-bronze)]" />
                   {mine.length === 0 ? (
                     <div>
                       <div className="ses-list-title">{v.name}</div>

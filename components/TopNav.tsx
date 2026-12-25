@@ -23,7 +23,7 @@ export function TopNav() {
   return (
     <header className="topbar">
       <div className="topbar-row">
-        <Link href="/" className="wordmark" aria-label="The Learning Vault, strona główna">
+        <Link href="/" className="wordmark">
           <span className="wordmark-seal" aria-hidden>
             LV
           </span>

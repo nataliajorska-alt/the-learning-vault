@@ -35,7 +35,7 @@
   width: 100%;
   table-layout: fixed;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: 12px;
   line-height: 1.2;
   color: var(--p-soft);
 }
@@ -69,7 +69,7 @@
   border-radius: 3px;
 }
 .day.is-0::before {
-  border: 1px solid rgba(60, 40, 20, 0.22);
+  border: 1px solid var(--p-rule);
 }
 .day.is-1::before {
   background: #b98d3f;
@@ -90,6 +90,9 @@
   outline-offset: 1px;
 }
 @media (min-width: 768px) {
+  .register {
+    font-size: 14px;
+  }
   .day {
     height: 30px;
   }
@@ -100,7 +103,6 @@
 }
 .register tfoot tr:last-child > * {
   height: 24px;
-  font-size: 13px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--p-ink);
@@ -125,7 +127,7 @@
 }
 .trend path {
   fill: none;
-  stroke: #8b2e1f;
+  stroke: var(--p-accent);
   stroke-width: 2;
   stroke-linejoin: round;
   stroke-linecap: round;
@@ -146,14 +148,14 @@
   top: 0;
   bottom: 0;
   width: 1px;
-  background: rgba(60, 40, 20, 0.35);
+  background: var(--p-rule);
 }
 .trend-dot {
   position: absolute;
   width: 8px;
   height: 8px;
   margin: -4px 0 0 -4px;
-  background: #8b2e1f;
+  background: var(--p-accent);
   border-radius: 50%;
   box-shadow: 0 0 0 2px #e2d6ba;
 }
@@ -205,7 +207,7 @@
   display: contents;
 }
 .ledger-facts b {
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 700;
   line-height: 1.35;
 }

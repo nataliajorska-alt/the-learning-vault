@@ -10,6 +10,7 @@
   --c-paper-100: #ecdfc4;
   --c-paper-200: #e2d6ba;
   --c-paper-300: #d4c39e;
+  --c-gold-200: #ead3a0;
   --c-gold-300: #d9b878;
   --c-gold-400: #c8a25c;
   --c-gold-500: #b8924d;
@@ -20,7 +21,7 @@
   html,
   body {
     background-color: #1b1108;
-    color: #e8dfcc;
+    color: var(--c-paper-100);
     font-family: var(--font-manrope), system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -41,9 +42,19 @@
   h2,
   h3,
   h4 {
-    font-family: var(--font-cormorant), Georgia, serif;
+    font-family: var(--serif);
     font-weight: 500;
     letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  /* Bez samotnych słówek w ostatnim wierszu. */
+  p,
+  li,
+  dd,
+  figcaption,
+  blockquote {
+    text-wrap: pretty;
   }
 
   ::selection {
@@ -104,7 +115,7 @@
 
   .btn-primary {
     color: #fbf1dc;
-    background-color: #7a1d15;
+    background-color: var(--p-accent);
     background-image: linear-gradient(180deg, rgba(255, 190, 150, 0.13), rgba(0, 0, 0, 0.2));
     border: 1px solid #b8924d;
     box-shadow: 0 6px 14px -8px rgba(0, 0, 0, 0.8);
@@ -114,18 +125,18 @@
     border-color: #d9b878;
   }
   .btn-primary:active:not(:disabled) {
-    background-color: #5f150f;
+    background-color: var(--p-accent-deep);
     box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.45);
   }
 
   .btn-ghost {
     color: var(--c-paper-100);
     background-color: transparent;
-    border: 1px solid rgba(184, 146, 77, 0.55);
+    border: 1px solid var(--d-line);
   }
   .btn-ghost:hover:not(:disabled) {
     color: var(--c-paper-50);
-    background-color: rgba(184, 146, 77, 0.12);
+    background-color: var(--d-wash);
     border-color: var(--c-gold-300);
   }
   .btn-ghost:active:not(:disabled) {

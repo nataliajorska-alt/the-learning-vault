@@ -71,10 +71,11 @@ interface Props {
 
 type Stage = "asking" | "grading" | "self" | "answered";
 
+/** Po dwukropku zawsze stoi poprawna odpowiedź albo jej uzasadnienie. */
 const VERDICT_TITLE: Record<Verdict, string> = {
-  correct: "Poprawnie",
-  partial: "Częściowo",
-  wrong: "Błędnie",
+  correct: "Tak. To samo.",
+  partial: "Częściowo. Tu jest sedno:",
+  wrong: "Nie. Tu jest sedno:",
 };
 
 export function VerdictIcon({
@@ -326,21 +327,20 @@ export function QuestionCard({
   const correctText = tidy(correctAnswerText(question));
   const explanation = tidy(question.explanation ?? "");
   // W pytaniu zamkniętym poprawna odpowiedź jest zaznaczona na liście tuż obok.
-  // Powtarzamy ją tylko tam, gdzie warto ją usłyszeć.
+  // Powtarzamy ją tam, gdzie warto ją usłyszeć, i tam, gdzie nie ma uzasadnienia.
   const showAnswer =
     question.type === "open" ||
     overruled !== null ||
     (result !== null &&
       result.verdict !== "correct" &&
-      (!isClosed(question) || speakLang !== null));
+      (!isClosed(question) || speakLang !== null || !explanation));
+  const title = !result ? "" : gaveUp ? "Tu jest sedno:" : VERDICT_TITLE[result.verdict];
 
   const announcement = !result
     ? stage === "grading"
       ? "Odpowiedź jest oceniana."
       : ""
-    : `${gaveUp ? "Odpowiedź do zapamiętania" : VERDICT_TITLE[result.verdict]}. ${
-        result.verdict === "correct" ? "" : `Poprawna odpowiedź: ${correctText}.`
-      } ${explanation}`;
+    : `${title} ${result.verdict === "correct" ? "" : `${correctText}.`} ${explanation}`;
 
   return (
     <>
@@ -538,16 +538,13 @@ export function QuestionCard({
             >
               <h2 className="ses-verdict-title">
                 {!gaveUp && <VerdictIcon verdict={result.verdict} className="w-7 h-7" />}
-                {gaveUp ? "Do zapamiętania" : VERDICT_TITLE[result.verdict]}
+                {title}
               </h2>
 
               {closeness === "accent" && (
                 <p className="ses-prose">
-                  Zaliczone, ale zwróć uwagę na pisownię: <strong>{correctText}</strong>.
+                  Zwróć tylko uwagę na pisownię: <strong>{correctText}</strong>.
                 </p>
-              )}
-              {closeness === "near" && result.verdict === "wrong" && (
-                <p className="ses-prose">Bardzo blisko, różni się tylko pisownia.</p>
               )}
               {overruled && (
                 <p className="ses-prose">
@@ -572,6 +569,10 @@ export function QuestionCard({
                     )}
                   </dd>
                 </dl>
+              )}
+
+              {closeness === "near" && result.verdict === "wrong" && (
+                <p className="ses-prose">Bardzo blisko, różni się tylko pisownia.</p>
               )}
 
               {result.feedback && !overruled && (

@@ -91,10 +91,10 @@ export function nextMilestone(streak: number): number | null {
 
 export type ErrorVerdict = "correct" | "partial" | "wrong";
 
-/** Po tylu poprawnych odpowiedziach z rzędu błąd wypada z Error Vault. */
+/** Po tylu poprawnych odpowiedziach z rzędu pytanie schodzi z Erraty. */
 export const REHAB_THRESHOLD = 3;
 
-/** Nowy stan ISTNIEJĄCEGO wpisu w Error Vault po odpowiedzi.
+/** Nowy stan istniejącego wpisu Erraty po odpowiedzi.
  *  null = bez zmian (partial jest neutralny: nie bije passy, nie zeruje). */
 export function rehabError(
   current: { correctStreak: number },

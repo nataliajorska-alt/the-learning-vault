@@ -23,7 +23,7 @@
   letter-spacing: 0;
 }
 .tool .row-sub {
-  max-width: 62ch;
+  max-width: var(--measure);
   font-size: 15px;
   line-height: 1.55;
 }
@@ -107,7 +107,7 @@
   text-decoration-color: rgba(122, 29, 21, 0.7);
 }
 .dates-sum {
-  max-width: 62ch;
+  max-width: var(--measure);
   font-size: 17px;
   line-height: 1.6;
 }

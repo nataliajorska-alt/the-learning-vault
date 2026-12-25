@@ -55,7 +55,9 @@ function Lightbox({
       aria-label={caption ?? "Powiększona ilustracja"}
       onClose={onClose}
       onClick={(e) => {
-        if (!(e.target as HTMLElement).closest("figure")) dialog.current?.close();
+        // Zawężone do okna, bo sama strona też trzyma ten obraz w <figure>.
+        const onArtwork = (e.target as Element).closest(".lightbox img, .lightbox figcaption");
+        if (!onArtwork) dialog.current?.close();
       }}
     >
       <button

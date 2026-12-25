@@ -23,11 +23,11 @@
   max-height: 640px;
 }
 .editor-title-input {
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 600;
 }
 .editor-note {
-  max-width: 60ch;
+  max-width: var(--measure);
   margin-top: -8px;
   font-size: 16px;
   line-height: 1.6;
@@ -36,7 +36,7 @@
 .editor-image {
   max-width: 100%;
   max-height: 260px;
-  border: 1px solid rgba(60, 40, 20, 0.35);
+  border: 1px solid var(--p-rule);
 }
 
 .editor-side {
@@ -51,7 +51,7 @@
   gap: 12px 16px;
   padding: 10px 20px;
   background: #1b1005;
-  border-top: 1px solid rgba(184, 146, 77, 0.3);
+  border-top: 1px solid var(--d-rule);
 }
 .editor-side .btn-primary {
   flex-shrink: 0;
@@ -209,7 +209,7 @@
 .editor-option-pick input {
   width: 22px;
   height: 22px;
-  accent-color: #1f4a2c;
+  accent-color: var(--p-good);
   cursor: pointer;
 }
 .editor-option-remove {
@@ -233,7 +233,7 @@
   border-top: 1px solid var(--d-rule);
 }
 .danger-zone p {
-  max-width: 62ch;
+  max-width: var(--measure);
   margin-bottom: 16px;
   font-size: 16px;
   line-height: 1.6;

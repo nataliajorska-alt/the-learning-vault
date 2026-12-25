@@ -200,7 +200,13 @@ export function QuestionOfDay({ topics, vaults }: { topics: Topic[]; vaults: Vau
           {answered && (
             <div className="qod-note">
               <p>
-                <b>{picked === right ? "Dobrze." : "Nie tym razem."}</b>{" "}
+                <b>
+                  {picked === right
+                    ? "Tak. To samo."
+                    : question.explanation
+                      ? "Nie. Tu jest sedno:"
+                      : "Nie."}
+                </b>{" "}
                 {question.explanation && tidy(question.explanation)}
               </p>
               {saved.note && <p className="meta mt-2">{saved.note}</p>}

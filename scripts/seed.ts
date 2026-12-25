@@ -1,9 +1,10 @@
 /**
- * Seed startowy: 12 sekcji Natalii + startowe błędy w Error Vault.
+ * Dane startowe dla prawdziwego konta: sekcje i przykładowe błędy. Zwykle niepotrzebne,
+ * bo aplikacja dodaje je sama przy pierwszym logowaniu.
  *
  * Uruchomienie:
  *   1. Skonfiguruj .env.local z FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY
- *      i SEED_USER_ID (Firebase Auth UID Natalii — pobierz z konsoli Auth po pierwszym logowaniu).
+ *      i SEED_USER_ID (Firebase Auth UID, widoczny w konsoli po pierwszym logowaniu).
  *   2. npm run seed
  */
 

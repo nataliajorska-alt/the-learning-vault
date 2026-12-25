@@ -90,7 +90,7 @@
   font-size: 17px;
   letter-spacing: 0.02em;
   white-space: nowrap;
-  color: #ead3a0;
+  color: var(--c-gold-200);
 }
 .shelf-slip {
   position: absolute;
@@ -105,7 +105,7 @@
   line-height: 24px;
   text-align: center;
   font-variant-numeric: tabular-nums;
-  color: #1d0f06;
+  color: var(--p-ink);
   background: var(--c-paper-100);
   border-radius: 2px 2px 0 0;
 }
@@ -144,7 +144,7 @@
   padding: 0 9px 9px;
   background-color: #2a180c;
   background-image: linear-gradient(180deg, #4a2c14 0%, #2a180c 10%, #1c0f07 100%);
-  border: 1px solid rgba(184, 146, 77, 0.35);
+  border: 1px solid var(--d-frame);
   border-radius: 3px;
   box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.9);
 }
@@ -248,7 +248,7 @@
     display: block;
     flex: none;
     margin: 14px 0 0;
-    color: #dcbd80;
+    color: var(--c-gold-300);
   }
   /* Ostatni tom opiera się o sąsiada, bo półka nie jest pełna. */
   .bookcase-books li.leans {

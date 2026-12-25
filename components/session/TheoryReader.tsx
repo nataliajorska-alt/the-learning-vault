@@ -219,7 +219,7 @@ export function TheoryReader({
     return (
       <div className="ses-spread is-single">
         <article className="ses-page">
-          <div className="reader mx-auto w-full max-w-[68ch]" data-size={size}>
+          <div className="reader mx-auto w-full max-w-[var(--measure)]" data-size={size}>
             {head}
             {topic.imageUrl && <Figure topic={topic} />}
             <div className="mt-6">

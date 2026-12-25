@@ -237,7 +237,18 @@ async function main() {
   const app = spawn("npx", ["next", "dev"], {
     stdio: "inherit",
     shell: process.platform === "win32",
-    env: { ...process.env, NEXT_PUBLIC_DEMO: "1" },
+    // Puste wartości wygrywają z .env.local: demo nie wyśle punktów do prawdziwego
+    // Projektu 30 ani nie zapyta prawdziwego Firebase o przykładowe konto.
+    env: {
+      ...process.env,
+      NEXT_PUBLIC_DEMO: "1",
+      FIREBASE_PROJECT_ID: "",
+      FIREBASE_CLIENT_EMAIL: "",
+      FIREBASE_PRIVATE_KEY: "",
+      ALLOWED_UIDS: "",
+      PROJEKT30_API_URL: "",
+      PROJEKT30_API_KEY: "",
+    },
   });
   await new Promise<void>((resolve) => app.on("exit", () => resolve()));
 }

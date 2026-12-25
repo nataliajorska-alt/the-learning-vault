@@ -43,7 +43,7 @@
     z-index: 40;
     display: block;
     background: #140b04;
-    border-bottom: 1px solid rgba(184, 146, 77, 0.24);
+    border-bottom: 1px solid var(--d-rule);
   }
 }
 
@@ -70,7 +70,7 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  font-family: var(--font-cormorant), Georgia, serif;
+  font-family: var(--serif);
   font-style: italic;
   font-weight: 600;
   font-size: 15px;
@@ -78,9 +78,9 @@
   background: radial-gradient(circle at 35% 30%, #e0c083, #8f6c30 70%, #4c3514);
 }
 .wordmark-text {
-  font-family: var(--font-cormorant), Georgia, serif;
+  font-family: var(--serif);
   font-style: italic;
-  font-size: 20px;
+  font-size: var(--title-s);
   line-height: 1;
   color: var(--c-paper-200);
   white-space: nowrap;
@@ -157,7 +157,7 @@
   padding: 0 14px 0 11px;
   font-size: 14px;
   color: #cbbd9d;
-  border: 1px solid rgba(184, 146, 77, 0.34);
+  border: 1px solid var(--d-line);
   border-radius: 3px;
   transition: color 150ms ease-out, border-color 150ms ease-out;
 }
@@ -167,7 +167,7 @@
 }
 .topbar-streak {
   font-size: 14px;
-  color: #b7a888;
+  color: var(--d-muted);
   white-space: nowrap;
 }
 .topbar-streak b {
@@ -182,16 +182,16 @@
   justify-content: center;
   width: 38px;
   height: 38px;
-  border: 1px solid rgba(184, 146, 77, 0.5);
+  border: 1px solid var(--d-line);
   border-radius: 50%;
-  font-family: var(--font-cormorant), Georgia, serif;
+  font-family: var(--serif);
   font-weight: 600;
-  font-size: 19px;
+  font-size: var(--title-s);
   color: var(--c-gold-300);
   transition: background-color 150ms ease-out;
 }
 .topbar-account:hover {
-  background: rgba(184, 146, 77, 0.16);
+  background: var(--d-wash);
 }
 
 /* --- Dolna nawigacja ------------------------------------------------------- */
@@ -204,7 +204,7 @@
   grid-template-columns: repeat(6, minmax(0, 1fr));
   padding: 0 4px env(safe-area-inset-bottom);
   background: #140b04;
-  border-top: 1px solid rgba(184, 146, 77, 0.3);
+  border-top: 1px solid var(--d-rule);
 }
 @media (min-width: 1024px) {
   .bottombar {
@@ -224,7 +224,7 @@
   font-weight: 500;
   line-height: 1.2;
   white-space: nowrap;
-  color: #b7a888;
+  color: var(--d-muted);
 }
 .bottombar a[aria-current="page"] {
   color: var(--c-gold-300);
@@ -267,7 +267,7 @@
   line-height: 1.45;
   color: var(--c-paper-100);
   background: #2c1d0e;
-  border: 1px solid rgba(184, 146, 77, 0.5);
+  border: 1px solid var(--d-frame);
   border-radius: 3px;
 }
 @media (min-width: 1024px) {
@@ -289,12 +289,12 @@
   font-size: 16px;
   line-height: 1.55;
   color: var(--c-paper-100);
-  background: #35140f;
+  background: var(--d-alert);
   border: 1px solid rgba(221, 116, 97, 0.5);
   border-radius: 3px;
 }
 .library-notice p {
-  max-width: 62ch;
+  max-width: var(--measure);
 }
 
 /* --- Wyszukiwarka ------------------------------------------------------------- */
@@ -307,8 +307,8 @@
   padding: 0;
   color: var(--c-paper-100);
   background: #1d130a;
-  border: 1px solid rgba(184, 146, 77, 0.45);
-  border-radius: 4px;
+  border: 1px solid var(--d-frame);
+  border-radius: 3px;
   box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.9);
 }
 .palette::backdrop {
@@ -320,13 +320,13 @@
   gap: 12px;
   padding: 6px 8px 6px 18px;
   color: var(--c-gold-300);
-  border-bottom: 1px solid rgba(184, 146, 77, 0.28);
+  border-bottom: 1px solid var(--d-rule);
 }
 .palette-field input {
   flex: 1;
   min-width: 0;
   height: 48px;
-  font-size: 18px;
+  font-size: 17px;
   color: var(--c-paper-50);
   background: transparent;
   border: 0;
@@ -335,7 +335,7 @@
   outline: none;
 }
 .palette-field input::placeholder {
-  color: #a59676;
+  color: var(--d-muted);
 }
 .palette-close {
   min-height: 44px;
@@ -349,7 +349,7 @@
 .palette-hint {
   padding: 14px 18px 6px;
   font-size: 14px;
-  color: #b7a888;
+  color: var(--d-muted);
 }
 .palette-list {
   max-height: 56vh;
@@ -367,7 +367,7 @@
   cursor: pointer;
 }
 .palette-list li[aria-selected="true"] {
-  background: rgba(184, 146, 77, 0.17);
+  background: var(--d-wash);
 }
 .palette-title {
   font-size: 16px;
@@ -375,7 +375,7 @@
 }
 .palette-sub {
   font-size: 14px;
-  color: #b7a888;
+  color: var(--d-muted);
 }
 
 @media (max-width: 640px) {

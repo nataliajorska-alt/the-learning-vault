@@ -5,21 +5,46 @@
    ============================================================ */
 
 :root {
+  --serif: var(--font-cormorant), Georgia, serif;
+  /* tytuły: pięć stopni szeryfu */
+  --title-page: clamp(38px, 4.6vw, 54px);
+  --title-xl: clamp(34px, 3.8vw, 42px);
+  --title-l: 30px;
+  --title-m: 24px;
+  --title-s: 20px;
+  --measure: 34em; /* szerokość tekstu: około 75 znaków w wierszu */
   /* papier */
   --p-ink: #2a1810;
   --p-soft: #5f4428;
-  --p-rule: rgba(60, 40, 20, 0.24);
+  --p-hint: #74593a;
+  --p-bronze: #7a4a1f;
+  --p-mid: #6f500f;
   --p-accent: #7a1d15;
-  --p-slip: #f6efdc;
+  --p-accent-deep: #5a1410;
   --p-good: #1f4a2c;
+  --p-bad: #8b2e1f;
+  --p-slip: #f6efdc;
+  --p-rule: rgba(60, 40, 20, 0.24); /* linia między wierszami */
+  --p-line: rgba(60, 40, 20, 0.55); /* obrys tego, co się klika lub wypełnia, 3:1 */
   /* ciemny pulpit */
   --d-text: #ecdfc4;
   --d-soft: #cdbf9f;
   --d-muted: #b7a888;
-  --d-rule: rgba(184, 146, 77, 0.24);
   --d-good: #9cc08a;
   --d-bad: #e58a78;
-  --serif: var(--font-cormorant), Georgia, serif;
+  --d-alert: #35140f;
+  --d-rule: rgba(184, 146, 77, 0.24);
+  --d-frame: rgba(184, 146, 77, 0.4); /* rama księgi, regału i okna */
+  --d-line: rgba(184, 146, 77, 0.65);
+  --d-wash: rgba(184, 146, 77, 0.14); /* tło po najechaniu */
+  /* aksamit */
+  --v-text: #f0dfd2;
+  --v-soft: #e0c3b8;
+}
+@media (max-width: 767px) {
+  :root {
+    --title-l: 27px;
+  }
 }
 
 /* --- Nagłówki ------------------------------------------------------------ */
@@ -32,7 +57,7 @@
   font-family: var(--serif);
   font-style: italic;
   font-weight: 500;
-  font-size: clamp(38px, 4.6vw, 54px);
+  font-size: var(--title-page);
   line-height: 1.06;
   letter-spacing: -0.015em;
   color: var(--c-paper-50);
@@ -40,7 +65,7 @@
   overflow-wrap: break-word;
 }
 .page-lead {
-  max-width: 62ch;
+  max-width: var(--measure);
   margin-top: 12px;
   font-size: 17px;
   line-height: 1.6;
@@ -70,13 +95,13 @@
   font-family: var(--serif);
   font-style: italic;
   font-weight: 500;
-  font-size: 30px;
+  font-size: var(--title-l);
   line-height: 1.15;
   letter-spacing: -0.01em;
   color: var(--c-paper-100);
 }
 .section-note {
-  max-width: 62ch;
+  max-width: var(--measure);
   margin: -10px 0 20px;
   font-size: 15px;
   line-height: 1.6;
@@ -88,9 +113,6 @@
   }
   .section {
     margin-top: 48px;
-  }
-  .section-title {
-    font-size: 27px;
   }
 }
 
@@ -186,11 +208,11 @@
 .pips i {
   width: 10px;
   height: 10px;
-  border: 1.5px solid #7a4a1f;
+  border: 1.5px solid var(--p-bronze);
   border-radius: 50%;
 }
 .pips i.is-on {
-  background: #7a4a1f;
+  background: var(--p-bronze);
 }
 
 /* --- Papier ------------------------------------------------------------------ */
@@ -227,7 +249,7 @@
 
 .slip .section-title,
 .tome .section-title {
-  color: #1d0f06;
+  color: var(--p-ink);
 }
 .slip .section-note,
 .tome .section-note,
@@ -242,7 +264,7 @@
 }
 .slip .text-link:hover,
 .tome .text-link:hover {
-  color: #4c0f0a;
+  color: var(--p-accent-deep);
 }
 .slip .tag,
 .tome .tag {
@@ -250,11 +272,11 @@
 }
 .slip .tag.is-hard,
 .tome .tag.is-hard {
-  color: #8b2e1f;
+  color: var(--p-bad);
 }
 .slip .tag.is-new,
 .tome .tag.is-new {
-  color: #6f500f;
+  color: var(--p-mid);
 }
 .slip .tag.is-due,
 .tome .tag.is-due {
@@ -266,7 +288,7 @@
 }
 .slip :focus-visible,
 .tome :focus-visible {
-  outline-color: #6b1a14;
+  outline-color: var(--p-accent);
 }
 
 /* Drugi przycisk na papierze. */
@@ -283,12 +305,12 @@
   text-align: center;
   color: var(--p-ink);
   background: var(--p-slip);
-  border: 1px solid rgba(60, 40, 20, 0.45);
+  border: 1px solid var(--p-line);
   border-radius: 3px;
   transition: border-color 140ms ease-out, background-color 140ms ease-out;
 }
 .btn-paper:hover:not(:disabled) {
-  border-color: #4c2f14;
+  border-color: var(--p-soft);
   background: #fffaf0;
 }
 .btn-paper:active:not(:disabled) {
@@ -311,7 +333,7 @@
   line-height: 1.3;
   text-align: center;
   color: #ffe9e2;
-  background: #35140f;
+  background: var(--d-alert);
   border: 1px solid #c8604d;
   border-radius: 3px;
   transition: background-color 140ms ease-out;
@@ -336,7 +358,7 @@
   .tome {
     margin-inline: 0;
     padding: 11px;
-    border: 1px solid rgba(184, 146, 77, 0.35);
+    border: 1px solid var(--d-frame);
     background-color: #2a190f;
     background-image: linear-gradient(180deg, #3b2413 0%, #2a190f 45%, #1c0f07 100%);
     box-shadow:
@@ -397,12 +419,12 @@
   position: relative;
   isolation: isolate;
   padding: 26px 24px;
-  color: #f0dfd2;
+  color: var(--v-text);
   background-color: var(--c-burgundy);
   background-image:
     radial-gradient(ellipse 60% 70% at 30% 20%, rgba(180, 70, 90, 0.22), transparent 60%),
     radial-gradient(ellipse 70% 60% at 80% 90%, rgba(20, 5, 12, 0.55), transparent 60%);
-  border: 1px solid rgba(184, 146, 77, 0.42);
+  border: 1px solid var(--d-frame);
   border-radius: 3px;
 }
 @media (min-width: 768px) {
@@ -453,6 +475,7 @@
   font-size: 14px;
   line-height: 1.45;
   color: var(--d-muted);
+  text-wrap: pretty;
 }
 .slip .row-sub,
 .tome .row-sub {
@@ -475,7 +498,7 @@
 }
 .slip .row-icon,
 .tome .row-icon {
-  color: #6b3d16;
+  color: var(--p-bronze);
 }
 
 /* --- Pola formularzy ---------------------------------------------------------------------- */
@@ -493,6 +516,7 @@
 }
 .field-hint {
   display: block;
+  max-width: var(--measure);
   margin-top: 6px;
   font-size: 14px;
   line-height: 1.5;
@@ -508,7 +532,7 @@
   line-height: 1.5;
   color: var(--c-paper-50);
   background: #150c05;
-  border: 1px solid rgba(184, 146, 77, 0.42);
+  border: 1px solid var(--d-line);
   border-radius: 3px;
   transition: border-color 140ms ease-out;
 }
@@ -542,7 +566,7 @@ select.input option {
   border-color: var(--c-gold-400);
 }
 .input::placeholder {
-  color: #a59676;
+  color: var(--d-muted);
 }
 .input:disabled {
   opacity: 0.6;
@@ -568,13 +592,13 @@ select.input option {
 }
 .slip .field-error,
 .tome .field-error {
-  color: #8b2e1f;
+  color: var(--p-bad);
 }
 .slip .input,
 .tome .input {
   color: var(--p-ink);
   background-color: var(--p-slip);
-  border-color: rgba(60, 40, 20, 0.45);
+  border-color: var(--p-line);
 }
 .slip select.input,
 .tome select.input {
@@ -582,15 +606,15 @@ select.input option {
 }
 .slip .input:hover:not(:disabled),
 .tome .input:hover:not(:disabled) {
-  border-color: #4c2f14;
+  border-color: var(--p-soft);
 }
 .slip .input::placeholder,
 .tome .input::placeholder {
-  color: #7a6040;
+  color: var(--p-hint);
 }
 .slip .input[aria-invalid="true"],
 .tome .input[aria-invalid="true"] {
-  border-color: #8b2e1f;
+  border-color: var(--p-bad);
 }
 
 /* Lista wyboru w jednym wierszu z podpisem. */
@@ -619,7 +643,7 @@ select.input option {
 .switch {
   display: inline-flex;
   flex-wrap: wrap;
-  border: 1px solid rgba(184, 146, 77, 0.42);
+  border: 1px solid var(--d-line);
   border-radius: 3px;
 }
 .switch > button,
@@ -634,7 +658,7 @@ select.input option {
   transition: color 140ms ease-out, background-color 140ms ease-out;
 }
 .switch > * + * {
-  border-left: 1px solid rgba(184, 146, 77, 0.3);
+  border-left: 1px solid var(--d-rule);
 }
 .switch > :hover {
   color: var(--c-paper-50);
@@ -660,13 +684,13 @@ select.input option {
   font-family: var(--serif);
   font-style: italic;
   font-weight: 500;
-  font-size: clamp(34px, 4.4vw, 48px);
+  font-size: var(--title-xl);
   line-height: 1.1;
   color: var(--c-paper-50);
   text-wrap: balance;
 }
 .page-message p {
-  max-width: 56ch;
+  max-width: var(--measure);
   margin-top: 14px;
   font-size: 17px;
   line-height: 1.6;
@@ -688,7 +712,7 @@ select.input option {
   color: var(--d-muted);
 }
 .empty {
-  max-width: 60ch;
+  max-width: var(--measure);
   font-size: 16px;
   line-height: 1.6;
   color: var(--d-soft);
@@ -699,7 +723,7 @@ select.input option {
   font-family: var(--serif);
   font-style: italic;
   font-weight: 500;
-  font-size: 26px;
+  font-size: var(--title-m);
   line-height: 1.2;
   color: var(--c-paper-100);
 }
@@ -711,7 +735,7 @@ select.input option {
   font-size: 15px;
   line-height: 1.55;
   color: var(--c-paper-100);
-  background: #35140f;
+  background: var(--d-alert);
   border: 1px solid rgba(221, 116, 97, 0.5);
   border-radius: 3px;
 }
@@ -731,7 +755,7 @@ select.input option {
   animation: skeleton-in 900ms ease-out 250ms backwards;
 }
 .skeleton > div {
-  background: rgba(184, 146, 77, 0.09);
+  background: var(--d-wash);
   border-radius: 3px;
 }
 @keyframes skeleton-in {
@@ -852,7 +876,7 @@ select.input option {
   box-shadow: 0 0 0 10px #1f140d, 0 0 0 11px rgba(184, 146, 77, 0.5);
 }
 .lightbox figcaption {
-  max-width: 62ch;
+  max-width: var(--measure);
   margin: 26px auto 0;
   font-size: 15px;
   line-height: 1.5;
@@ -869,7 +893,7 @@ select.input option {
   height: 44px;
   color: var(--c-paper-50);
   background: #1b1108;
-  border: 1px solid rgba(184, 146, 77, 0.6);
+  border: 1px solid var(--d-line);
   border-radius: 50%;
 }
 .lightbox-close:hover {
