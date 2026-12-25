@@ -6,7 +6,6 @@ import {
   isReviewDue,
   isTopicDue,
   reviewsOnDay,
-  reviewsWithin,
 } from "@/lib/queue";
 import { queueSummary, reviewDateLabel, topicQueueReason } from "@/lib/learning-copy";
 import type { Topic } from "@/lib/types";
@@ -91,9 +90,9 @@ describe("prognoza", () => {
     topic({ nextReview: at(8) }),
     topic({ status: "fresh", nextReview: at(1) }),
   ];
-  it("jutro i najbliższe 7 dni, bez dzisiejszych i bez nowych", () => {
+  it("liczy powtórki z danego dnia, bez dzisiejszych i bez nowych", () => {
     expect(reviewsOnDay(topics, 1, NOW)).toBe(2);
-    expect(reviewsWithin(topics, 7, NOW)).toBe(3);
+    expect(reviewsOnDay(topics, 7, NOW)).toBe(1);
   });
 });
 

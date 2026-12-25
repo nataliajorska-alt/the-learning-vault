@@ -25,7 +25,10 @@ export const metadata: Metadata = {
   description: "Osobista biblioteka: krótkie sesje z pytaniami i powtórki w dobrym momencie.",
   manifest: "/manifest.json",
   icons: {
-    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
     apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
 };
@@ -40,7 +43,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pl" className={`${cormorant.variable} ${manrope.variable}`}>
-      <body className="bg-ivory bg-grain min-h-screen">
+      <body>
         <AuthProvider>
           <AppShell>{children}</AppShell>
         </AuthProvider>

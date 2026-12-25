@@ -195,7 +195,6 @@
 
 /* --- Papier ------------------------------------------------------------------ */
 
-.on-paper,
 .slip,
 .tome-spread {
   position: relative;
@@ -478,16 +477,6 @@
 .tome .row-icon {
   color: #6b3d16;
 }
-.row-end {
-  flex: none;
-  font-size: 14px;
-  color: var(--d-muted);
-  text-align: right;
-}
-.slip .row-end,
-.tome .row-end {
-  color: var(--p-soft);
-}
 
 /* --- Pola formularzy ---------------------------------------------------------------------- */
 
@@ -726,10 +715,6 @@ select.input option {
   border: 1px solid rgba(221, 116, 97, 0.5);
   border-radius: 3px;
 }
-.alert.is-ok {
-  background: #14261a;
-  border-color: rgba(156, 192, 138, 0.5);
-}
 
 @media (max-width: 519px) {
   .actions > .btn-primary,
@@ -833,4 +818,60 @@ select.input option {
 }
 .fold > .rows {
   margin-bottom: 24px;
+}
+
+/* --- Powiększona ilustracja ---------------------------------------------------- */
+
+.lightbox {
+  width: 100vw;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  padding: 24px;
+  color: var(--c-paper-200);
+  background: transparent;
+  border: 0;
+}
+.lightbox[open] {
+  display: grid;
+  place-items: center;
+}
+.lightbox::backdrop {
+  background: rgba(10, 6, 3, 0.92);
+}
+.lightbox figure {
+  max-width: min(1080px, 100%);
+}
+.lightbox img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100vh - 150px);
+  max-height: calc(100dvh - 150px);
+  margin: 0 auto;
+  box-shadow: 0 0 0 10px #1f140d, 0 0 0 11px rgba(184, 146, 77, 0.5);
+}
+.lightbox figcaption {
+  max-width: 62ch;
+  margin: 26px auto 0;
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: center;
+}
+.lightbox-close {
+  position: absolute;
+  top: calc(16px + env(safe-area-inset-top));
+  right: 16px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--c-paper-50);
+  background: #1b1108;
+  border: 1px solid rgba(184, 146, 77, 0.6);
+  border-radius: 50%;
+}
+.lightbox-close:hover {
+  background: #33210f;
 }

@@ -15,7 +15,7 @@ import {
   signOut as fbSignOut,
   type User,
 } from "firebase/auth";
-import { DEMO, getFirebase, googleProvider } from "./firebase";
+import { getFirebase, googleProvider } from "./firebase";
 
 interface AuthState {
   user: User | null;
@@ -46,7 +46,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   async function signIn() {
     const { auth } = getFirebase();
-    if (DEMO) {
+    if (process.env.NEXT_PUBLIC_DEMO === "1") {
       // Emulator przyjmuje taki „token" zamiast okna Google.
       await signInWithCredential(
         auth,

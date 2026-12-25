@@ -14,11 +14,9 @@ import {
   type Firestore,
 } from "firebase/firestore";
 
-/** Tryb demo (`npm run demo`): lokalny emulator Firebase z przykładowymi danymi.
- *  Bez tej zmiennej w środowisku budowania ten kod w ogóle nie trafia do paczki. */
-export const DEMO = process.env.NEXT_PUBLIC_DEMO === "1";
-
-const firebaseConfig = DEMO
+// Tryb demo (`npm run demo`) łączy się z lokalnym emulatorem Firebase. Warunek jest
+// wszędzie wpisany wprost, bo tylko wtedy kod demo wypada ze zwykłej paczki.
+const firebaseConfig = process.env.NEXT_PUBLIC_DEMO === "1"
   ? {
       apiKey: "demo-key",
       authDomain: "demo-learning-vault.firebaseapp.com",
@@ -38,7 +36,7 @@ let auth: Auth | null = null;
 let db: Firestore | null = null;
 
 function makeDb(app: FirebaseApp): Firestore {
-  // Browser only — enable IndexedDB persistence so reads + writes work offline.
+  // Tylko w przeglądarce: kopia w IndexedDB, żeby odczyt i zapis działały bez sieci.
   if (typeof window !== "undefined") {
     try {
       return initializeFirestore(app, {
@@ -47,7 +45,7 @@ function makeDb(app: FirebaseApp): Firestore {
         }),
       });
     } catch {
-      // Already initialized (e.g. HMR) — fall back to existing instance.
+      // Baza już działa, na przykład po przeładowaniu modułu w trybie deweloperskim.
       return getFirestore(app);
     }
   }
@@ -59,7 +57,7 @@ export function getFirebase() {
     app = getApps().length ? getApp() : initializeApp(firebaseConfig);
     auth = getAuth(app);
     db = makeDb(app);
-    if (DEMO && typeof window !== "undefined") {
+    if (process.env.NEXT_PUBLIC_DEMO === "1" && typeof window !== "undefined") {
       connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
       connectFirestoreEmulator(db, "127.0.0.1", 8085);
     }

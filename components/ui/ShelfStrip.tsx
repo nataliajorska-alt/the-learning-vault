@@ -19,7 +19,7 @@ export interface ShelfStripVault {
 export function ShelfStrip({ vaults }: { vaults: ShelfStripVault[] }) {
   return (
     <div className="shelf">
-      <ul className="shelf-row hide-scrollbar">
+      <ul className="shelf-row">
         {vaults.map((v, i) => (
           <li key={v.id}>
             <Link
@@ -45,7 +45,7 @@ export function ShelfStrip({ vaults }: { vaults: ShelfStripVault[] }) {
           </li>
         ))}
       </ul>
-      <div className="shelf-plank tex-desk" aria-hidden />
+      <div className="shelf-plank" aria-hidden />
     </div>
   );
 }

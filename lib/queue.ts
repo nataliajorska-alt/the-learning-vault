@@ -97,19 +97,6 @@ export function reviewsOnDay(
     .length;
 }
 
-/** Powtórki od jutra do `days` dni włącznie. */
-export function reviewsWithin(
-  topics: readonly Topic[],
-  days: number,
-  now = Date.now()
-): number {
-  return topics.filter((t) => {
-    if (isNew(t)) return false;
-    const d = daysFromToday(t.nextReview, now);
-    return d >= 1 && d <= days;
-  }).length;
-}
-
 export type DisplayStatus = "new" | "due" | "hard" | "scheduled" | "mastered";
 
 /** Stan do pokazania na karcie. Zapisany `status: "due"` znaczy tylko „w toku",

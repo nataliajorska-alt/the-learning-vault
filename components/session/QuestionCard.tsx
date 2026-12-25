@@ -568,11 +568,7 @@ export function QuestionCard({
                   <dd className={question.type === "open" ? "is-model" : ""}>
                     {correctText}
                     {speakLang && question.type !== "open" && (
-                      <SpeakButton
-                        text={correctText}
-                        lang={speakLang}
-                        className="inline-flex items-center justify-center w-11 h-11 -my-3 align-middle text-[#5f4428] hover:text-[#2a1810]"
-                      />
+                      <SpeakButton text={correctText} lang={speakLang} />
                     )}
                   </dd>
                 </dl>
