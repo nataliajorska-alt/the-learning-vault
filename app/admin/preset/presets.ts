@@ -1,4 +1,4 @@
-import type { SuggestionPayload } from "@/lib/firestore-data";
+import type { TopicPayload } from "@/lib/topic-draft";
 import type { VaultColor } from "@/lib/types";
 
 export interface Preset {
@@ -8,13 +8,12 @@ export interface Preset {
   vaultSlug: string;
   /** krótka etykieta na liście */
   label: string;
-  /** payload do commitSuggestion */
-  payload: SuggestionPayload;
+  /** treść lekcji, zapisywana przez createTopic */
+  payload: TopicPayload;
   /**
-   * Opcjonalne metadane vaulta — używane tylko gdy preset wprowadza nowy
-   * vaultSlug, którego user jeszcze nie ma w swojej kolekcji. Wtedy
-   * PresetClient wywołuje ensureVault z tymi danymi i tworzy sekcję
-   * on-demand, bez konieczności re-seedowania.
+   * Dane sekcji, potrzebne tylko wtedy, gdy lekcja wprowadza nowy vaultSlug,
+   * którego nie ma w zestawie startowym (lib/starter-library.ts). Sekcja
+   * powstaje razem z dodawaną lekcją.
    */
   vaultMeta?: {
     name: string;
@@ -2349,10 +2348,10 @@ export const PRESETS: Preset[] = [
             "Pasma górskie i grupy wysp z „the\" (The Alps, The Himalayas, The Bahamas). Pojedyncze szczyty bez (Mount Everest).",
         },
         {
-          type: "fill",
+          type: "abc",
           text: "„I go to _____ school\" (jestem uczniem — funkcja, nie budynek).",
-          options: null,
-          correctAnswer: "",
+          options: ["the", "a", "nic, zero article"],
+          correctAnswer: 2,
           explanation:
             "Zero article, gdy mówimy o funkcji instytucji. „The school was renovated\" wymagałoby „the\" — wtedy mówimy o konkretnym budynku.",
         },

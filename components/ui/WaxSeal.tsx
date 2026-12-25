@@ -2,7 +2,7 @@
 
 import { useId } from "react";
 
-export type WaxTone = "oxblood" | "burgundy" | "umber" | "gold";
+type WaxTone = "oxblood" | "gold";
 
 const PALETTES: Record<
   WaxTone,
@@ -15,21 +15,7 @@ const PALETTES: Record<
     shadow: "#1a0403",
     shape: "49% 51% 52% 48% / 51% 47% 53% 49%",
   },
-  burgundy: {
-    hi: "#7a2030",
-    mid: "#52111d",
-    lo: "#2c0810",
-    shadow: "#160405",
-    shape: "52% 48% 49% 51% / 48% 52% 50% 50%",
-  },
-  umber: {
-    hi: "#a35424",
-    mid: "#723817",
-    lo: "#3e1c0a",
-    shadow: "#170a04",
-    shape: "50% 50% 53% 47% / 53% 49% 51% 47%",
-  },
-  // złoty lak — zarezerwowany dla momentu przejścia tematu w "mastered"
+  // złoty lak tylko wtedy, gdy temat właśnie przeszedł do opanowanych
   gold: {
     hi: "#d9b878",
     mid: "#a8823f",
@@ -55,7 +41,6 @@ export function WaxSeal({
   const p = PALETTES[tone];
   const seedId = useId().replace(/[^a-zA-Z0-9]/g, "");
   const monoSize = size * 0.42;
-  const ornSize = size * 0.1;
 
   return (
     <div
@@ -79,7 +64,7 @@ export function WaxSeal({
             "inset 0 2px 3px rgba(255,180,150,0.32), inset 0 -4px 8px rgba(0,0,0,0.55), inset 3px 0 6px rgba(0,0,0,0.25), inset -2px 0 4px rgba(255,180,140,0.10)",
         }}
       >
-        {/* drip */}
+        {/* kropla */}
         <div
           className="absolute"
           style={{
@@ -95,7 +80,7 @@ export function WaxSeal({
             zIndex: -1,
           }}
         />
-        {/* splatter bead */}
+        {/* odprysk */}
         <div
           className="absolute"
           style={{
@@ -108,7 +93,7 @@ export function WaxSeal({
             boxShadow: "inset 0 -1px 1px rgba(0,0,0,0.5)",
           }}
         />
-        {/* speckled noise */}
+        {/* ziarno */}
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
@@ -118,7 +103,7 @@ export function WaxSeal({
             opacity: 0.55,
           }}
         />
-        {/* debossed inner ring */}
+        {/* wciśnięty pierścień */}
         <div
           className="absolute"
           style={{
@@ -129,7 +114,7 @@ export function WaxSeal({
             border: "0.5px solid rgba(0,0,0,0.25)",
           }}
         />
-        {/* outer rim */}
+        {/* brzeg */}
         <div
           className="absolute"
           style={{
@@ -139,7 +124,7 @@ export function WaxSeal({
             boxShadow: "inset 0 0 0 0.5px rgba(255,180,150,0.12)",
           }}
         />
-        {/* sheen */}
+        {/* połysk */}
         <div
           className="absolute pointer-events-none"
           style={{
@@ -149,40 +134,7 @@ export function WaxSeal({
               "radial-gradient(ellipse 55% 40% at 30% 18%, rgba(255,210,180,0.35), transparent 60%)",
           }}
         />
-        {/* ornament stars */}
-        <span
-          className="absolute font-display"
-          style={{
-            left: size * 0.18,
-            top: "50%",
-            transform: "translateY(-50%)",
-            color: p.shadow,
-            fontSize: ornSize,
-            opacity: 0.7,
-            textShadow:
-              "0 -0.5px 0 rgba(255,180,150,0.25), 0 0.5px 0 rgba(0,0,0,0.4)",
-            lineHeight: 1,
-          }}
-        >
-          ✦
-        </span>
-        <span
-          className="absolute font-display"
-          style={{
-            right: size * 0.18,
-            top: "50%",
-            transform: "translateY(-50%)",
-            color: p.shadow,
-            fontSize: ornSize,
-            opacity: 0.7,
-            textShadow:
-              "0 -0.5px 0 rgba(255,180,150,0.25), 0 0.5px 0 rgba(0,0,0,0.4)",
-            lineHeight: 1,
-          }}
-        >
-          ✦
-        </span>
-        {/* debossed monogram */}
+        {/* wciśnięty monogram */}
         <span
           className="relative"
           style={{

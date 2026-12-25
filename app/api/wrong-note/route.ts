@@ -1,5 +1,12 @@
 import { NextResponse } from "next/server";
-import { getAnthropic, MODEL_GRADE } from "@/lib/anthropic";
+import {
+  aiErrorResponse,
+  aiFailed,
+  getAnthropic,
+  jsonOf,
+  MODEL_GRADE,
+  textOf,
+} from "@/lib/anthropic";
 import { requireAuth } from "@/lib/api-auth";
 import { checkRateLimit, clientKey } from "@/lib/rate-limit";
 
@@ -47,10 +54,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Missing fields" }, { status: 400 });
   }
 
-  const client = getAnthropic();
-
   try {
-    const response = await client.messages.create({
+    const response = await getAnthropic().messages.create({
       model: MODEL_GRADE,
       max_tokens: 220,
       system: [
@@ -74,41 +79,13 @@ export async function POST(req: Request) {
       ],
     });
 
-    const textBlock = response.content.find((b) => b.type === "text");
-    if (!textBlock || textBlock.type !== "text") {
-      return NextResponse.json({ error: "Brak tekstu" }, { status: 502 });
+    const feedback = String(jsonOf(textOf(response))?.feedback ?? "").trim();
+    if (!feedback) {
+      console.error("wrong-note: nieczytelna odpowiedź modelu", response.stop_reason);
+      return aiFailed("unavailable");
     }
-
-    const parsed = extractJson(textBlock.text);
-    if (!parsed || typeof parsed !== "object" || !("feedback" in parsed)) {
-      return NextResponse.json(
-        { error: "Nieparsowalna odpowiedź", raw: textBlock.text },
-        { status: 502 }
-      );
-    }
-
-    const feedback = String((parsed as { feedback: unknown }).feedback ?? "").trim();
     return NextResponse.json({ feedback });
   } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : String(err);
-    console.error("wrong-note failed", err);
-    return NextResponse.json({ error: msg }, { status: 500 });
-  }
-}
-
-function extractJson(text: string): unknown {
-  const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/);
-  const raw = (fenced ? fenced[1] : text).trim();
-  try {
-    return JSON.parse(raw);
-  } catch {
-    const first = raw.indexOf("{");
-    const last = raw.lastIndexOf("}");
-    if (first === -1 || last === -1) return null;
-    try {
-      return JSON.parse(raw.slice(first, last + 1));
-    } catch {
-      return null;
-    }
+    return aiErrorResponse(err, "wrong-note");
   }
 }

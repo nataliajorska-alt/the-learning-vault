@@ -1,52 +1,49 @@
 import type { Metadata, Viewport } from "next";
+import { Cormorant_Garamond, Manrope } from "next/font/google";
 import "./globals.css";
+import "@/components/page.css";
 import { AuthProvider } from "@/lib/auth-context";
 import { AppShell } from "@/components/AppShell";
 
+// Czcionki idą z tej samej domeny co aplikacja: bez drugiego połączenia,
+// bez skoku tekstu i dostępne także bez internetu.
+const cormorant = Cormorant_Garamond({
+  subsets: ["latin", "latin-ext"],
+  weight: ["500", "600"],
+  style: ["normal", "italic"],
+  variable: "--font-cormorant",
+  display: "swap",
+});
+const manrope = Manrope({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-manrope",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "The Learning Vault",
-  description: "Aktywna nauka. Bez zakuwania. Old money po cichu.",
+  description: "Osobista biblioteka: krótkie sesje z pytaniami i powtórki w dobrym momencie.",
   manifest: "/manifest.json",
   icons: {
-    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
     apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#120A04",
+  themeColor: "#140B04",
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pl">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600;1,700&family=Manrope:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
-          rel="stylesheet"
-        />
-      </head>
-      <body
-        className="bg-ivory bg-grain min-h-screen"
-        style={
-          {
-            ["--font-cormorant" as string]: "'Cormorant Garamond', Georgia, serif",
-            ["--font-manrope" as string]: "'Manrope', system-ui, sans-serif",
-          } as React.CSSProperties
-        }
-      >
+    <html lang="pl" className={`${cormorant.variable} ${manrope.variable}`}>
+      <body>
         <AuthProvider>
           <AppShell>{children}</AppShell>
         </AuthProvider>

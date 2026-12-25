@@ -1,0 +1,915 @@
+/* ============================================================
+   Sesja nauki i powtórka Erraty.
+   Komputer: rozkładówka w drewnianej ramie, po lewej pytanie,
+   po prawej notatka. Telefon: jedna kartka od krawędzi do krawędzi.
+   ============================================================ */
+
+.ses {
+  --ses-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* --- Pasek u góry ----------------------------------------------------- */
+
+.ses-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: #120a04;
+  border-bottom: 1px solid var(--d-rule);
+}
+
+.ses-bar-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  max-width: 1184px;
+  margin: 0 auto;
+  padding: 6px 16px 6px 8px;
+  min-height: 56px;
+}
+
+.ses-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: var(--c-paper-300);
+  border-radius: 3px;
+  transition: color 160ms ease-out, background-color 160ms ease-out;
+}
+.ses-close:hover {
+  color: var(--c-paper-50);
+  background: var(--d-wash);
+}
+
+.ses-bar-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: var(--title-s);
+  line-height: 1.2;
+  color: var(--c-paper-100);
+}
+.ses-bar-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--d-muted);
+}
+
+.ses-count {
+  text-align: right;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--c-gold-300);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ses-clock {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--d-muted);
+}
+
+/* Postęp: kształt mówi to samo co kolor (pełna, niższa, pusta w środku). */
+.ses-progress {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  max-width: 1184px;
+  height: 7px;
+  margin: 0 auto;
+  padding: 0 16px;
+  transform: translateY(1px);
+}
+.ses-seg {
+  flex: 1;
+  height: 3px;
+  background: var(--d-frame);
+}
+.ses-seg.is-current {
+  height: 5px;
+  background: var(--c-gold-300);
+}
+.ses-seg.is-correct {
+  height: 7px;
+  background: #86a873;
+}
+.ses-seg.is-partial {
+  height: 5px;
+  background: #d9b878;
+}
+.ses-seg.is-wrong {
+  height: 7px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px #dd7461;
+}
+
+/* --- Księga ------------------------------------------------------------ */
+
+.ses-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1184px;
+  margin: 0 auto;
+}
+
+.ses-book {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.ses-spread {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  color: var(--p-ink);
+  background-color: var(--c-paper-200);
+  background-image:
+    radial-gradient(ellipse 80% 420px at 18% 0, rgba(255, 248, 228, 0.6), transparent 70%),
+    linear-gradient(180deg, #e7dcc2 0%, #e2d6ba 40%, #dccfb0 100%);
+}
+.ses-spread::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='1.6' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.45  0 0 0 0 0.32  0 0 0 0 0.18  0 0 0 0.14 0'/></filter><rect width='100%25' height='100%25' filter='url(%23p)'/></svg>");
+}
+
+.ses-page {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 24px 20px;
+}
+.ses-page + .ses-page {
+  padding-top: 0;
+}
+.ses-page:last-child {
+  flex: 1;
+}
+
+@media (min-width: 900px) {
+  .ses-bar-row {
+    padding-left: 12px;
+    padding-right: 24px;
+  }
+  .ses-progress {
+    padding: 0 24px;
+  }
+  .ses-stage {
+    padding: 28px 24px 40px;
+  }
+  .ses-book {
+    padding: 11px;
+    border: 1px solid var(--d-frame);
+    background-color: #2a190f;
+    background-image: linear-gradient(180deg, #3b2413 0%, #2a190f 45%, #1c0f07 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 214, 160, 0.14),
+      0 26px 50px -24px rgba(0, 0, 0, 0.85);
+  }
+  .ses-spread {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    min-height: 520px;
+  }
+  .ses-spread.is-single {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* cień grzbietu */
+  .ses-spread:not(.is-single)::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 72px;
+    transform: translateX(-50%);
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(70, 45, 20, 0.1) 30%,
+      rgba(40, 24, 10, 0.42) 50%,
+      rgba(70, 45, 20, 0.1) 70%,
+      transparent 100%
+    );
+  }
+  .ses-page {
+    padding: 44px 48px 36px;
+  }
+  .ses-page + .ses-page {
+    padding-top: 44px;
+  }
+}
+
+/* --- Pytanie ------------------------------------------------------------ */
+
+.ses-question {
+  max-width: 30em;
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: var(--title-l);
+  line-height: 1.22;
+  letter-spacing: -0.005em;
+  color: var(--p-ink);
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+.ses-question.is-long {
+  font-size: var(--title-m);
+  line-height: 1.3;
+}
+.ses-quote {
+  margin-top: 14px;
+  padding: 14px 16px;
+  background: rgba(255, 250, 236, 0.55);
+  border: 1px solid var(--p-rule);
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.ses-task {
+  display: block;
+  margin: 22px 0 10px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--p-soft);
+}
+
+.ses-options {
+  display: grid;
+  gap: 8px;
+}
+.ses-option {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) 22px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 14px;
+  text-align: left;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--p-ink);
+  background: var(--p-slip);
+  border: 1px solid var(--p-line);
+  border-radius: 3px;
+  transition: border-color 140ms ease-out, background-color 140ms ease-out;
+}
+.ses-option:hover:not(:disabled) {
+  border-color: var(--p-bronze);
+  background: #fffaf0;
+}
+.ses-option:active:not(:disabled) {
+  background: #efe3c6;
+}
+.ses-option:disabled {
+  cursor: default;
+}
+.ses-letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--p-line);
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--p-soft);
+}
+.ses-option.is-idle {
+  color: var(--p-soft);
+  background: transparent;
+  border-color: var(--p-rule);
+}
+.ses-option.is-right {
+  border-color: var(--p-good);
+  background: rgba(31, 74, 44, 0.12);
+  box-shadow: inset 0 0 0 1px var(--p-good);
+}
+.ses-option.is-right .ses-letter {
+  color: var(--p-slip);
+  background: var(--p-good);
+  border-color: var(--p-good);
+}
+.ses-option.is-picked-wrong {
+  border-color: var(--p-bad);
+  background: rgba(139, 46, 31, 0.1);
+}
+.ses-option.is-picked-wrong .ses-letter {
+  color: var(--p-slip);
+  background: var(--p-bad);
+  border-color: var(--p-bad);
+}
+.ses-option .is-right-icon {
+  color: var(--p-good);
+}
+.ses-option .is-wrong-icon {
+  color: var(--p-bad);
+}
+
+/* 16px i więcej: Safari na telefonie nie przybliża wtedy strony przy pisaniu */
+.ses-input {
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 14px;
+  font-family: inherit;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--p-ink);
+  background: var(--p-slip);
+  border: 1px solid var(--p-line);
+  border-radius: 3px;
+}
+textarea.ses-input {
+  min-height: 132px;
+  resize: vertical;
+}
+.ses-input::placeholder {
+  color: var(--p-hint);
+}
+.ses-input:read-only {
+  background: transparent;
+  resize: none;
+}
+
+.ses-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: 14px;
+}
+
+/* --- Przyciski na papierze ---------------------------------------------- */
+
+.ses .btn-primary {
+  min-height: 50px;
+}
+.ses-quiet {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 4px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--p-soft);
+  text-decoration: underline;
+  text-decoration-color: rgba(76, 47, 20, 0.4);
+  text-underline-offset: 4px;
+  transition: text-decoration-color 140ms ease-out;
+}
+.ses-quiet:hover {
+  text-decoration-color: currentColor;
+}
+.ses .btn-paper {
+  min-height: 50px;
+}
+
+.ses-page :focus-visible,
+.ses-actions :focus-visible {
+  outline: 2px solid var(--p-accent);
+  outline-offset: 3px;
+}
+/* nagłówek dostaje fokus dla czytnika ekranu, nie jest kontrolką */
+.ses-page .ses-question:focus-visible,
+.ses-page .ses-title:focus-visible {
+  outline: none;
+}
+
+/* --- Notatka po odpowiedzi ----------------------------------------------- */
+
+.ses-verdict {
+  scroll-margin-top: 84px;
+}
+.ses-verdict-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: var(--title-l);
+  line-height: 1.15;
+}
+.ses-verdict.is-correct .ses-verdict-title {
+  color: var(--p-good);
+}
+.ses-verdict.is-partial .ses-verdict-title {
+  color: var(--p-mid);
+}
+.ses-verdict.is-wrong .ses-verdict-title {
+  color: var(--p-bad);
+}
+
+.ses-answer {
+  margin-top: 14px;
+}
+.ses-answer dt {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--p-soft);
+}
+.ses-answer dd {
+  margin-top: 2px;
+  font-size: 17px;
+  line-height: 1.5;
+  font-weight: 600;
+  overflow-wrap: break-word;
+}
+.ses-answer dd.is-model {
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 1.6;
+}
+.ses-answer dt:not(:first-child) {
+  margin-top: 12px;
+}
+
+.ses-prose {
+  max-width: var(--measure);
+  margin-top: 14px;
+  font-size: 16px;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+.ses-note {
+  max-width: var(--measure);
+  margin-top: 16px;
+  padding: 14px 16px;
+  font-size: 16px;
+  line-height: 1.6;
+  background: rgba(255, 250, 236, 0.6);
+  border: 1px solid var(--p-rule);
+  border-radius: 3px;
+}
+.ses-note strong {
+  font-weight: 700;
+}
+.ses-note.is-waiting {
+  color: var(--p-soft);
+}
+
+.ses-disclosure {
+  margin-top: 16px;
+  border-top: 1px solid var(--p-rule);
+}
+.ses-disclosure summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--p-soft);
+  cursor: pointer;
+  list-style: none;
+}
+.ses-disclosure summary::-webkit-details-marker {
+  display: none;
+}
+.ses-disclosure summary svg {
+  transition: transform 180ms var(--ses-ease);
+}
+.ses-disclosure[open] summary svg {
+  transform: rotate(90deg);
+}
+
+/* Pusta prawa strona przed odpowiedzią: ekslibris sekcji. Tylko na rozkładówce. */
+.ses-idle {
+  display: none;
+}
+@media (min-width: 900px) {
+  .ses-idle {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+}
+.ses-plate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 210px;
+  padding: 26px 20px 22px;
+  color: var(--p-bronze);
+  border: 1px solid rgba(107, 74, 38, 0.45);
+  outline: 1px solid rgba(107, 74, 38, 0.24);
+  outline-offset: 4px;
+}
+.ses-plate-name {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: var(--title-m);
+  line-height: 1.15;
+  color: var(--p-soft);
+}
+.ses-idle-hint {
+  max-width: 30ch;
+  margin-top: 34px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--p-soft);
+}
+.ses-idle-hint + .ses-idle-hint {
+  margin-top: 12px;
+}
+.ses-idle-hint kbd {
+  padding: 1px 6px;
+  font-family: inherit;
+  font-weight: 700;
+  border: 1px solid var(--p-line);
+  border-radius: 3px;
+}
+
+/* --- Dolny pasek działań -------------------------------------------------- */
+
+.ses-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin: auto -20px -24px;
+  padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(221, 208, 178, 0) 0, #ddd0b2 14px);
+}
+.ses-actions .btn-primary {
+  flex: 1 1 auto;
+}
+/* Wynik jest długi: na telefonie przyciski trzymają się dołu ekranu. */
+@media (max-width: 899px) {
+  .ses-actions.is-pinned {
+    position: fixed;
+    right: 0;
+    left: 0;
+    margin: 0;
+    padding-top: 18px;
+  }
+  .ses-spread.has-pinned {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+}
+.ses-actions-note {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--p-soft);
+}
+@media (min-width: 900px) {
+  .ses-actions {
+    position: static;
+    margin: auto 0 0;
+    padding: 28px 0 0;
+    background: none;
+  }
+  .ses-actions.is-pinned {
+    margin-top: 0;
+  }
+  .ses-actions .btn-primary {
+    flex: 0 0 auto;
+  }
+}
+
+/* Dwie drogi do wyboru: na telefonie jedna pod drugą, na całą szerokość. */
+.ses-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  margin-top: 28px;
+}
+@media (max-width: 519px) {
+  .ses-choice > * {
+    flex: 1 1 100%;
+  }
+}
+
+/* --- Ruch ------------------------------------------------------------------ */
+
+@keyframes ses-ink {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.ses-enter {
+  animation: ses-ink 240ms var(--ses-ease) both;
+}
+@keyframes ses-wait {
+  50% {
+    opacity: 0.5;
+  }
+}
+.ses-waiting {
+  animation: ses-wait 1.6s ease-in-out infinite;
+}
+
+/* --- Lektura ----------------------------------------------------------------- */
+
+.ses-title {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: var(--title-xl);
+  line-height: 1.08;
+  letter-spacing: -0.012em;
+  color: var(--p-ink);
+  text-wrap: balance;
+}
+.ses-lead {
+  max-width: var(--measure);
+  margin-top: 12px;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--p-ink);
+  text-wrap: pretty;
+}
+
+.reader {
+  --reader-size: 17px;
+  font-size: var(--reader-size);
+  line-height: 1.7;
+  color: #2f1c10;
+  overflow-wrap: break-word;
+}
+.reader[data-size="s"] {
+  --reader-size: 15px;
+}
+.reader[data-size="l"] {
+  --reader-size: 20px;
+}
+.reader-col {
+  max-width: var(--measure);
+}
+.reader-col > * + * {
+  margin-top: 1em;
+}
+.reader-col h2 {
+  margin-top: 1.5em;
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 1.45em;
+  line-height: 1.2;
+  color: var(--p-ink);
+}
+.reader-col h2 + * {
+  margin-top: 0.5em;
+}
+.reader-col p {
+  text-wrap: pretty;
+}
+.reader-col ul,
+.reader-col ol {
+  display: grid;
+  gap: 0.5em;
+  padding-left: 1.4em;
+}
+.reader-col ul {
+  list-style: disc;
+}
+.reader-col ol {
+  list-style: decimal;
+}
+.reader-col li::marker {
+  color: var(--p-bronze);
+}
+
+.reader-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-top: 16px;
+}
+.reader-sizes {
+  display: inline-flex;
+  border: 1px solid var(--p-line);
+  border-radius: 3px;
+}
+.reader-sizes button {
+  min-width: 44px;
+  min-height: 44px;
+  font-family: var(--serif);
+  font-weight: 600;
+  color: var(--p-soft);
+}
+.reader-sizes button + button {
+  border-left: 1px solid var(--p-rule);
+}
+.reader-sizes button[aria-pressed="true"] {
+  color: var(--p-slip);
+  background: var(--p-soft);
+}
+
+.reader-figure {
+  margin: 20px 0 4px;
+  padding: 10px;
+  background: #1c0f07;
+}
+.reader-figure img {
+  display: block;
+  width: 100%;
+  max-height: 60vh;
+  object-fit: contain;
+}
+.reader-figure figcaption {
+  padding: 10px 4px 2px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--c-paper-300);
+}
+
+/* --- Wynik --------------------------------------------------------------------- */
+
+.ses-score {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.ses-score-num {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 64px;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.ses-score-num span {
+  font-size: 0.5em;
+  color: var(--p-soft);
+}
+
+@keyframes ses-seal {
+  0% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.ses-seal {
+  flex: none;
+  animation: ses-seal 420ms cubic-bezier(0.22, 0.9, 0.3, 1) 160ms both;
+}
+
+.ses-facts {
+  display: grid;
+  gap: 10px;
+  margin-top: 20px;
+  padding: 0;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.ses-facts li {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 10px;
+}
+.ses-facts svg {
+  margin-top: 3px;
+  color: var(--p-bronze);
+}
+
+.ses-list {
+  display: grid;
+}
+.ses-list > li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid var(--p-rule);
+}
+.ses-list > li:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.ses-list svg {
+  margin-top: 2px;
+}
+.ses-list .is-correct {
+  color: var(--p-good);
+}
+.ses-list .is-partial {
+  color: var(--p-mid);
+}
+.ses-list .is-wrong {
+  color: var(--p-bad);
+}
+.ses-list-title {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.ses-list-sub {
+  margin-top: 4px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--p-soft);
+}
+.ses-list-sub b {
+  font-weight: 700;
+  color: var(--p-ink);
+}
+
+.ses-h2 {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: var(--title-m);
+  line-height: 1.2;
+  color: var(--p-ink);
+}
+
+.ses-alert {
+  margin-top: 16px;
+  padding: 12px 14px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--p-accent-deep);
+  background: rgba(139, 46, 31, 0.08);
+  border: 1px solid rgba(139, 46, 31, 0.45);
+  border-radius: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ses-enter,
+  .ses-seal,
+  .ses-waiting {
+    animation: none;
+  }
+  .ses-disclosure summary svg {
+    transition: none;
+  }
+}
+
+/* --- Wąska kartka: wstęp do powtórki, komunikaty ------------------------------ */
+
+@media (min-width: 900px) {
+  .ses-book.is-narrow {
+    flex: none;
+    width: 100%;
+    max-width: 720px;
+    margin: 24px auto 0;
+  }
+  .ses-book.is-narrow .ses-spread {
+    display: flex;
+    min-height: 0;
+  }
+  .ses-book.is-narrow .ses-spread::after {
+    display: none;
+  }
+}
+
+/* Odsłuch: pole dotyku 44 px, które nie rozpycha wiersza. */
+.speak {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-block: -12px;
+  vertical-align: middle;
+  color: #5f4428;
+  transition: color 140ms ease-out;
+}
+.speak:hover {
+  color: #2a1810;
+}

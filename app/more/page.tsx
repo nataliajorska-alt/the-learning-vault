@@ -1,304 +1,177 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import "./more.css";
+
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
-import {
-  LineChart,
-  Sparkles,
-  LogOut,
-  ChevronRight,
-  Download,
-  Search,
-} from "lucide-react";
-import { useAuth, useUser } from "@/lib/auth-context";
-import {
-  effectiveStreak,
-  exportAllData,
-  getSessionCount,
-  useSessions,
-  useUserDoc,
-} from "@/lib/firestore-data";
-import { streakNarrative } from "@/lib/streak";
-
-function plDni(n: number): string {
-  return n === 1 ? "dzień" : "dni";
-}
-
-const MONTHS_PL = [
-  "STY", "LUT", "MAR", "KWI", "MAJ", "CZE",
-  "LIP", "SIE", "WRZ", "PAŹ", "LIS", "GRU",
-];
-
-/* Kolejne stemple lekko skręcone, jak przybijane ręcznie. */
-const STAMP_ROTATES = [-3, 2, -1.5, 3, -2];
-
-const ROMAN_CHAPTERS = ["I", "II", "III", "IV", "V"];
-
-function toDateMs(v: Date | { toDate(): Date } | null): number {
-  if (!v) return 0;
-  return v instanceof Date ? v.getTime() : v.toDate().getTime();
-}
-
-const LINKS = [
-  {
-    href: "/stats",
-    label: "Statystyki",
-    desc: "Gabinet osiągnięć — passa, trafność, rejestr obecności",
-    icon: LineChart,
-  },
-  {
-    href: "/admin",
-    label: "Admin",
-    desc: "Wklej notatki i wygeneruj nowy temat",
-    icon: Sparkles,
-  },
-];
+import { LineChart, Plus, Search } from "lucide-react";
+import { openCommandPalette } from "@/components/CommandPalette";
+import { useAuth } from "@/lib/auth-context";
+import { exportEverything } from "@/lib/calendar-store";
+import { topicsOnDevice } from "@/lib/device-cache";
+import { plPlural } from "@/lib/plural";
+import { usePageTitle } from "@/lib/use-page-title";
 
 export default function MorePage() {
-  const { signOut } = useAuth();
-  const user = useUser();
-  const userDoc = useUserDoc();
-  const streak = effectiveStreak(userDoc);
-  const displayName =
-    user?.displayName?.split(" ")[0] ?? user?.email?.split("@")[0] ?? "Czytelniczka";
-  const [exporting, setExporting] = useState(false);
+  usePageTitle("Więcej");
+  const { user, signOut } = useAuth();
 
-  /* Karta czytelnika: stemple ostatnich wizyt + licznik wypożyczeń + rozdział passy */
-  const sessions30 = useSessions(30);
-  const [totalSessions, setTotalSessions] = useState<number | null>(null);
-  useEffect(() => {
-    if (!user) return;
-    getSessionCount(user.uid)
-      .then(setTotalSessions)
-      .catch(() => {});
-  }, [user]);
+  return (
+    <>
+      <header className="page-head">
+        <h1 className="page-title">Więcej</h1>
+        {user?.email && <p className="page-lead">Zalogowano jako {user.email}.</p>}
+      </header>
 
-  const stampDays = useMemo(() => {
-    if (!sessions30) return null;
-    const seen = new Set<string>();
-    const days: Date[] = [];
-    const sorted = [...sessions30].sort(
-      (a, b) => toDateMs(b.startedAt) - toDateMs(a.startedAt)
-    );
-    for (const s of sorted) {
-      const d = new Date(toDateMs(s.startedAt));
-      if (!d.getTime()) continue;
-      d.setHours(0, 0, 0, 0);
-      const key = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      days.push(d);
-      if (days.length === 5) break;
-    }
-    return days.reverse();
-  }, [sessions30]);
+      {/* Na komputerze te trzy rzeczy są w górnym pasku. */}
+      <ul className="rows more-nav">
+        <li>
+          <Link href="/stats" className="row-link">
+            <LineChart className="row-icon w-5 h-5" aria-hidden />
+            <span className="row-main">
+              <span className="row-title">Statystyki</span>
+              <span className="row-sub">Regularność, wyniki i słabe punkty</span>
+            </span>
+          </Link>
+        </li>
+        <li>
+          <Link href="/admin" className="row-link">
+            <Plus className="row-icon w-5 h-5" aria-hidden />
+            <span className="row-main">
+              <span className="row-title">Dodaj temat</span>
+              <span className="row-sub">Gotowa lekcja, własne notatki albo pusta karta</span>
+            </span>
+          </Link>
+        </li>
+        <li>
+          <button type="button" className="row-link" onClick={openCommandPalette}>
+            <Search className="row-icon w-5 h-5" aria-hidden />
+            <span className="row-main">
+              <span className="row-title">Szukaj</span>
+              <span className="row-sub">Temat, sekcja albo strona</span>
+            </span>
+          </button>
+        </li>
+      </ul>
 
-  const narrative = streakNarrative(streak);
+      <section className="more-data">
+        <div className="section-head">
+          <h2 className="section-title">Twoje dane</h2>
+        </div>
+        <ul className="rows">
+          {user && <Backup uid={user.uid} />}
+          <Tool
+            title="Terminy powtórek"
+            text="Tematy przerobione przed poprawką algorytmu mogą mieć terminy odsunięte o miesiące. Tu je sprawdzisz i przeliczysz."
+          >
+            <Link href="/more/terminy" className="btn-ghost">
+              Sprawdź terminy
+            </Link>
+          </Tool>
+          {user && <OnDevice uid={user.uid} />}
+        </ul>
+      </section>
 
-  async function handleExport() {
-    if (!user || exporting) return;
-    setExporting(true);
+      <button type="button" className="btn-ghost mt-10" onClick={() => signOut()}>
+        Wyloguj się
+      </button>
+    </>
+  );
+}
+
+function Tool({
+  title,
+  text,
+  children,
+}: {
+  title: string;
+  text: ReactNode;
+  children?: ReactNode;
+}) {
+  return (
+    <li className="tool">
+      <div>
+        <h3 className="row-title">{title}</h3>
+        <p className="row-sub">{text}</p>
+      </div>
+      {children}
+    </li>
+  );
+}
+
+type BackupState =
+  | { kind: "idle" | "busy" | "failed" }
+  | { kind: "done"; topics: number; questions: number };
+
+function Backup({ uid }: { uid: string }) {
+  const [state, setState] = useState<BackupState>({ kind: "idle" });
+
+  async function download() {
+    setState({ kind: "busy" });
     try {
-      const data = await exportAllData(user.uid);
-      const stamp = new Date().toISOString().slice(0, 10);
-      const blob = new Blob([JSON.stringify(data, null, 2)], {
-        type: "application/json",
-      });
-      const url = URL.createObjectURL(blob);
+      const { json, topics, questions } = await exportEverything(uid);
+      const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
       const a = document.createElement("a");
       a.href = url;
-      a.download = `learning-vault-backup-${stamp}.json`;
-      document.body.appendChild(a);
+      a.download = `learning-vault-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-    } catch {
-      alert("Nie udało się wyeksportować zbioru. Spróbuj ponownie.");
-    } finally {
-      setExporting(false);
+      // Adres zwalniamy z opóźnieniem, bo Safari zaczyna pobieranie dopiero po kliknięciu.
+      setTimeout(() => URL.revokeObjectURL(url), 30_000);
+      setState({ kind: "done", topics, questions });
+    } catch (e) {
+      console.warn("Kopia się nie pobrała", e);
+      setState({ kind: "failed" });
     }
   }
 
   return (
-    <div className="space-y-10 pb-6">
-      <header>
-        <div className="eyebrow">Twoje konto</div>
-        <h1 className="hero-italic text-4xl mt-2">Karta czytelnika</h1>
-      </header>
-
-      <div
-        className="tex-paper tex-noise-fine relative"
-        style={{
-          padding: "22px 24px 20px",
-          boxShadow:
-            "0 1px 0 rgba(255,250,235,0.6) inset, 0 -1px 0 rgba(80,50,20,0.18) inset, 0 18px 36px -14px rgba(0,0,0,0.7)",
-        }}
-      >
-        <div
-          className="flex items-baseline justify-between flex-wrap"
-          style={{ gap: 12 }}
-        >
-          <span
-            className="eyebrow"
-            style={{ color: "rgba(122,74,31,0.75)", fontSize: 9 }}
-          >
-            Rejestr czytelni
+    <Tool
+      title="Kopia zapasowa"
+      text={
+        <>
+          Jeden plik ze wszystkim: sekcje, tematy, pytania, Salon, Errata i historia nauki.
+          <span role="status">
+            {state.kind === "failed" && (
+              <b className="tool-failed">
+                Kopia się nie pobrała, bo zabrakło połączenia z bazą. Sprawdź internet i spróbuj
+                ponownie.
+              </b>
+            )}
+            {state.kind === "done" && (
+              <b className="tool-done">
+                Gotowe: {state.topics} {plPlural(state.topics, "temat", "tematy", "tematów")} i{" "}
+                {state.questions} {plPlural(state.questions, "pytanie", "pytania", "pytań")} w pliku.
+              </b>
+            )}
           </span>
-          <div className="text-right min-w-0">
-            <div
-              className="font-display italic truncate"
-              style={{ fontSize: 22, color: "#1B1108" }}
-            >
-              {displayName}
-            </div>
-            <div
-              className="signature truncate"
-              style={{ fontSize: 10, color: "rgba(27,17,8,0.55)" }}
-            >
-              {user?.email}
-            </div>
-          </div>
-        </div>
-
-        <div
-          className="rule-gold"
-          style={{ height: 0.5, margin: "14px 0 16px", opacity: 0.7 }}
-        />
-
-        {stampDays && stampDays.length > 0 ? (
-          <div
-            className="flex flex-wrap items-center"
-            style={{ gap: 10 }}
-            role="img"
-            aria-label={`Stemple ostatnich wizyt: ${stampDays
-              .map((d) =>
-                d.toLocaleDateString("pl-PL", { day: "numeric", month: "long" })
-              )
-              .join(", ")}`}
-          >
-            {stampDays.map((d, i) => {
-              const color = i % 2 === 0 ? "#8B2E1F" : "#1f3a26";
-              return (
-                <span
-                  key={d.getTime()}
-                  aria-hidden
-                  style={{
-                    transform: `rotate(${STAMP_ROTATES[i % STAMP_ROTATES.length]}deg)`,
-                    border: `1.5px solid ${color}`,
-                    color,
-                    fontFamily:
-                      '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace',
-                    fontSize: 10,
-                    fontWeight: 700,
-                    letterSpacing: "0.14em",
-                    padding: "4px 8px 3px",
-                    opacity: 0.85,
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  {String(d.getDate()).padStart(2, "0")} {MONTHS_PL[d.getMonth()]}
-                </span>
-              );
-            })}
-          </div>
-        ) : (
-          <p
-            className="signature"
-            style={{
-              fontSize: 11,
-              fontStyle: "italic",
-              color: "rgba(27,17,8,0.55)",
-            }}
-          >
-            {stampDays
-              ? "Pierwsze stemple pojawią się po sesjach w czytelni."
-              : "…"}
-          </p>
-        )}
-
-        <div
-          className="flex items-baseline justify-between flex-wrap"
-          style={{
-            borderTop: "0.5px dashed rgba(27,17,8,0.24)",
-            marginTop: 16,
-            paddingTop: 12,
-            gap: 10,
-          }}
-        >
-          <span
-            className="signature"
-            style={{ fontSize: 11, color: "rgba(27,17,8,0.62)" }}
-          >
-            Wypożyczeń: {totalSessions ?? "—"}
-          </span>
-          <span
-            className="signature"
-            style={{ fontSize: 11, color: "rgba(27,17,8,0.62)" }}
-          >
-            Passa: {streak} {plDni(streak)}
-          </span>
-          <span
-            className="signature"
-            style={{ fontSize: 11, color: "rgba(27,17,8,0.62)" }}
-          >
-            {narrative.next != null && narrative.toNext != null
-              ? `Rozdział ${
-                  ROMAN_CHAPTERS[narrative.chapter] ?? narrative.chapter + 1
-                } za ${narrative.toNext} ${plDni(narrative.toNext)}`
-              : "Wszystkie rozdziały zdobyte"}
-          </span>
-        </div>
-      </div>
-
-      <div className="space-y-3">
-        <button
-          type="button"
-          onClick={() =>
-            window.dispatchEvent(new CustomEvent("open-command-palette"))
-          }
-          className="card card-hover flex items-center gap-4 w-full text-left"
-        >
-          <Search className="w-5 h-5 text-gold shrink-0" />
-          <div className="flex-1 min-w-0">
-            <div className="hero-italic text-lg">Szukaj w zbiorze</div>
-            <div className="text-xs text-muted mt-0.5">
-              Tematy i sekcje · ⌘K
-            </div>
-          </div>
-          <ChevronRight className="w-4 h-4 text-muted shrink-0" />
-        </button>
-        {LINKS.map((l) => {
-          const Icon = l.icon;
-          return (
-            <Link
-              key={l.href}
-              href={l.href}
-              className="card card-hover flex items-center gap-4"
-            >
-              <Icon className="w-5 h-5 text-gold shrink-0" />
-              <div className="flex-1 min-w-0">
-                <div className="hero-italic text-lg">{l.label}</div>
-                <div className="text-xs text-muted mt-0.5">{l.desc}</div>
-              </div>
-              <ChevronRight className="w-4 h-4 text-muted shrink-0" />
-            </Link>
-          );
-        })}
-      </div>
-
+        </>
+      }
+    >
       <button
-        onClick={handleExport}
-        disabled={exporting}
-        className="btn-ghost w-full"
+        type="button"
+        className="btn-ghost"
+        onClick={download}
+        disabled={state.kind === "busy"}
       >
-        <Download className="w-4 h-4" />
-        {exporting ? "Eksportuję…" : "Eksportuj zbiór (kopia JSON)"}
+        {state.kind === "busy" ? "Zbieram dane…" : "Pobierz kopię"}
       </button>
+    </Tool>
+  );
+}
 
-      <button onClick={() => signOut()} className="btn-ghost w-full">
-        <LogOut className="w-4 h-4" />
-        Wyloguj się
-      </button>
-    </div>
+/** Zapas robi się sam, więc tu tylko widać, że jest. */
+function OnDevice({ uid }: { uid: string }) {
+  const [n, setN] = useState<number | null>(null);
+  useEffect(() => setN(topicsOnDevice(uid)), [uid]);
+  if (n === null) return null;
+  return (
+    <Tool
+      title="Nauka bez internetu"
+      text={
+        n === 0
+          ? "Na tym urządzeniu nie ma jeszcze żadnego tematu. Najbliższe powtórki pobiorą się same kilka sekund po otwarciu aplikacji."
+          : `Na tym urządzeniu ${plPlural(n, "jest", "są", "jest")} ${n} ${plPlural(n, "temat", "tematy", "tematów")} z pytaniami. Bez zasięgu przerobisz je normalnie, a wyniki wyślą się po powrocie do sieci.`
+      }
+    />
   );
 }

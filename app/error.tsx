@@ -1,7 +1,18 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePageTitle } from "@/lib/use-page-title";
+
+const RELOADED_KEY = "lv:reloaded-at";
+
+/** Karta otwarta przed wdrożeniem prosi o pliki, których już nie ma. */
+function isStaleVersion(error: Error): boolean {
+  return (
+    error.name === "ChunkLoadError" ||
+    /loading (css )?chunk|dynamically imported module/i.test(error.message)
+  );
+}
 
 export default function ErrorPage({
   error,
@@ -10,50 +21,54 @@ export default function ErrorPage({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const stale = isStaleVersion(error);
+  const [reloading, setReloading] = useState(false);
+  usePageTitle("Coś się zacięło");
+
   useEffect(() => {
     console.error(error);
-  }, [error]);
+    if (!stale || !navigator.onLine) return;
+    // Jedno odświeżenie wystarcza; znacznik czasu pilnuje, żeby nie wpaść w pętlę.
+    try {
+      const last = Number(sessionStorage.getItem(RELOADED_KEY) ?? 0);
+      if (Date.now() - last < 60_000) return;
+      sessionStorage.setItem(RELOADED_KEY, String(Date.now()));
+    } catch {
+      return;
+    }
+    setReloading(true);
+    window.location.reload();
+  }, [error, stale]);
+
+  if (reloading) {
+    return (
+      <p className="page-status" role="status">
+        Wczytuję nową wersję…
+      </p>
+    );
+  }
 
   return (
-    <div className="flex flex-col items-center text-center gap-10 py-10">
-      <div>
-        <div className="eyebrow">Katalog · Usterka</div>
-        <h1 className="hero-italic text-4xl mt-2">Strona się rozsypała</h1>
-      </div>
-
-      <div className="catalog-card relative max-w-md w-full text-left animate-fadein">
-        <header className="flex items-baseline justify-between gap-4 mb-3">
-          <span className="catalog-sig">SYGN. ERR</span>
-          <span className="catalog-meta">AWARIA</span>
-        </header>
-        <div className="catalog-title">Coś poszło nie tak</div>
-        <p className="catalog-subtitle mt-2">
-          Kartoteka się zacięła. Spróbuj otworzyć szufladę jeszcze raz —
-          jeśli to się powtarza, wróć do czytelni i spróbuj innej półki.
-        </p>
-        {error.digest && (
-          <div className="catalog-footer mt-3">REF. {error.digest}</div>
-        )}
-        <span
-          className="catalog-stamp"
-          style={{ color: "#9A3F1E", borderColor: "#9A3F1E" }}
-          aria-hidden
+    <section className="page-message">
+      <h1>{stale ? "Jest nowsza wersja" : "Kartoteka się zacięła"}</h1>
+      <p>
+        {stale
+          ? "Ta karta była otwarta przed aktualizacją. Odśwież stronę, a wszystko wróci na miejsce."
+          : "To błąd aplikacji, nie twoich danych. Spróbuj jeszcze raz, a jeśli wróci, odśwież stronę."}
+      </p>
+      <div className="page-message-actions">
+        <button
+          type="button"
+          onClick={stale ? () => window.location.reload() : reset}
+          className="btn-primary"
         >
-          Uszkodzona
-        </span>
-        <span className="catalog-perforation" aria-hidden>
-          <span className="catalog-hole" />
-        </span>
-      </div>
-
-      <div className="flex flex-wrap gap-3 justify-center">
-        <button onClick={reset} className="btn-primary">
-          Spróbuj ponownie
+          {stale ? "Odśwież stronę" : "Spróbuj ponownie"}
         </button>
         <Link href="/" className="btn-ghost">
-          Wróć do czytelni
+          Wróć na Dziś
         </Link>
       </div>
-    </div>
+      {error.digest && <p className="page-message-code">Kod błędu: {error.digest}</p>}
+    </section>
   );
 }

@@ -11,15 +11,7 @@ export function langForVaultSlug(slug?: string | null): string | null {
 
 /** Czyta tekst na głos przez Web Speech API (wbudowane w przeglądarkę, bez
  *  zewnętrznych usług). Cicho nie robi nic, gdy API jest niedostępne. */
-export function SpeakButton({
-  text,
-  lang,
-  className,
-}: {
-  text: string;
-  lang: string;
-  className?: string;
-}) {
+export function SpeakButton({ text, lang }: { text: string; lang: string }) {
   function speak() {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
     const synth = window.speechSynthesis;
@@ -41,12 +33,9 @@ export function SpeakButton({
       onClick={speak}
       aria-label="Przeczytaj na głos"
       title="Przeczytaj na głos"
-      className={
-        className ??
-        "inline-flex items-center justify-center w-7 h-7 rounded-full text-muted hover:text-gold transition-colors shrink-0"
-      }
+      className="speak"
     >
-      <Volume2 className="w-4 h-4" />
+      <Volume2 className="w-4 h-4" aria-hidden />
     </button>
   );
 }

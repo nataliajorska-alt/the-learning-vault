@@ -1,0 +1,187 @@
+/* Sekcje: spis tomów, karta sekcji i jej tematy. */
+
+.tome-row {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 2px 14px;
+  padding: 14px 0;
+}
+.tome-row > .row-icon {
+  grid-row: 1 / span 3;
+}
+.row-title.tome-row-name {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: var(--title-m);
+  line-height: 1.2;
+}
+.tome-row-count,
+.tome-row-last,
+.tome-row-due {
+  grid-column: 2;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--d-muted);
+}
+.tome-row-last {
+  display: none;
+}
+@media (max-width: 899px) {
+  .tome-row .row-sub {
+    display: none;
+  }
+}
+.tome-row-due.is-waiting {
+  font-weight: 600;
+  color: var(--c-gold-300);
+}
+@media (min-width: 900px) {
+  .tome-row {
+    grid-template-columns: 24px minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: center;
+    gap: 0 20px;
+  }
+  .tome-row > .row-icon,
+  .tome-row-count,
+  .tome-row-last,
+  .tome-row-due {
+    grid-row: auto;
+    grid-column: auto;
+  }
+  .tome-row-last {
+    display: block;
+  }
+  .tome-row-due {
+    text-align: right;
+  }
+}
+
+/* --- Karta sekcji ----------------------------------------------------------- */
+
+.vault-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 22px 20px;
+}
+.vault-cover {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 62px;
+  height: 86px;
+  color: var(--c-gold-200);
+  border-radius: 2px 4px 4px 2px;
+  outline: 1px solid rgba(217, 184, 120, 0.55);
+  outline-offset: -7px;
+  box-shadow: 0 12px 22px -12px rgba(0, 0, 0, 0.9);
+}
+.vault-head > .actions {
+  grid-column: 1 / -1;
+}
+@media (min-width: 900px) {
+  .vault-head {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 28px;
+  }
+  .vault-cover {
+    width: 84px;
+    height: 116px;
+  }
+  .vault-head > .actions {
+    grid-column: auto;
+  }
+}
+
+/* --- Karty tematów ------------------------------------------------------------ */
+
+.topic-grid {
+  display: grid;
+  gap: 16px;
+}
+@media (min-width: 860px) {
+  .topic-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+}
+.topic-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr auto auto;
+  gap: 0 20px;
+  padding: 20px 20px 10px;
+}
+.topic-card.has-image {
+  grid-template-columns: minmax(0, 1fr) 92px;
+}
+@media (min-width: 860px) {
+  .topic-card {
+    padding: 24px 26px 14px;
+  }
+  .topic-card.has-image {
+    grid-template-columns: minmax(0, 1fr) 124px;
+  }
+}
+.topic-card-title {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: var(--title-m);
+  line-height: 1.18;
+  letter-spacing: -0.005em;
+  color: var(--p-ink);
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+.topic-card-title a {
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 140ms ease-out;
+}
+.topic-card-title a:hover {
+  text-decoration-color: currentColor;
+}
+.topic-card-text {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: 8px;
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.topic-card-image img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border: 1px solid var(--p-rule);
+}
+.topic-card-state {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 18px;
+  margin-top: 16px;
+}
+.topic-card-streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.topic-card-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  margin-top: 12px;
+  padding-top: 6px;
+  border-top: 1px solid var(--p-rule);
+}
+.topic-card-actions .text-link {
+  min-height: 44px;
+}

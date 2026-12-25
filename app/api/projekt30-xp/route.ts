@@ -51,9 +51,9 @@ export async function POST(req: Request) {
       {
         ok: false,
         error:
-          "server misconfigured: PROJEKT30_API_URL or PROJEKT30_API_KEY missing",
+          "not configured: PROJEKT30_API_URL or PROJEKT30_API_KEY missing",
       },
-      { status: 500 }
+      { status: 501 }
     );
   }
 

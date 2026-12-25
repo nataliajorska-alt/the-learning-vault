@@ -6,7 +6,8 @@
  * cała komunikacja idzie przez server-side proxy w tym samym deploymencie.
  *
  * Best effort: błędy są logowane, ale NIE rzucane. XP to dodatek do flow
- * sesji, nie może go zatrzymać.
+ * sesji, nie może go zatrzymać. Wynik wraca jako wartość, żeby ekran mówił
+ * „+29 XP" tylko wtedy, gdy punkty naprawdę doszły.
  */
 
 import { getFirebase } from "@/lib/firebase";
@@ -68,6 +69,19 @@ export function pillarForVaultSlug(slug: string | undefined): P30Pillar {
   return VAULT_TO_PILLAR[slug] ?? "tozsamosc";
 }
 
+/** Filar sesji z kilku sekcji: ten, do którego należy najwięcej tematów. */
+export function dominantPillar(slugs: readonly (string | undefined)[]): P30Pillar {
+  const votes = new Map<P30Pillar, number>();
+  for (const slug of slugs) {
+    const p = pillarForVaultSlug(slug);
+    votes.set(p, (votes.get(p) ?? 0) + 1);
+  }
+  return [...votes].sort((a, b) => b[1] - a[1])[0]?.[0] ?? "tozsamosc";
+}
+
+/** `off`: integracja nieskonfigurowana, nie ma o czym mówić na ekranie. */
+export type XpResult = "sent" | "failed" | "off";
+
 /**
  * Wysyła XP do Projekt 30. Best effort — błędy idą tylko do console.
  *
@@ -81,11 +95,11 @@ export async function awardP30Xp(opts: {
   xp: number;
   source: string;
   pillar: P30Pillar;
-}): Promise<void> {
+}): Promise<XpResult> {
   try {
     const { auth } = getFirebase();
     const user = auth.currentUser;
-    if (!user) return; // nie zalogowany → cicho pomijamy
+    if (!user) return "off";
     const idToken = await user.getIdToken();
     const res = await fetch("/api/projekt30-xp", {
       method: "POST",
@@ -95,11 +109,12 @@ export async function awardP30Xp(opts: {
       },
       body: JSON.stringify(opts),
     });
-    if (!res.ok) {
-      const text = await res.text().catch(() => "");
-      console.warn("awardP30Xp failed:", res.status, text);
-    }
+    if (res.ok) return "sent";
+    if (res.status === 501) return "off";
+    console.warn("Projekt 30 odrzucił XP:", res.status);
+    return "failed";
   } catch (e) {
-    console.warn("awardP30Xp error:", e);
+    console.warn("Projekt 30 nie odpowiedział:", e);
+    return "failed";
   }
 }
