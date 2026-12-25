@@ -5,17 +5,17 @@ import Link from "next/link";
 import { Check, X } from "lucide-react";
 import { useUser } from "@/lib/auth-context";
 import { errataEffectText } from "@/lib/errata";
-import { todayPlan, topicRoute } from "@/lib/today";
-import { pickQuestions } from "@/lib/study-plan";
+import { OPTION_LETTERS, SPOT_ERROR_HEADING } from "@/lib/question-format";
+import { optionOrder, pickQuestions } from "@/lib/study-plan";
 import {
   commitSingleAnswer,
   loadQuestionsById,
   loadTopicMaterial,
 } from "@/lib/study-store";
+import { todayPlan, topicRoute } from "@/lib/today";
 import { tidy } from "@/lib/typography";
 import type { Question, Topic, Vault, VaultError } from "@/lib/types";
 
-const LETTERS = ["A", "B", "C", "D", "E", "F"];
 /** Tyle najsłabszych tematów sprawdzamy w poszukiwaniu pytania z opcjami. */
 const TRIES = 3;
 
@@ -23,6 +23,7 @@ interface Saved {
   day: string;
   questionId: string;
   topicId: string;
+  /** oryginalny numer opcji, nie miejsce na ekranie */
   picked: number | null;
   /** zdanie o Erracie, żeby po odświeżeniu nadal było wiadomo, co się stało */
   note: string | null;
@@ -163,12 +164,12 @@ export function QuestionOfDay({ topics, vaults }: { topics: Topic[]; vaults: Vau
           {vaultName}, {tidy(topic.title)}
         </p>
         <h3 className="qod-text">
-          {isSpotError ? "W którym fragmencie jest błąd?" : tidy(question.text)}
+          {isSpotError ? SPOT_ERROR_HEADING : tidy(question.text)}
         </h3>
         {isSpotError && <p className="qod-quote">{tidy(question.text)}</p>}
 
         <ul className="qod-options">
-          {question.options!.map((option, i) => {
+          {optionOrder(question, saved.day).map((i, position) => {
             const state = !answered
               ? ""
               : i === right
@@ -185,9 +186,9 @@ export function QuestionOfDay({ topics, vaults }: { topics: Topic[]; vaults: Vau
                   disabled={answered}
                 >
                   <span className="qod-letter" aria-hidden>
-                    {LETTERS[i]}
+                    {OPTION_LETTERS[position]}
                   </span>
-                  <span>{tidy(option)}</span>
+                  <span>{tidy(question.options![i]!)}</span>
                   {state === "is-right" && <Check className="w-5 h-5" aria-label="poprawna" />}
                   {state === "is-wrong" && <X className="w-5 h-5" aria-label="twoja, błędna" />}
                 </button>

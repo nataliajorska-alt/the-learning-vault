@@ -69,7 +69,7 @@ describe("teksty odpowiedzi", () => {
   it("polecenie zależy od typu", () => {
     expect(questionTask({ type: "fill", text: "Bóg _____" })).toBe("Uzupełnij lukę");
     expect(questionTask({ type: "fill", text: "Rok bitwy?" })).toBe("Wpisz odpowiedź");
-    expect(questionTask({ type: "spot_error", text: "x" })).toBe("Wskaż fragment z błędem");
+    expect(questionTask({ type: "spot_error", text: "x" })).toBe("Znajdź błąd");
   });
   it("stary wpis Erraty z numerem opcji dostaje literę, liczba zostaje liczbą", () => {
     expect(erratumWrongText({ wrongVersion: "2", correctVersion: "Orangerie" })).toBe("odpowiedź C");

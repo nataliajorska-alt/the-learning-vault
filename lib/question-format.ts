@@ -33,13 +33,17 @@ export function givenAnswerText(q: Question, answer: string): string {
   return answer;
 }
 
+/** Nagłówek „wskaż błąd". Opcje bywają fragmentem zdania, jego poprawną wersją
+ *  albo diagnozą, więc pytanie musi pasować do każdej z nich. */
+export const SPOT_ERROR_HEADING = "Co tu nie gra?";
+
 /** Polecenie: co właściwie trzeba zrobić. */
 export function questionTask(q: Pick<Question, "type" | "text">): string {
   switch (q.type) {
     case "abc":
       return "Wybierz odpowiedź";
     case "spot_error":
-      return "Wskaż fragment z błędem";
+      return "Znajdź błąd";
     case "fill":
       return /_{2,}|…{2,}|\.{4,}/.test(q.text) ? "Uzupełnij lukę" : "Wpisz odpowiedź";
     case "translate":

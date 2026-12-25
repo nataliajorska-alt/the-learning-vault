@@ -471,12 +471,9 @@ function Options({
   n: number;
   patch: (change: Partial<QuestionDraft>) => void;
 }) {
-  const spot = q.type === "spot_error";
   return (
     <fieldset className="editor-options">
-      <legend className="field-label">
-        {spot ? "Fragmenty (zaznacz ten z błędem)" : "Odpowiedzi (zaznacz dobrą)"}
-      </legend>
+      <legend className="field-label">Odpowiedzi (zaznacz dobrą)</legend>
       {q.options.map((o, i) => {
         const letter = OPTION_LETTERS[i];
         return (
@@ -488,14 +485,12 @@ function Options({
                 checked={q.right === i}
                 onChange={() => patch({ right: i })}
               />
-              <span className="sr-only">
-                {spot ? `Błąd jest we fragmencie ${letter}` : `Dobra odpowiedź to ${letter}`}
-              </span>
+              <span className="sr-only">Dobra odpowiedź to {letter}</span>
             </label>
             <input
               className="input"
               value={o}
-              aria-label={`${spot ? "Fragment" : "Odpowiedź"} ${letter} w pytaniu ${n}`}
+              aria-label={`Odpowiedź ${letter} w pytaniu ${n}`}
               onChange={(e) =>
                 patch({ options: q.options.map((x, j) => (j === i ? e.target.value : x)) })
               }
@@ -504,7 +499,7 @@ function Options({
               <button
                 type="button"
                 className="editor-option-remove"
-                aria-label={`Usuń ${spot ? "fragment" : "odpowiedź"} ${letter}`}
+                aria-label={`Usuń odpowiedź ${letter}`}
                 onClick={() =>
                   patch({
                     options: q.options.filter((_, j) => j !== i),
@@ -524,7 +519,7 @@ function Options({
           className="text-link justify-self-start"
           onClick={() => patch({ options: [...q.options, ""] })}
         >
-          <Plus className="w-4 h-4" aria-hidden /> Dodaj {spot ? "fragment" : "odpowiedź"}
+          <Plus className="w-4 h-4" aria-hidden /> Dodaj odpowiedź
         </button>
       )}
     </fieldset>

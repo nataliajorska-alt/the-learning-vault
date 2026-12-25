@@ -18,6 +18,8 @@ Wymagania:
 - Dla typu "abc" i "spot_error": pole correctAnswer = liczba (indeks 0-based z options). Pole options = lista 3-4 stringów
 - Dla typu "fill" i "open": pole correctAnswer = string (wzorcowa odpowiedź). Pole options = null
 - W spot_error opcje to fragmenty zdania + ostatnia opcja "wszystko OK"
+- Opcje w pytaniu mają podobną długość, a fałszywe to typowe, wiarygodne pomyłki. Szczegóły i uzasadnienie wpisz do "explanation", nie do dobrej opcji
+- Aplikacja tasuje opcje, więc "explanation" przytacza ich treść, a nie literę ani miejsce na liście
 - "explanation": jedno krótkie zdanie, najlepiej w stylu "pułapka jest taka..."
 - "learningPoints": 3-5 krótkich pojęć/podumiejętności, które temat ma ćwiczyć
 - Każde pytanie może mieć "skill": jedno z learningPoints albo krótką etykietę podumiejętności

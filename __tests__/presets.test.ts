@@ -53,6 +53,41 @@ describe("gotowe lekcje", () => {
   });
 });
 
+/** Opcje przychodzą na ekran przetasowane, a najdłuższa kusi, żeby kliknąć ją
+ *  bez czytania. Reszta szczegółów należy do wyjaśnienia. */
+describe("pytania z opcjami nie podpowiadają odpowiedzi", () => {
+  const closed = PRESETS.flatMap((p) =>
+    p.payload.questions.flatMap((q, i) => (isClosed(q) ? [{ ...q, at: `${p.slug}[${i}]` }] : []))
+  );
+  const spotError = closed.filter((q) => q.type === "spot_error");
+  const saysFine = (o: string) => /^wszystko (OK|się zgadza)$/.test(o);
+  /** o ile znaków dobra opcja „wskaż błąd" przerasta najdłuższą fałszywą */
+  const lead = (q: (typeof closed)[number]) => {
+    const right = Number(q.correctAnswer);
+    const wrong = q.options!.filter((o, i) => i !== right && !saysFine(o));
+    return q.options![right]!.length - Math.max(...wrong.map((o) => o.length));
+  };
+
+  it("dobra opcja „wskaż błąd” nie wystaje długością", () => {
+    expect(spotError.filter((q) => lead(q) > 12).map((q) => `${q.at}: +${lead(q)}`)).toEqual([]);
+  });
+  it("„klikam najdłuższą” trafia w „wskaż błąd” nie częściej niż ślepy traf", () => {
+    expect(spotError.filter((q) => lead(q) > 0).length / spotError.length).toBeLessThan(1 / 3);
+  });
+  it("„wszystko OK” pada najwyżej raz i zawsze tymi samymi słowami", () => {
+    const loose = spotError.filter(
+      (q) =>
+        q.options!.filter(saysFine).length > 1 ||
+        q.options!.some((o) => /^(wszystko (?!źle)|nic,|jest ok|ok$)/i.test(o) && !saysFine(o))
+    );
+    expect(loose.map((q) => q.at)).toEqual([]);
+  });
+  it("wyjaśnienie nie liczy opcji, bo ich kolejność się zmienia", () => {
+    const counts = /((pierwsz|drug|trzeci|czwart|ostatni)[aąie]+ (opcj|odpowied)|obie pierwsze)/i;
+    expect(closed.filter((q) => counts.test(q.explanation)).map((q) => q.at)).toEqual([]);
+  });
+});
+
 describe("zestaw startowy", () => {
   it("ma komplet pytań w istniejących sekcjach", () => {
     const known = new Set(STARTER_VAULTS.map((v) => v.slug));

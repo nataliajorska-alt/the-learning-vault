@@ -59,16 +59,48 @@ describe("optionOrder", () => {
     [["jedno", "drugie", "obie odpowiedzi"]],
     [["to", "tamto", "żadna z nich"]],
     [["to", "tamto", "a i b"]],
+    [["farbą olejną", "na desce", "oba fragmenty"]],
+    [["the Poland", "the EY", "wszystkie trzy"]],
+    [["to", "tamto", "wszystkie odpowiedzi są poprawne"]],
   ])("nie rusza opcji zależnych od miejsca: %j", (options) => {
     expect(optionOrder(q(1, { options }), "s")).toEqual([0, 1, 2]);
   });
-  it("zwykłe zdanie ze słowem „wszystko” tasuje normalnie", () => {
-    const options = ["wszystko może być sztuką, jeśli artysta tak powie", "decyduje kontekst", "konsumpcjonizm"];
+  it.each([
+    "wszystko może być sztuką, jeśli artysta tak powie",
+    "oba kryzysy wzięły się z długów państw",
+    "wszystkie trzy opisują ten sam okres",
+  ])("zwykłe zdanie tasuje normalnie: %s", (sentence) => {
+    const options = [sentence, "decyduje kontekst", "konsumpcjonizm"];
     const orders = new Set(Array.from({ length: 30 }, (_, i) => String(optionOrder(q(1, { options }), `s${i}`))));
     expect(orders.size).toBeGreaterThan(1);
   });
-  it("przy „wskaż błąd” zostawia kolejność zdania", () => {
-    expect(optionOrder(q(1, { type: "spot_error" }), "s")).toEqual([0, 1, 2]);
+  it("„wskaż błąd” tasuje tak samo jak ABC", () => {
+    const orders = Array.from({ length: 40 }, (_, i) => optionOrder(q(1, { type: "spot_error" }), `s${i}`));
+    for (const o of orders) expect([...o].sort()).toEqual([0, 1, 2]);
+    expect(new Set(orders.map(String)).size).toBeGreaterThan(3);
+  });
+  it.each(["wszystko OK", "wszystko się zgadza", "Wszystko jest w porządku.", "nic, jest OK", "brak błędu"])(
+    "„%s” stoi na końcu, gdziekolwiek zapisał je autor",
+    (fine) => {
+      for (const at of [0, 1, 3]) {
+        const options = ["jeden", "dwa", "trzy"];
+        options.splice(at, 0, fine);
+        const orders = Array.from({ length: 40 }, (_, i) =>
+          optionOrder(q(1, { type: "spot_error", options }), `s${i}`)
+        );
+        expect(new Set(orders.map((o) => o[3]))).toEqual(new Set([at]));
+        expect(new Set(orders.map(String)).size).toBeGreaterThan(3);
+      }
+    }
+  );
+  it("opcja zbiorcza zostaje za tym, co zbiera, a „wszystko OK” i tak je zamyka", () => {
+    const options = ["wszystko OK", "to", "tamto", "obie konstrukcje"];
+    expect(optionOrder(q(1, { type: "spot_error", options }), "s")).toEqual([1, 2, 3, 0]);
+  });
+  it("gdy wyjaśnienie wskazuje opcję literą, litery muszą się zgadzać", () => {
+    const options = ["wszystko OK", "to", "tamto"];
+    const explanation = "Dlatego odpowiedź B.";
+    expect(optionOrder(q(1, { type: "spot_error", options, explanation }), "s")).toEqual([0, 1, 2]);
   });
 });
 

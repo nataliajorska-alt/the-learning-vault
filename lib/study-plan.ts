@@ -3,6 +3,7 @@
  *  w trakcie testu nie przetasowało kart. */
 
 import type { Question, Topic } from "./types";
+import { isClosed } from "./question-format";
 import { buildQueue, toMillis } from "./queue";
 
 /** Miks dnia: tyle tematów… */
@@ -44,22 +45,36 @@ export function shuffled<T>(items: readonly T[], seed: string): T[] {
   return out;
 }
 
-// --- odpowiedzi ABC --------------------------------------------------------
+// --- kolejność opcji --------------------------------------------------------
+
+/** „Wszystko OK" i podobne: nie wersja odpowiedzi, tylko brak błędu. */
+const NO_ERROR =
+  /^((nic,? )?((wszystko|zdanie|całość) (jest )?|jest )(ok|dobrze|w porządku|poprawne|się zgadza|gra)|ok|(brak|nie ma) błęd(u|ów))\.?$/i;
 
 /** Opcja, która ma sens tylko na swoim miejscu („wszystkie powyższe", „a i b"). */
 const POSITIONAL =
-  /(powyższ|poprzedni|wszystkie (odpowiedzi|wymienione|trzy|z)|^wszystko\b.{0,6}$|żadn[ae] z|^żadn[ae]$|^(oba|obie|obydwie)\b|\b[a-d] i [a-d]\b|(odpowied[źz]|opcj[aę]) [a-d]\b)/i;
+  /(powyższ|poprzedni|wszystkie z\b|^wszystko\b.{0,6}$|żadn[ae] z|^żadn[ae]$|\b[a-d] i [a-d]\b|(odpowied[źz]|opcj[aę]) [a-d]\b)/i;
+
+/** „Oba fragmenty", „wszystkie trzy": hasło o pozostałych opcjach, najwyżej trzy
+ *  słowa dalej. „Oba kryzysy wzięły się z długów państw" to już zwykła odpowiedź. */
+const COLLECTIVE =
+  /^(oba|obie|obydwa|obydwie|oboje|wszystkie (trzy|cztery|odpowiedzi|opcje|wersje|formy|zdania|wymienione))( \S+){0,3}$/i;
 
 /** Kolejność wyświetlania opcji jako lista oryginalnych indeksów. Tasujemy
- *  tylko ABC. Przy „wskaż błąd" opcje to fragmenty zdania w swojej kolejności. */
+ *  wszystko, co się da, żeby miejsce nie zdradzało odpowiedzi. „Wszystko OK"
+ *  stoi zawsze na końcu, gdziekolwiek zapisał je autor. */
 export function optionOrder(question: Question, seed: string): number[] {
   const options = question.options ?? [];
   const natural = options.map((_, i) => i);
-  if (question.type !== "abc") return natural;
+  if (!isClosed(question)) return natural;
   const text = [...options, question.text, question.explanation ?? ""];
-  if (options.some((o) => POSITIONAL.test(o.trim()))) return natural;
   if (text.some((t) => /(odpowied[źz]|opcj[aęi]) [A-D]\b/.test(t))) return natural;
-  return shuffled(natural, `${seed}:${question.id}`);
+
+  const fits = (i: number, pattern: RegExp) => pattern.test(options[i]!.trim());
+  const last = natural.filter((i) => fits(i, NO_ERROR));
+  const rest = natural.filter((i) => !last.includes(i));
+  const fixed = rest.some((i) => fits(i, POSITIONAL) || fits(i, COLLECTIVE));
+  return [...(fixed ? rest : shuffled(rest, `${seed}:${question.id}`)), ...last];
 }
 
 // --- wybór pytań -----------------------------------------------------------
