@@ -109,6 +109,21 @@ export async function explainWrongAnswer(
   return res.ok ? res.data.feedback?.trim() || null : null;
 }
 
+/** Uwagi do własnej wersji wypowiedzi w Salonie. */
+export async function reviewSalonAttempt(
+  input: {
+    topic: string;
+    reference: { short: string; expand: string; trap: string };
+    attempt: string;
+  },
+  signal?: AbortSignal
+): Promise<AiResult<string>> {
+  const res = await post<{ feedback?: string }>("/api/salon-feedback", input, signal);
+  if (!res.ok) return res;
+  const feedback = res.data.feedback?.trim();
+  return feedback ? { ok: true, data: feedback } : { ok: false, reason: "unavailable" };
+}
+
 /** Jedno zdanie o tym, czemu ocenia człowiek, a nie AI. */
 export function aiFailureText(reason: AiFailure): string {
   switch (reason) {

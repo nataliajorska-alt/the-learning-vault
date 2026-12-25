@@ -161,6 +161,12 @@ export async function markErrorRehabilitated(errorId: string): Promise<void> {
   });
 }
 
+/** Cofnięcie obu powyższych: wpis wraca dokładnie taki, jaki był. */
+export async function restoreError({ id, ...entry }: VaultError): Promise<void> {
+  const { db } = getFirebase();
+  await setDoc(doc(db, "errors", id), entry);
+}
+
 // --- EXPORT / BACKUP -------------------------------------------------------
 
 /** Jednorazowy zrzut całego, ręcznie kurowanego zbioru użytkowniczki do

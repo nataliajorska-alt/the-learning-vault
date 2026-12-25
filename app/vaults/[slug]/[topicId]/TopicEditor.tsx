@@ -25,6 +25,7 @@ import {
   type TopicDraft,
 } from "@/lib/topic-draft";
 import { removeTopic, saveTopic, settle } from "@/lib/topic-store";
+import { useHashScroll } from "@/lib/use-hash-scroll";
 import { usePageTitle } from "@/lib/use-page-title";
 import type { Question, SalonPhrase, Topic, VaultError } from "@/lib/types";
 
@@ -183,6 +184,7 @@ function Editor({
     [dirty, base, draft]
   );
   useBackup(backupKey(topic.id), backup);
+  useHashScroll(true);
 
   function change(next: TopicDraft) {
     setDraft(next);

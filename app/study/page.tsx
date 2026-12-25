@@ -14,6 +14,7 @@ import { buildQueue } from "@/lib/queue";
 import { estimateMinutes, MINIMUM_QUESTIONS } from "@/lib/study-plan";
 import { MINIMUM_ROUTE, todayPlan, topicRoute } from "@/lib/today";
 import { tidy } from "@/lib/typography";
+import { useHashScroll } from "@/lib/use-hash-scroll";
 import { usePageTitle } from "@/lib/use-page-title";
 import type { Topic, Vault, VaultError } from "@/lib/types";
 
@@ -24,13 +25,7 @@ export default function StudyPage() {
   const errors = useErrors();
   const ready = Boolean(vaults && topics && errors);
 
-  // Wejście wprost na /study#kolejka: lista powstaje po wczytaniu danych,
-  // więc przeglądarka nie miała do czego przewinąć.
-  useEffect(() => {
-    if (ready && window.location.hash === "#kolejka") {
-      document.getElementById("kolejka")?.scrollIntoView();
-    }
-  }, [ready]);
+  useHashScroll(ready);
 
   return (
     <>

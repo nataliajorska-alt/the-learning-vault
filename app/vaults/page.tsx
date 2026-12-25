@@ -109,7 +109,7 @@ export default function VaultsPage() {
           <section className="section">
             <div className="section-head">
               <h2 className="section-title">Spis tomów</h2>
-              <label className="order">
+              <label className="pick">
                 <span>Kolejność</span>
                 <select
                   className="input"

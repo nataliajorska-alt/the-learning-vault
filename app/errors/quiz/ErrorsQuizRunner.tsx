@@ -4,6 +4,7 @@ import "@/components/session/session.css";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   useErrors,
   useLibraryStatus,
@@ -76,7 +77,15 @@ function Quiz({
 }) {
   usePageTitle("Powtórka Erraty");
   const user = useUser();
-  const errors = useErrors();
+  const section = useSearchParams().get("sekcja");
+  const everything = useErrors();
+  const errors = useMemo(
+    () =>
+      section && everything
+        ? everything.filter((e) => e.vaultName === section)
+        : everything,
+    [everything, section]
+  );
   const topics = useTopics();
   const vaults = useVaults();
   const userDoc = useUserDoc();
@@ -234,7 +243,7 @@ function Quiz({
           </>
         )
       : message(
-          "Errata jest pusta",
+          section ? `${section}: czysto` : "Errata jest pusta",
           "Nie ma żadnego pytania do poprawki. Błędy z sesji trafią tu same.",
           <Link href="/" className="btn-primary">
             Wróć na Dziś

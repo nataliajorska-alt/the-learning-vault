@@ -1,19 +1,5 @@
 /* Sekcje: spis tomów, karta sekcji i jej tematy. */
 
-.order {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 15px;
-  color: var(--d-soft);
-}
-.order .input {
-  width: auto;
-  min-height: 42px;
-  padding-block: 7px;
-  font-size: 15px;
-}
-
 .tome-row {
   display: grid;
   grid-template-columns: 20px minmax(0, 1fr);
@@ -107,15 +93,6 @@
     grid-column: auto;
   }
 }
-.count {
-  margin-left: 4px;
-  font-family: var(--font-manrope), system-ui, sans-serif;
-  font-style: normal;
-  font-size: 17px;
-  font-weight: 600;
-  letter-spacing: 0;
-  color: var(--d-muted);
-}
 
 /* --- Karty tematów ------------------------------------------------------------ */
 
@@ -195,19 +172,6 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-}
-.pips {
-  display: inline-flex;
-  gap: 4px;
-}
-.pips i {
-  width: 10px;
-  height: 10px;
-  border: 1.5px solid #7a4a1f;
-  border-radius: 50%;
-}
-.pips i.is-on {
-  background: #7a4a1f;
 }
 .topic-card-actions {
   grid-column: 1 / -1;

@@ -94,6 +94,16 @@
   }
 }
 
+.count {
+  margin-left: 4px;
+  font-family: var(--font-manrope), system-ui, sans-serif;
+  font-style: normal;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--d-muted);
+}
+
 /* --- Odnośniki i drobne teksty --------------------------------------------- */
 
 .text-link {
@@ -166,6 +176,21 @@
 }
 .tag.is-mastered {
   color: var(--d-good);
+}
+
+/* Ile dobrych odpowiedzi z rzędu już jest. Obok zawsze stoi to samo słowami. */
+.pips {
+  display: inline-flex;
+  gap: 4px;
+}
+.pips i {
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid #7a4a1f;
+  border-radius: 50%;
+}
+.pips i.is-on {
+  background: #7a4a1f;
 }
 
 /* --- Papier ------------------------------------------------------------------ */
@@ -579,6 +604,28 @@ select.input option {
   border-color: #8b2e1f;
 }
 
+/* Lista wyboru w jednym wierszu z podpisem. */
+.pick {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  color: var(--d-soft);
+}
+.pick .input {
+  width: auto;
+  max-width: 260px;
+}
+@media (max-width: 519px) {
+  .pick {
+    flex: 1 1 100%;
+  }
+  .pick .input {
+    flex: 1;
+    max-width: none;
+  }
+}
+
 /* Przełącznik kilku widoków: jedna z opcji zawsze wciśnięta. */
 .switch {
   display: inline-flex;
@@ -732,4 +779,58 @@ select.input option {
 }
 .rows.cols > *:last-child {
   border-bottom: 0;
+}
+
+/* Pasek położony na odpowiedzi: najpierw przypomnij sobie, potem odkryj. */
+.cover {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 16px;
+  font-family: var(--font-manrope), system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  color: #f3e6c8;
+  background: linear-gradient(180deg, #4a2d18, #3a2212);
+  border-radius: 2px;
+  box-shadow: 0 5px 10px -6px rgba(40, 20, 5, 0.8);
+  transition: background-color 140ms ease-out, color 140ms ease-out;
+}
+.cover:hover {
+  color: #fff8e6;
+  background: #55351d;
+}
+
+/* Zwijana półka: tytuł, liczba i strzałka. */
+.fold {
+  border-top: 1px solid var(--d-rule);
+  border-bottom: 1px solid var(--d-rule);
+}
+.fold > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 64px;
+  padding: 10px 0;
+  cursor: pointer;
+  list-style: none;
+}
+.fold > summary::-webkit-details-marker {
+  display: none;
+}
+.fold > summary > svg {
+  flex: none;
+  margin-left: auto;
+  color: var(--d-muted);
+  transition: transform 160ms ease-out;
+}
+.fold[open] > summary > svg {
+  transform: rotate(180deg);
+}
+.fold > summary:hover .section-title {
+  color: var(--c-paper-50);
+}
+.fold > .rows {
+  margin-bottom: 24px;
 }
