@@ -123,7 +123,7 @@ export default function SalonPage() {
 
         {loading ? (
           <div className="px-6 md:px-12 lg:px-24 pb-10">
-            <PageSkeleton header={false} rows={3} />
+            <PageSkeleton rows={3} />
           </div>
         ) : entries.length === 0 ? (
           <div className="px-6 md:px-12 lg:px-24 pb-10">

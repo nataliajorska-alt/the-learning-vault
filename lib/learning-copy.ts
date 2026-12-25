@@ -42,6 +42,17 @@ export function topicQueueReason(topic: Topic, now = Date.now()): string {
   }
 }
 
+/** Skrót do listy: „trudny", „od 3 dni", „na dziś", „nowy". */
+export function dueLabel(topic: Topic, now = Date.now()): string {
+  const status = displayStatus(topic, now);
+  if (status === "new") return "nowy";
+  if (status === "hard") return "trudny";
+  if (status !== "due") return reviewDateLabel(topic.nextReview, now);
+  const late = -daysFromToday(topic.nextReview, now);
+  if (!toMillis(topic.nextReview) || late <= 0) return "na dziś";
+  return late === 1 ? "od wczoraj" : `od ${late} dni`;
+}
+
 export function topicStatusLabel(topic: Topic, now = Date.now()): string {
   return DISPLAY_STATUS_LABEL[displayStatus(topic, now)].toLowerCase();
 }

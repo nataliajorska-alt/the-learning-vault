@@ -1,0 +1,58 @@
+/* Ucz mnie: karta z trybami i kolejka. */
+
+.modes {
+  padding-block: 6px;
+}
+.modes.rows > .mode:first-child {
+  border-top: 0;
+}
+.modes.rows > .mode:last-child {
+  border-bottom: 0;
+}
+.mode {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 32px;
+  padding: 24px 0;
+}
+.mode-main {
+  flex: 1 1 340px;
+}
+.mode-title {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 27px;
+  line-height: 1.15;
+  color: #1d0f06;
+}
+.mode-text {
+  max-width: 60ch;
+  margin-top: 5px;
+  font-size: 16px;
+  line-height: 1.55;
+}
+.mode > a {
+  min-width: 172px;
+}
+@media (max-width: 519px) {
+  .mode > a {
+    flex: 1 1 100%;
+  }
+}
+
+.queue-group + .queue-group {
+  margin-top: 36px;
+}
+.queue-title {
+  margin-bottom: 10px;
+  font-family: var(--font-manrope), system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--d-text);
+}
+#kolejka {
+  scroll-margin-top: 88px;
+}

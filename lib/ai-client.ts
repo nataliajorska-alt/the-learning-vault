@@ -104,3 +104,21 @@ export function aiFailureText(reason: AiFailure): string {
       return "Ocena AI nie odpowiada, więc tym razem oceniasz samodzielnie.";
   }
 }
+
+export interface WeekNumbers {
+  sessions: number;
+  minutes: number;
+  accuracy: string | null;
+  errata: number;
+  mastered: number;
+  streak: number;
+}
+
+/** Niedzielny list o minionym tygodniu; null, gdy się nie udało. */
+export async function writeWeeklyLetter(
+  input: WeekNumbers,
+  signal?: AbortSignal
+): Promise<string | null> {
+  const res = await post<{ letter?: string }>("/api/weekly-letter", input, signal);
+  return res.ok ? res.data.letter?.trim() || null : null;
+}

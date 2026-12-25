@@ -1,0 +1,395 @@
+/* Dziś: księga z planem, półka, pytanie dnia, fiszki Erraty. */
+
+.today-sum {
+  max-width: 11em;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(34px, 3.8vw, 44px);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  color: #1d0f06;
+  text-wrap: balance;
+}
+.today-note {
+  max-width: 44ch;
+  margin-top: 14px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--p-soft);
+}
+.today-lineup-title {
+  margin-bottom: 14px;
+  font-size: 26px !important;
+}
+.today-aside {
+  max-width: 44ch;
+  font-size: 16px;
+  line-height: 1.65;
+}
+.today-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 18px;
+}
+
+/* --- Zapowiedź powtórek ------------------------------------------------- */
+
+.forecast {
+  margin-top: 32px;
+}
+@media (min-width: 1024px) {
+  .forecast {
+    margin-top: auto;
+    padding-top: 40px;
+  }
+}
+.forecast-title {
+  margin-bottom: 12px;
+  font-family: var(--font-manrope), system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--p-ink);
+}
+.forecast-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  max-width: 420px;
+  border-bottom: 1px solid var(--p-rule);
+}
+.forecast-days li {
+  display: grid;
+  grid-template-rows: 1fr auto auto;
+  justify-items: center;
+  gap: 4px;
+  min-height: 82px;
+  align-items: end;
+  margin-bottom: -27px;
+}
+.forecast-n {
+  align-self: end;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--p-ink);
+}
+.forecast-bar {
+  width: 22px;
+  border-radius: 3px 3px 0 0;
+  background: #7a4a1f;
+}
+.forecast-day {
+  height: 23px;
+  padding-top: 2px;
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--p-soft);
+}
+.forecast-days {
+  margin-bottom: 27px;
+}
+
+/* --- Półka ---------------------------------------------------------------- */
+
+.shelf {
+  margin-inline: -20px;
+}
+.shelf-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  padding: 26px 20px 0;
+  overflow-x: auto;
+  scroll-padding-inline: 20px;
+}
+.shelf-row li {
+  flex: 1 0 58px;
+  max-width: 92px;
+}
+.shelf-book {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 20px 0 18px;
+  border-radius: 3px 3px 0 0;
+  box-shadow:
+    inset 9px 0 12px -8px rgba(255, 220, 180, 0.22),
+    inset -10px 0 16px -6px rgba(0, 0, 0, 0.6);
+  transition: transform 200ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.shelf-book:hover,
+.shelf-book:focus-visible {
+  transform: translateY(-7px);
+}
+.shelf-band {
+  flex: none;
+  width: 100%;
+  height: 5px;
+  border-block: 1.5px solid rgba(217, 184, 120, 0.75);
+}
+.shelf-title {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 17px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: #ead3a0;
+}
+.shelf-slip {
+  position: absolute;
+  top: -17px;
+  left: 50%;
+  min-width: 26px;
+  height: 24px;
+  padding: 0 6px;
+  transform: translateX(-50%);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 24px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: #1d0f06;
+  background: var(--c-paper-100);
+  border-radius: 2px 2px 0 0;
+}
+.shelf-plank {
+  position: relative;
+  height: 20px;
+  box-shadow:
+    inset 0 2px 0 rgba(0, 0, 0, 0.55),
+    0 18px 30px -10px rgba(0, 0, 0, 0.7);
+}
+@media (min-width: 1024px) {
+  .shelf {
+    margin-inline: 0;
+  }
+  .shelf-row {
+    padding-inline: 14px;
+    justify-content: center;
+    overflow: visible;
+  }
+}
+
+/* --- Pytanie dnia i Salon obok siebie -------------------------------------- */
+
+.home-pair {
+  display: grid;
+  gap: 48px 28px;
+  margin-top: 60px;
+}
+@media (min-width: 1024px) {
+  .home-pair.has-both {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+  .home-pair > section {
+    display: flex;
+    flex-direction: column;
+  }
+  .home-pair > section > .velvet {
+    flex: 1;
+  }
+}
+@media (max-width: 767px) {
+  .home-pair {
+    margin-top: 48px;
+  }
+}
+
+.qod-text {
+  max-width: 30em;
+  margin-top: 8px;
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 25px;
+  line-height: 1.25;
+  color: var(--c-paper-50);
+  text-wrap: pretty;
+}
+.qod-quote {
+  margin-top: 12px;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--d-text);
+}
+.qod-options {
+  display: grid;
+  gap: 8px;
+  margin-top: 20px;
+}
+.qod-option {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 22px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 14px;
+  text-align: left;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--d-text);
+  background: #170d05;
+  border: 1px solid rgba(184, 146, 77, 0.36);
+  border-radius: 3px;
+  transition: border-color 140ms ease-out, background-color 140ms ease-out;
+}
+.qod-option:hover:not(:disabled) {
+  background: #2b1b0c;
+  border-color: var(--c-gold-300);
+}
+.qod-letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid rgba(184, 146, 77, 0.6);
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--c-gold-300);
+}
+.qod-option.is-right {
+  border-color: var(--d-good);
+  background: #16271a;
+  color: #dcebd2;
+}
+.qod-option.is-wrong {
+  border-color: var(--d-bad);
+  background: #34150f;
+}
+.qod-option.is-idle {
+  color: var(--d-muted);
+  border-color: rgba(184, 146, 77, 0.2);
+}
+.qod-note {
+  margin-top: 20px;
+  max-width: 62ch;
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--d-text);
+}
+
+.salon-teaser-title {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 32px;
+  line-height: 1.12;
+  color: #f8ebe0;
+  text-wrap: balance;
+}
+.salon-teaser-text {
+  max-width: 48ch;
+  margin-top: 14px;
+  font-size: 16px;
+  line-height: 1.65;
+  color: #e6cfc4;
+}
+
+/* --- Fiszki Erraty ------------------------------------------------------------ */
+
+.errata-slips {
+  display: grid;
+  gap: 16px;
+}
+@media (min-width: 900px) {
+  .errata-slips {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+}
+.errata-slip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 20px 22px 18px;
+}
+.errata-slip-q {
+  flex: 1;
+  margin: 8px 0 14px;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.errata-slip-a {
+  padding-top: 12px;
+  border-top: 1px solid var(--p-rule);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+/* --- Rzadkie karty: kamień milowy, pierwsze uruchomienie, list ------------------- */
+
+.milestone {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px 26px;
+  margin-bottom: 28px;
+}
+.milestone > div:nth-child(2) {
+  flex: 1 1 260px;
+  font-size: 16px;
+  line-height: 1.6;
+}
+.first-run {
+  max-width: 760px;
+}
+.first-run > p {
+  max-width: 62ch;
+  margin-top: 12px;
+  font-size: 16px;
+  line-height: 1.65;
+}
+.first-run > .actions {
+  margin: 24px 0 16px;
+}
+.letter {
+  max-width: 820px;
+}
+.letter-body {
+  max-width: 60ch;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 22px;
+  line-height: 1.55;
+  white-space: pre-line;
+}
+.letter-sign {
+  margin-top: 20px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 24px;
+  color: var(--p-accent);
+}
+.salon-teaser {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.salon-teaser .btn-ghost {
+  margin-top: 24px;
+}
+@media (min-width: 1024px) {
+  .salon-teaser .btn-ghost {
+    margin-top: auto;
+  }
+  .salon-teaser-text {
+    margin-bottom: 28px;
+  }
+}

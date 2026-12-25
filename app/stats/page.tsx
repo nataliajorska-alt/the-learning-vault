@@ -350,7 +350,7 @@ export default function StatsPage() {
 
         {loading ? (
           <div style={{ padding: "0 24px 48px" }}>
-            <PageSkeleton header={false} rows={3} />
+            <PageSkeleton rows={3} />
           </div>
         ) : (
           <>

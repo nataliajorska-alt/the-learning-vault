@@ -1,8 +1,14 @@
 /** Drobna korekta tekstu przy wyświetlaniu. W bazie zostaje tak, jak wpisano. */
 
-/** Otwarcie „ zamknięte prostym " dostaje właściwy polski cudzysłów. */
+const NBSP = "\u00a0";
+
+/** Otwarcie „ zamknięte prostym " dostaje właściwy polski cudzysłów, a „i", „w"
+ *  czy liczba nie zostają same na końcu wiersza. */
 export function tidy(text: string): string {
-  return text.replace(/„([^„”"]*)"/g, "„$1”");
+  return text
+    .replace(/„([^„”"]*)"/g, "„$1”")
+    .replace(/(^|[\s(„])([aiouwzAIOUWZ]) (?=\S)/g, `$1$2${NBSP}`)
+    .replace(/(\d) (?=\p{L})/gu, `$1${NBSP}`);
 }
 
 /** Skrót do pełnego słowa, z wielokropkiem tylko wtedy, gdy coś ucięto. */

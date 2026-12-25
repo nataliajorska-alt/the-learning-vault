@@ -91,13 +91,16 @@ export async function loadTopicMaterial(
     const a = d.data();
     const id = a.questionId as string;
     const at = toMillis(a.createdAt);
-    const sid = (a.sessionId as string) || "-";
-    const s = sessions.get(sid) ?? { at: 0, correct: 0, attempted: 0 };
-    sessions.set(sid, {
-      at: Math.max(s.at, at),
-      correct: s.correct + (a.isCorrect === false ? 0 : 1),
-      attempted: s.attempted + 1,
-    });
+    // pytanie dnia nie należy do żadnej sesji, więc nie udaje „ostatniej"
+    const sid = a.sessionId as string | null;
+    if (sid) {
+      const s = sessions.get(sid) ?? { at: 0, correct: 0, attempted: 0 };
+      sessions.set(sid, {
+        at: Math.max(s.at, at),
+        correct: s.correct + (a.isCorrect === false ? 0 : 1),
+        attempted: s.attempted + 1,
+      });
+    }
     const prev = history.get(id);
     history.set(id, {
       asked: (prev?.asked ?? 0) + 1,
@@ -196,12 +199,55 @@ export function commitAnswer(opts: {
 }): { effect: ErrataEffect; entry: VaultError | null; saved: Promise<void> } {
   const { db } = getFirebase();
   const { session, answers, answer, question, vaultName, entry, activeSec } = opts;
-  const now = new Date();
   const batch = writeBatch(db);
-
-  batch.set(doc(collection(db, "attempts")), {
+  const result = writeAttempt(batch, {
     userId: session.userId,
     sessionId: session.id,
+    answer,
+    question,
+    vaultName,
+    entry,
+  });
+
+  batch.set(doc(db, "sessions", session.id), sessionDoc(session, answers, activeSec, null), {
+    merge: true,
+  });
+
+  return { ...result, saved: batch.commit() };
+}
+
+/** Pytanie dnia: próba, sumy tematu i Errata, ale bez sesji. Jedna odpowiedź
+ *  to za mało, żeby przesuwać termin tematu albo liczyć dzień do passy. */
+export function commitSingleAnswer(opts: {
+  userId: string;
+  answer: SessionAnswer;
+  question: Question;
+  vaultName: string;
+  entry: VaultError | null;
+}): { effect: ErrataEffect; saved: Promise<void> } {
+  const batch = writeBatch(getFirebase().db);
+  const { effect } = writeAttempt(batch, { ...opts, sessionId: null });
+  return { effect, saved: batch.commit() };
+}
+
+function writeAttempt(
+  batch: ReturnType<typeof writeBatch>,
+  opts: {
+    userId: string;
+    sessionId: string | null;
+    answer: SessionAnswer;
+    question: Question;
+    vaultName: string;
+    entry: VaultError | null;
+  }
+): { effect: ErrataEffect; entry: VaultError | null } {
+  const { db } = getFirebase();
+  const { userId, sessionId, answer, question, vaultName, entry } = opts;
+  const now = new Date();
+
+  batch.set(doc(collection(db, "attempts")), {
+    userId,
+    sessionId,
     questionId: question.id,
     topicId: answer.topicId,
     skill: question.skill || null,
@@ -211,15 +257,13 @@ export function commitAnswer(opts: {
     timeTaken: answer.timeTaken,
     createdAt: now,
   });
-
   batch.update(doc(db, "topics", answer.topicId), {
     totalAttempts: increment(1),
     totalCorrect: increment(countsAsCorrect(answer.verdict) ? 1 : 0),
     updatedAt: now,
   });
-
-  const { effect, entry: nextEntry } = writeErratum(batch, {
-    userId: session.userId,
+  return writeErratum(batch, {
+    userId,
     entry,
     question,
     verdict: answer.verdict,
@@ -227,12 +271,6 @@ export function commitAnswer(opts: {
     vaultName,
     now,
   });
-
-  batch.set(doc(db, "sessions", session.id), sessionDoc(session, answers, activeSec, null), {
-    merge: true,
-  });
-
-  return { effect, entry: nextEntry, saved: batch.commit() };
 }
 
 function writeErratum(

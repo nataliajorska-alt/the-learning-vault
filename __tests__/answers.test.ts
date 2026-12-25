@@ -181,7 +181,7 @@ describe("powtórka Erraty", () => {
 describe("korekta tekstu na ekranie", () => {
   it("domyka polski cudzysłów, a reszty nie rusza", () => {
     expect(tidy('nie są „brzydkim van Goghem"?')).toBe("nie są „brzydkim van Goghem”?");
-    expect(tidy('„a" i „b”')).toBe("„a” i „b”");
+    expect(tidy('„a" i „b”')).toBe("„a” i\u00a0„b”");
     expect(tidy('he said "hello"')).toBe('he said "hello"');
   });
   it("skraca do pełnego słowa", () => {

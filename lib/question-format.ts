@@ -58,14 +58,16 @@ export const QUESTION_TYPE_LABEL: Record<QuestionType, string> = {
 };
 
 /** Starsze wpisy Erraty mają w `wrongVersion` numer opcji zamiast jej treści. */
-export function erratumWrongText(e: {
-  wrongVersion: string;
-  correctVersion: string;
-}): string | null {
+export function erratumWrongText(
+  e: { wrongVersion: string; correctVersion: string },
+  question?: Pick<Question, "options"> | null
+): string | null {
   const raw = (e.wrongVersion ?? "").trim();
   if (!raw || raw === "(brak)") return null;
   if (/^\d$/.test(raw) && !/^[\d\s.,%]+$/.test(e.correctVersion.trim())) {
-    return `odpowiedź ${OPTION_LETTERS[Number(raw)] ?? raw}`;
+    return (
+      question?.options?.[Number(raw)] ?? `odpowiedź ${OPTION_LETTERS[Number(raw)] ?? raw}`
+    );
   }
   return raw;
 }
