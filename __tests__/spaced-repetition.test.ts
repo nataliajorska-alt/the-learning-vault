@@ -1,5 +1,11 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { applySrs } from "@/lib/spaced-repetition";
+import {
+  applySrs,
+  MAX_INTERVAL,
+  nextCorrectMasters,
+  sessionVerdict,
+  type Verdict,
+} from "@/lib/spaced-repetition";
 import type { Topic } from "@/lib/types";
 
 /** Buduje Topic z minimalnymi polami, które czyta applySrs. */
@@ -74,10 +80,14 @@ describe("applySrs — wrong", () => {
     expect(applySrs(topic({ ease: 1.4 }), "wrong").ease).toBe(1.3);
   });
 
-  it("struggling przy ≥4 próbach i >50% błędów", () => {
-    const r = applySrs(topic({ totalAttempts: 3, totalCorrect: 1 }), "wrong");
-    // po próbie: 4 prób, 1 trafna → wrongRatio 0.75
+  it("struggling przy ≥4 odpowiedziach i >50% błędów (sumy już z tej sesji)", () => {
+    const r = applySrs(topic({ totalAttempts: 4, totalCorrect: 1 }), "wrong");
     expect(r.status).toBe("struggling");
+  });
+
+  it("trzy odpowiedzi to za mało, żeby nazwać temat trudnym", () => {
+    const r = applySrs(topic({ totalAttempts: 3, totalCorrect: 0 }), "wrong");
+    expect(r.status).toBe("due");
   });
 });
 
@@ -100,9 +110,8 @@ describe("applySrs — partial (łagodnie)", () => {
     expect(r.correctStreak).toBe(10); // streak nietknięty
   });
 
-  it("liczy się jako zaliczenie — nie wpada w struggling", () => {
-    // 3 dotychczasowe próby, 1 trafna; partial dolicza się jako trafna → ratio 0.5, nie >0.5
-    const r = applySrs(topic({ totalAttempts: 3, totalCorrect: 1 }), "partial");
+  it("połowa trafnych to jeszcze nie struggling", () => {
+    const r = applySrs(topic({ totalAttempts: 4, totalCorrect: 2 }), "partial");
     expect(r.status).not.toBe("struggling");
   });
 });
@@ -114,9 +123,118 @@ describe("applySrs — nextReview", () => {
   });
   afterEach(() => vi.useRealTimers());
 
-  it("nextReview = teraz + interval dni", () => {
+  it("nextReview wypada za interval dni, od samego rana", () => {
     const r = applySrs(topic({ correctStreak: 1 }), "correct"); // interval 3
-    const days = Math.round((r.nextReview.getTime() - Date.now()) / 86_400_000);
-    expect(days).toBe(3);
+    expect(r.nextReview.getDate()).toBe(4); // 1 stycznia + 3
+    expect(r.nextReview.getHours()).toBe(0);
+    expect(r.nextReview.getMinutes()).toBe(0);
+  });
+});
+
+describe("sessionVerdict — jeden werdykt na sesję", () => {
+  const of = (c: number, p: number, w: number): Verdict[] => [
+    ...Array<Verdict>(c).fill("correct"),
+    ...Array<Verdict>(p).fill("partial"),
+    ...Array<Verdict>(w).fill("wrong"),
+  ];
+
+  it.each([
+    ["8/8", of(8, 0, 0), "correct"],
+    ["7/8", of(7, 0, 1), "correct"],
+    ["5/6", of(5, 0, 1), "correct"],
+    ["4/5, dokładnie próg", of(4, 0, 1), "correct"],
+    ["6/8", of(6, 0, 2), "partial"],
+    ["2/3 w dniu minimum", of(2, 0, 1), "partial"],
+    ["4/8", of(4, 0, 4), "partial"],
+    ["3/8", of(3, 0, 5), "wrong"],
+    ["2/8", of(2, 0, 6), "wrong"],
+    ["same częściowe", of(0, 4, 0), "partial"],
+    ["pusta sesja", [], "wrong"],
+  ] as const)("%s", (_label, verdicts, expected) => {
+    expect(sessionVerdict(verdicts)).toBe(expected);
+  });
+});
+
+describe("kalendarz po kilku sesjach", () => {
+  /** Kolejne udane sesje, każda dokładnie w terminie. */
+  function perfectReviews(n: number) {
+    let state = topic({ status: "fresh" });
+    let now = new Date(2026, 0, 1, 20, 0);
+    const intervals: number[] = [];
+    let status = "fresh";
+    for (let i = 0; i < n; i++) {
+      const r = applySrs(state, "correct", now);
+      intervals.push(r.interval);
+      status = r.status;
+      state = { ...state, ...r };
+      now = new Date(r.nextReview.getTime() + 20 * 3_600_000);
+    }
+    return { intervals, status };
+  }
+
+  it("jedna bezbłędna sesja: temat wraca jutro i nie jest opanowany", () => {
+    const r = perfectReviews(1);
+    expect(r.intervals).toEqual([1]);
+    expect(r.status).toBe("due");
+  });
+
+  it("odstępy rosną 1, 3, 7, 20, 58, a opanowanie przychodzi po piątej", () => {
+    expect(perfectReviews(4)).toEqual({ intervals: [1, 3, 7, 20], status: "due" });
+    expect(perfectReviews(5)).toEqual({
+      intervals: [1, 3, 7, 20, 58],
+      status: "mastered",
+    });
+  });
+
+  it("odstęp nigdy nie przekracza pół roku", () => {
+    const { intervals } = perfectReviews(12);
+    expect(Math.max(...intervals)).toBe(MAX_INTERVAL);
+  });
+});
+
+describe("powtórka przed terminem", () => {
+  const now = new Date(2026, 0, 10, 20, 0);
+  const inFiveDays = new Date(2026, 0, 15);
+  const base = { interval: 7, correctStreak: 3, status: "due" as const, nextReview: inFiveDays };
+
+  it("udana nie rozciąga odstępu ani serii, tylko liczy od dziś", () => {
+    const r = applySrs(topic(base), "correct", now);
+    expect(r.interval).toBe(7);
+    expect(r.correctStreak).toBe(3);
+    expect(r.nextReview).toEqual(new Date(2026, 0, 17));
+  });
+
+  it("trzy udane sesje jednego wieczoru nie robią z tematu opanowanego", () => {
+    let state = topic({ status: "fresh" });
+    for (let i = 0; i < 3; i++) state = { ...state, ...applySrs(state, "correct", now) };
+    expect(state.correctStreak).toBe(1);
+    expect(state.interval).toBe(1);
+  });
+
+  it("częściowa nie wydłuża krótkiego odstępu", () => {
+    const r = applySrs(topic({ ...base, interval: 1, nextReview: new Date(2026, 0, 11) }), "partial", now);
+    expect(r.interval).toBe(1);
+  });
+
+  it("nieudana działa jak zwykle: wraca jutro", () => {
+    const r = applySrs(topic(base), "wrong", now);
+    expect(r.interval).toBe(1);
+    expect(r.correctStreak).toBe(0);
+  });
+
+  it("termin wypadający dziś wieczorem nie jest przed czasem", () => {
+    const r = applySrs(topic({ ...base, nextReview: new Date(2026, 0, 10, 23, 0) }), "correct", new Date(2026, 0, 10, 8, 0));
+    expect(r.correctStreak).toBe(4);
+  });
+});
+
+describe("nextCorrectMasters", () => {
+  it("patrzy na następną powtórkę w terminie, nawet gdy termin dopiero będzie", () => {
+    const t = topic({ correctStreak: 4, interval: 20, ease: 2.9, status: "due", nextReview: new Date(2999, 0, 1) });
+    expect(nextCorrectMasters(t)).toBe(true);
+  });
+
+  it("nie obiecuje opanowania, gdy odstęp jest jeszcze za krótki", () => {
+    expect(nextCorrectMasters(topic({ correctStreak: 3, interval: 7, ease: 2.8 }))).toBe(false);
   });
 });

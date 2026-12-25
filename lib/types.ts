@@ -84,8 +84,11 @@ export interface VaultError {
   lastWrongAt: Timestamp | Date;
   status: "active" | "rehabilitated";
   correctStreak: number;
+  /** kiedy ostatnio padło to pytanie, bez względu na wynik */
+  lastAskedAt?: Timestamp | Date;
 }
 
+/** `errors` to powtórka Erraty; nie ma tematów, więc nie zmienia ich terminów */
 export type SessionMode = "mix" | "errors" | "vault" | "topic";
 
 export interface StudySession {

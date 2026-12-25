@@ -1,80 +1,106 @@
-// The Learning Vault — service worker
-// Strategy: network-first for navigation and Next.js static assets,
-// fall back to cache when offline. Skip Firebase/API traffic entirely
-// so writes still queue via Firestore offline persistence.
+// The Learning Vault, service worker.
+//
+// Dokumenty stron: najpierw sieć, kopia dopiero bez internetu.
+// Pliki z /_next/static: mają skrót treści w nazwie i nigdy się nie zmieniają,
+// więc idą prosto z kopii. Obrazy z /art trzymamy osobno, żeby nie wypychały
+// plików aplikacji. Firebase i /api przechodzą bez naszego udziału.
 
-// Bump przy każdym istotnym wydaniu — activate kasuje stare cache (!== CACHE),
-// więc to czyści też zalegające hashowane chunki z poprzednich deployów.
-const CACHE = "tlv-shell-v2";
-// Twardy limit wpisów — runtime cache (HTML, _next, ~5 MB grafik z /art) nie
-// rośnie już w nieskończoność; najstarsze wpisy wypadają (LRU po kolejności).
-const MAX_ENTRIES = 64;
+const VERSION = "v3";
+const SHELL = `tlv-shell-${VERSION}`;
+const ART = `tlv-art-${VERSION}`;
+const LIMITS = { [SHELL]: 160, [ART]: 40 };
 
-async function trimCache(cacheName, max) {
-  const cache = await caches.open(cacheName);
+// Strony, które mają działać w metrze nawet wtedy, gdy nikt ich dziś nie otwierał.
+const OFFLINE_PAGES = ["/", "/study", "/study/session/new", "/errors/quiz"];
+
+async function trim(name) {
+  const cache = await caches.open(name);
   const keys = await cache.keys();
-  if (keys.length <= max) return;
   await Promise.all(
-    keys.slice(0, keys.length - max).map((k) => cache.delete(k))
+    keys.slice(0, Math.max(0, keys.length - LIMITS[name])).map((k) => cache.delete(k))
+  );
+}
+
+async function store(name, request, response) {
+  const cache = await caches.open(name);
+  await cache.put(request, response);
+  await trim(name);
+}
+
+/** Zapisuje stronę razem z plikami, które wymienia w HTML-u. */
+async function precache(path) {
+  const response = await fetch(path, { credentials: "same-origin" });
+  if (!response.ok) return;
+  const cache = await caches.open(SHELL);
+  const html = await response.clone().text();
+  await cache.put(path, response);
+  const files = new Set(html.match(/\/_next\/static\/[^"'\\\s)]+/g) || []);
+  await Promise.all(
+    [...files].map(async (file) => {
+      if (!(await cache.match(file))) await cache.add(file).catch(() => {});
+    })
   );
 }
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
+  // Nieudane pobranie jednej strony nie może zablokować instalacji.
+  event.waitUntil(Promise.allSettled(OFFLINE_PAGES.map(precache)));
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
       const keys = await caches.keys();
-      await Promise.all(
-        keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))
-      );
+      await Promise.all(keys.filter((k) => !(k in LIMITS)).map((k) => caches.delete(k)));
       await self.clients.claim();
     })()
   );
 });
 
+async function fromCacheFirst(name, request) {
+  const cached = await caches.match(request);
+  if (cached) return cached;
+  const fresh = await fetch(request);
+  if (fresh.ok) store(name, request, fresh.clone()).catch(() => {});
+  return fresh;
+}
+
+async function fromNetworkFirst(event) {
+  const { request } = event;
+  // Każda strona jest jednym dokumentem dla wszystkich parametrów w adresie
+  // (czyta je przeglądarka), więc kopię trzymamy pod samą ścieżką.
+  const page = request.mode === "navigate";
+  const key = page ? new URL(request.url).pathname : request;
+  try {
+    const fresh = await fetch(request);
+    if (fresh.status === 200 && fresh.type === "basic") {
+      event.waitUntil(store(SHELL, key, fresh.clone()).catch(() => {}));
+    }
+    return fresh;
+  } catch {
+    const cached = (await caches.match(key)) || (page && (await caches.match("/")));
+    return (
+      cached ||
+      new Response("Brak internetu", {
+        status: 503,
+        headers: { "Content-Type": "text/plain; charset=utf-8" },
+      })
+    );
+  }
+}
+
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
-
   const url = new URL(request.url);
+  if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
 
-  // Skip cross-origin (Firebase, Google Fonts CDN, etc.) — let them go through.
-  if (url.origin !== self.location.origin) return;
-
-  // Skip API routes — they need fresh responses (and we don't want to cache
-  // /api/generate or /api/grade responses).
-  if (url.pathname.startsWith("/api/")) return;
-
-  event.respondWith(
-    (async () => {
-      try {
-        const fresh = await fetch(request);
-        if (fresh && fresh.status === 200 && fresh.type === "basic") {
-          const copy = fresh.clone();
-          caches
-            .open(CACHE)
-            .then((c) => c.put(request, copy))
-            .then(() => trimCache(CACHE, MAX_ENTRIES))
-            .catch(() => {});
-        }
-        return fresh;
-      } catch (err) {
-        const cached = await caches.match(request);
-        if (cached) return cached;
-        // Navigation fallback — serve any cached HTML so the SPA shell loads.
-        if (request.mode === "navigate") {
-          const fallback = await caches.match("/");
-          if (fallback) return fallback;
-        }
-        return new Response("Offline", {
-          status: 503,
-          statusText: "Offline",
-          headers: { "Content-Type": "text/plain; charset=utf-8" },
-        });
-      }
-    })()
-  );
+  if (url.pathname.startsWith("/_next/static/")) {
+    event.respondWith(fromCacheFirst(SHELL, request));
+  } else if (url.pathname.startsWith("/art/")) {
+    event.respondWith(fromCacheFirst(ART, request));
+  } else {
+    event.respondWith(fromNetworkFirst(event));
+  }
 });

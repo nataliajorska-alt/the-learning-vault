@@ -7,7 +7,8 @@ import { VaultIcon } from "@/components/ui/VaultIcon";
 import { useTopics, useVaultBySlug } from "@/lib/firestore-data";
 import { PageSkeleton } from "@/components/ui/PageSkeleton";
 import { MASTERY_STREAK, nextCorrectMasters } from "@/lib/spaced-repetition";
-import { isTopicDue, reviewDateLabel } from "@/lib/learning-copy";
+import { reviewDateLabel } from "@/lib/learning-copy";
+import { isTopicDue } from "@/lib/queue";
 
 const statusLabel: Record<string, string> = {
   fresh: "świeże",

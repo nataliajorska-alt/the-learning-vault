@@ -1,874 +1,828 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
-import { Timer, ArrowRight, Check, X } from "lucide-react";
+import "@/components/session/session.css";
+
 import {
-  finishSession,
-  getQuestionsForTopic,
-  getTopic,
-  recordAttempt,
-  startSession,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import Link from "next/link";
+import {
   getSessionCount,
+  useLibraryStatus,
   useTopics,
+  useUserDoc,
   useVaults,
 } from "@/lib/firestore-data";
 import {
   awardP30Xp,
-  pillarForVaultSlug,
+  dominantPillar,
   P30_PILLAR_LABELS,
 } from "@/lib/projekt30-xp";
 import { useUser } from "@/lib/auth-context";
-import { answersMatch } from "@/lib/answer-normalization";
+import { reviewDateLabel, topicQueueReason } from "@/lib/learning-copy";
+import { plPlural } from "@/lib/plural";
+import { buildQueue, isNew, toMillis } from "@/lib/queue";
 import {
-  reviewDateLabel,
-  topicQueueReason,
-  topicStatusLabel,
-} from "@/lib/learning-copy";
-import { TheoryPhase } from "@/components/session/TheoryPhase";
-import { TestPhase } from "@/components/session/TestPhase";
-import { KorektaPhase } from "@/components/session/KorektaPhase";
-import { PageSkeleton } from "@/components/ui/PageSkeleton";
-import type { Question, Topic, Vault } from "@/lib/types";
-import { nextCorrectMasters, type Verdict } from "@/lib/spaced-repetition";
-import type { Timestamp } from "firebase/firestore";
+  rewindTotals,
+  sessionOutcomes,
+  sessionXp,
+  type SessionAnswer,
+  type TopicOutcome,
+} from "@/lib/session-outcome";
 import {
   clearSavedSession,
   isResumable,
   loadSavedSession,
+  resumeIndex,
   saveSession,
+  sessionRoute,
+  type SavedAnswer,
+  type SavedSession,
+  type SessionParams,
+  type SessionPhase,
 } from "@/lib/session-persistence";
-import type {
-  SessionAttempt as Attempt,
-  SessionMode as Mode,
-  SessionPhase as Phase,
-} from "@/lib/session-persistence";
+import {
+  choosePlan,
+  estimateMinutes,
+  interleave,
+  pickQuestions,
+  questionsPerTopic,
+  type PlanChoice,
+} from "@/lib/study-plan";
+import {
+  commitAnswer,
+  commitSessionEnd,
+  loadTopicMaterial,
+  newSessionId,
+  type SessionHeader,
+  type TopicMaterial,
+} from "@/lib/study-store";
+import { tidy } from "@/lib/typography";
+import { usePageTitle } from "@/lib/use-page-title";
+import { langForVaultSlug } from "@/components/ui/SpeakButton";
+import { QuestionCard, type Resolution } from "@/components/session/QuestionCard";
+import { SectionPicker } from "@/components/session/SectionPicker";
+import {
+  SessionClock,
+  SessionFrame,
+  type Segment,
+} from "@/components/session/SessionFrame";
+import {
+  SessionResult,
+  type ErrataTally,
+  type PracticeTally,
+  type XpState,
+} from "@/components/session/SessionResult";
+import { TheoryInline, TheoryReader } from "@/components/session/TheoryReader";
+import type { Question, Topic, VaultError } from "@/lib/types";
 
-function toMillis(v: unknown): number {
-  if (!v) return 0;
-  if (v instanceof Date) return v.getTime();
-  if (typeof v === "object" && v && "toMillis" in v) {
-    return (v as Timestamp).toMillis();
-  }
-  return 0;
+export function SessionRunner({ params }: { params: SessionParams }) {
+  const [round, setRound] = useState(0);
+  const route = sessionRoute(params);
+  const needsSection = params.mode === "vault" && !params.vaultSlug && !params.topicId;
+
+  if (needsSection) return <SectionPicker />;
+  return (
+    <Session
+      key={`${route}#${round}`}
+      params={params}
+      route={route}
+      onAgain={() => setRound((n) => n + 1)}
+    />
+  );
 }
 
-const PHASE_DURATION: Record<Phase, number> = {
-  theory: 3 * 60,
-  test: 10 * 60,
-  review: 2 * 60,
-};
-
-function formatMs(seconds: number): string {
-  const m = Math.floor(seconds / 60);
-  const s = seconds % 60;
-  return `${m}:${s.toString().padStart(2, "0")}`;
+interface Plan {
+  header: SessionHeader;
+  kind: "topic" | "mix";
+  title: string;
+  /** stan tematów sprzed sesji */
+  topics: Topic[];
+  questions: Question[];
+  history: TopicMaterial["history"];
+  last: TopicMaterial["last"];
 }
 
-function correctAnswerText(question: Question): string {
-  if (question.type === "abc" || question.type === "spot_error") {
-    return (
-      (question.options ?? [])[Number(question.correctAnswer)] ??
-      String(question.correctAnswer)
-    );
-  }
-  return String(question.correctAnswer);
+type Problem =
+  | { kind: "done"; next: Topic | null }
+  | { kind: "empty"; section: string | null }
+  | { kind: "missing" }
+  | { kind: "no-questions"; topic: Topic }
+  | { kind: "offline" }
+  | { kind: "load" };
+
+interface Finished {
+  outcomes: TopicOutcome[];
+  offline: boolean;
 }
 
-/** Z puli tematów wybiera ten do sesji: najpierw zaległe (due/fresh/struggling)
- *  posortowane wg nextReview, w ostateczności pierwszy z brzegu. */
-function pickTopic(pool: Topic[]): string | null {
-  if (pool.length === 0) return null;
-  const now = Date.now();
-  const due = pool
-    .filter(
-      (t) =>
-        t.status === "fresh" ||
-        t.status === "struggling" ||
-        toMillis(t.nextReview) <= now
-    )
-    .sort((a, b) => toMillis(a.nextReview) - toMillis(b.nextReview));
-  return (due[0] ?? pool[0]).id;
-}
-
-export function SessionRunner({
-  topicId,
-  mode,
-  vaultSlug,
-  questionLimit,
+function Session({
+  params,
+  route,
+  onAgain,
 }: {
-  topicId: string | null;
-  mode: Mode;
-  vaultSlug: string | null;
-  questionLimit: number | null;
+  params: SessionParams;
+  route: string;
+  onAgain: () => void;
 }) {
   const user = useUser();
   const vaults = useVaults();
-  const allTopics = useTopics();
+  const topics = useTopics();
+  const userDoc = useUserDoc();
+  const library = useLibraryStatus();
 
-  const [topic, setTopic] = useState<Topic | null>(null);
-  const [questions, setQuestions] = useState<Question[] | null>(null);
-  const [sessionId, setSessionId] = useState<string | null>(null);
-  const [sessionCount, setSessionCount] = useState<number | null>(null);
-  const [loadErr, setLoadErr] = useState<string | null>(null);
-
-  const [phase, setPhase] = useState<Phase>("theory");
-  const [idx, setIdx] = useState(0);
-  const [input, setInput] = useState("");
-  const [revealed, setRevealed] = useState(false);
-  const [lastCorrect, setLastCorrect] = useState<boolean | null>(null);
-  const [lastFeedback, setLastFeedback] = useState<string | null>(null);
-  const [attempts, setAttempts] = useState<Attempt[]>([]);
-  const [timeLeft, setTimeLeft] = useState(PHASE_DURATION.theory);
-  const [submitting, setSubmitting] = useState(false);
-  const [syncIssueCount, setSyncIssueCount] = useState(0);
-  const [sessionEffects, setSessionEffects] = useState({
-    errorsAdded: 0,
-    errorsReinforced: 0,
-    errorsRehabilitated: 0,
-    rehabProgress: 0,
+  const [plan, setPlan] = useState<Plan | null>(null);
+  const [problem, setProblem] = useState<Problem | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [phase, setPhase] = useState<SessionPhase>("test");
+  const [index, setIndex] = useState(0);
+  const [answers, setAnswers] = useState<SavedAnswer[]>([]);
+  const [finished, setFinished] = useState<Finished | null>(null);
+  const [errataTally, setErrataTally] = useState<ErrataTally>({
+    created: 0,
+    reinforced: 0,
+    rehabilitated: 0,
   });
-  const sessionStartRef = useRef<number>(Date.now());
-  const questionStartRef = useRef<number>(Date.now());
-  const finishedRef = useRef(false);
-  const appliedRef = useRef(false);
-  const initialTopicRef = useRef<Topic | null>(null);
-  const attemptsRef = useRef<Attempt[]>([]);
-  const testStartRef = useRef<number | null>(null);
-  const testEndRef = useRef<number | null>(null);
-  const korektaStartRef = useRef<number | null>(null);
+  const [failedWrites, setFailedWrites] = useState(0);
+  const [xp, setXp] = useState<XpState>(null);
+  const [sessionNumber, setSessionNumber] = useState<number | null>(null);
+  const [practice, setPractice] = useState<Question[] | null>(null);
+  const [practiceTally, setPracticeTally] = useState<PracticeTally | null>(null);
 
-  /* Temat do sesji: jeśli podany w URL — bierzemy go wprost. W przeciwnym razie
-     system dobiera sam — w trybie "vault" z wybranej sekcji, w pozostałych
-     z całej puli. Null oznacza "jeszcze nie wiadomo" (dane się ładują) albo
-     "brak materiału" (pusta pula) — rozróżnia to dalej logika renderu. */
-  const resolvedTopicId = useMemo(() => {
-    if (topicId) return topicId;
-    if (!allTopics) return null;
-    if (mode === "vault") {
-      if (!vaults) return null;
-      const v = vaultSlug ? vaults.find((x) => x.slug === vaultSlug) : null;
-      if (!v) return null;
-      return pickTopic(allTopics.filter((t) => t.vaultId === v.id));
-    }
-    return pickTopic(allTopics);
-  }, [topicId, allTopics, vaults, mode, vaultSlug]);
+  const preparing = useRef(false);
+  const closing = useRef(false);
+  const errata = useRef(new Map<string, VaultError>());
+  const activeSec = useRef(0);
+  const titleRef = useRef<HTMLHeadingElement>(null);
 
-  /* Niedokończona sesja z localStorage — wznawiamy ją zamiast otwierać nową,
-     żeby odświeżenie/zamknięcie karty nie tworzyło duplikatu sesji ani nie
-     kazało odpowiadać drugi raz na te same pytania (co psułoby SRS i błędy). */
-  const restored = useMemo(() => {
-    if (!user) return null;
-    const saved = loadSavedSession(user.uid);
-    return isResumable(saved, { topicId, mode, vaultSlug, questionLimit })
-      ? saved
-      : null;
-  }, [user, topicId, mode, vaultSlug, questionLimit]);
+  const compact = Boolean(params.limit && params.limit <= 3);
 
-  const targetTopicId = restored ? restored.topicId : resolvedTopicId;
-
-  // Load topic + questions, then resume saved session or open a new one
+  // Układ sesji powstaje raz, ze stanu z chwili otwarcia. Późniejsze zmiany
+  // w bazie (także te, które robi ta sesja) nie mogą go przetasować.
   useEffect(() => {
-    if (!user || !targetTopicId || appliedRef.current) return;
-    let cancelled = false;
+    if (!user || !vaults || !topics || preparing.current) return;
+    preparing.current = true;
+    let gone = false;
+
     (async () => {
       try {
-        const t = await getTopic(targetTopicId);
-        if (!t) {
-          setLoadErr("Nie znalazłam tego tematu.");
+        const saved = loadSavedSession(user.uid);
+        const resume = isResumable(saved, route) ? saved : null;
+        const choice: PlanChoice = resume
+          ? resumedChoice(resume, topics)
+          : choosePlan(params, topics, vaults);
+        if (choice.kind === "empty") {
+          const section = vaults.find((v) => v.slug === params.vaultSlug);
+          setProblem({ kind: "empty", section: section?.name ?? null });
           return;
         }
-        if (t.userId !== user.uid) {
-          setLoadErr("Ten temat nie należy do ciebie.");
-          return;
-        }
-        const qs = await getQuestionsForTopic(targetTopicId);
-        if (cancelled) return;
-        const sessionQuestions =
-          questionLimit && questionLimit > 0 ? qs.slice(0, questionLimit) : qs;
-        setTopic(t);
-        initialTopicRef.current = t;
-        setQuestions(sessionQuestions);
-
-        if (restored) {
-          appliedRef.current = true;
-          setSessionId(restored.sessionId);
-          setPhase(restored.phase);
-          setIdx(restored.idx);
-          setAttempts(restored.attempts);
-          attemptsRef.current = restored.attempts;
-          sessionStartRef.current = restored.sessionStartMs;
-          testStartRef.current = restored.testStartMs;
-          testEndRef.current = restored.testEndMs;
-          korektaStartRef.current = restored.korektaStartMs;
-          // Faza korekty = test już zaliczony i (z reguły) sfinalizowany.
-          // Nie wznawiamy finalizacji, by nie naliczyć XP drugi raz.
-          if (restored.phase === "review") {
-            finishedRef.current = true;
-            clearSavedSession(user.uid);
-          }
+        if (choice.kind !== "topic" && choice.kind !== "mix") {
+          setProblem(choice);
           return;
         }
 
-        const sid = await startSession({
-          userId: user.uid,
-          mode,
-          vaultId: t.vaultId,
-          topicIds: [t.id],
-        });
-        if (!cancelled) {
-          appliedRef.current = true;
-          setSessionId(sid);
-          sessionStartRef.current = Date.now();
+        const chosen = choice.kind === "mix" ? choice.topics : [choice.topic];
+        const material = await Promise.all(
+          chosen.map((t) => loadTopicMaterial(user.uid, t.id))
+        );
+        if (gone) return;
+
+        const built = resume
+          ? resumePlan(resume, chosen, material)
+          : freshPlan(params, choice.kind, chosen, material, user.uid);
+        if (!built) {
+          setProblem(
+            material.some((m) => m.partial)
+              ? { kind: "offline" }
+              : { kind: "no-questions", topic: chosen[0]! }
+          );
+          return;
         }
-      } catch (e: unknown) {
-        if (!cancelled) {
-          setLoadErr(e instanceof Error ? e.message : "Coś poszło nie tak.");
+
+        errata.current = new Map(material.flatMap((m) => [...m.errata]));
+        setPlan(built);
+        if (resume) {
+          activeSec.current = resume.activeSec;
+          setAnswers(resume.answers);
+          setIndex(Math.min(resumeIndex(resume), built.questions.length));
+          setPhase("test");
+        } else {
+          setPhase(openingPhase(built, compact));
         }
+      } catch (e) {
+        console.error("Nie udało się otworzyć sesji", e);
+        if (!gone) setProblem({ kind: "load" });
       }
     })();
-    return () => {
-      cancelled = true;
-    };
-  }, [user, targetTopicId, mode, restored, questionLimit]);
 
-  // Persist in-progress session so a refresh resumes instead of restarting.
+    return () => {
+      gone = true;
+      preparing.current = false;
+    };
+    // topics celowo poza listą: liczy się stan z otwarcia sesji
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.uid, vaults !== null, topics !== null, route, attempt]);
+
+  // Postęp na urządzeniu: odświeżenie strony wraca do tego samego pytania.
   useEffect(() => {
-    if (!user || !sessionId || !topic || finishedRef.current) return;
+    if (!user || !plan || phase !== "test" || answers.length === 0 || finished) return;
     saveSession({
-      v: 1,
+      v: 2,
       uid: user.uid,
-      sessionId,
-      topicId: topic.id,
-      mode,
-      vaultSlug: vaultSlug ?? null,
+      sessionId: plan.header.id,
+      route,
+      mode: plan.header.mode,
+      title: plan.title,
+      topicIds: plan.topics.map((t) => t.id),
+      questionIds: plan.questions.map((q) => q.id),
       phase,
-      idx,
-      attempts,
-      sessionStartMs: sessionStartRef.current,
-      testStartMs: testStartRef.current,
-      testEndMs: testEndRef.current,
-      korektaStartMs: korektaStartRef.current,
-      questionLimit,
+      answers,
+      startedAt: plan.header.startedAt.getTime(),
+      activeSec: activeSec.current,
       savedAt: Date.now(),
     });
-  }, [user, sessionId, topic, mode, vaultSlug, phase, idx, attempts, questionLimit]);
+  }, [user, plan, phase, answers, finished, route]);
 
-  // phase timer
-  useEffect(() => {
-    setTimeLeft(PHASE_DURATION[phase]);
-  }, [phase]);
-
-  // Przy zmianie fazy przenieś fokus na obszar treści — czytnik ekranu i
-  // klawiatura lądują w nowej fazie, nie na znikniętym przycisku. Na starcie nie
-  // ruszamy (phaseRef startuje od bieżącej fazy).
-  const contentRef = useRef<HTMLDivElement>(null);
-  const phaseRef = useRef(phase);
-  useEffect(() => {
-    if (phaseRef.current !== phase) {
-      phaseRef.current = phase;
-      contentRef.current?.focus();
-    }
-  }, [phase]);
-
-  // Numer sesji na lakową pieczęć — jeden count zamiast realtime listenera całej
-  // historii. Pobieramy, gdy sesja już istnieje (sessionId), więc liczba obejmuje
-  // też bieżącą; przy błędzie zostaje null (pieczęć ma fallback bez numeru).
-  useEffect(() => {
-    if (!user || !sessionId) return;
-    let cancelled = false;
-    getSessionCount(user.uid)
-      .then((n) => {
-        if (!cancelled) setSessionCount(n);
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [user, sessionId]);
-
-  useEffect(() => {
-    if (timeLeft <= 0) return;
-    const t = setInterval(() => setTimeLeft((s) => Math.max(0, s - 1)), 1000);
-    return () => clearInterval(t);
-  }, [timeLeft]);
-
-  useEffect(() => {
-    if (phase === "test") questionStartRef.current = Date.now();
-  }, [phase, idx]);
-
-  const current = questions?.[idx] ?? null;
-  const score = useMemo(
-    () => attempts.filter((a) => a.correct).length,
-    [attempts]
+  const vaultById = useMemo(
+    () => new Map((vaults ?? []).map((v) => [v.id, v])),
+    [vaults]
+  );
+  const topicById = useMemo(
+    () => new Map((plan?.topics ?? []).map((t) => [t.id, t])),
+    [plan]
   );
 
-  const vaultName = useMemo(() => {
-    if (!topic || !vaults) return "";
-    return vaults.find((v) => v.id === topic.vaultId)?.name ?? "";
-  }, [topic, vaults]);
-
-  /* Resolve current vault + on-deck queue (declared up here to keep hook
-     order stable across all early returns below). */
-  const currentVault: Vault | null =
-    (topic && vaults?.find((v) => v.id === topic.vaultId)) ?? null;
-
-  const onDeck = useMemo(() => {
-    if (
-      (phase !== "theory" && phase !== "review") ||
-      !topic ||
-      !allTopics ||
-      !vaults
-    )
-      return [];
-    const now = Date.now();
-    const due = allTopics.filter(
-      (t) =>
-        t.id !== topic.id &&
-        (t.status === "fresh" ||
-          t.status === "struggling" ||
-          toMillis(t.nextReview) <= now)
-    );
-    return due.slice(0, 2).map((t) => {
-      const v = vaults.find((x) => x.id === t.vaultId);
-      return {
-        topicId: t.id,
-        title: t.title,
-        vaultName: v?.name ?? "—",
-        vaultSlug: v?.slug ?? "",
-      };
+  const guard = useCallback((write: Promise<void>) => {
+    write.catch((e) => {
+      console.error("Zapis sesji odrzucony", e);
+      setFailedWrites((n) => n + 1);
     });
-  }, [phase, topic, allTopics, vaults]);
+  }, []);
 
-  function checkAnswer(answer: string | number): boolean {
-    if (!current) return false;
-    if (current.type === "abc" || current.type === "spot_error") {
-      return Number(answer) === Number(current.correctAnswer);
-    }
-    return answersMatch(String(answer), String(current.correctAnswer));
-  }
+  const finish = useCallback(
+    (all: SavedAnswer[]) => {
+      if (!plan || !user || closing.current) return;
+      closing.current = true;
+      const now = new Date();
+      const outcomes = sessionOutcomes(plan.topics, all, now);
+      guard(
+        commitSessionEnd({
+          session: plan.header,
+          answers: all,
+          outcomes,
+          userDoc,
+          activeSec: activeSec.current,
+          now,
+        })
+      );
+      clearSavedSession(user.uid);
+      setFinished({ outcomes, offline: navigator.onLine === false });
+      setPhase("result");
 
-  async function gradeOpen(answer: string): Promise<{
-    verdict: Verdict;
-    feedback: string | null;
-    aiUnavailable: boolean;
-  }> {
-    if (!current) return { verdict: "wrong", feedback: null, aiUnavailable: false };
-    try {
-      const idToken = (await user?.getIdToken()) ?? "";
-      const res = await fetch("/api/grade", {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          Authorization: `Bearer ${idToken}`,
-        },
-        body: JSON.stringify({
-          question: current.text,
-          modelAnswer: String(current.correctAnswer),
-          userAnswer: answer,
-        }),
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = (await res.json()) as {
-        verdict?: Verdict;
-        feedback?: string;
-      };
-      const verdict: Verdict =
-        data.verdict === "correct" || data.verdict === "partial"
-          ? data.verdict
-          : "wrong";
-      return { verdict, feedback: data.feedback ?? null, aiUnavailable: false };
-    } catch (e) {
-      // Ocena AI padła (sieć / 429 / błąd modelu) — spadamy na dosłowne
-      // porównanie tekstu i sygnalizujemy to userce, bo przy pytaniu otwartym
-      // dosłowny match bywa zbyt surowy (false negative).
-      console.error("grade failed, falling back to string match", e);
-      return {
-        verdict: checkAnswer(answer) ? "correct" : "wrong",
-        feedback: null,
-        aiUnavailable: true,
-      };
-    }
-  }
-
-  async function explainWrong(answer: string, question: Question): Promise<string> {
-    const fallback = `Pułapka jest tutaj: ${question.explanation} Poprawna wersja: ${correctAnswerText(question)}.`;
-    try {
-      const idToken = (await user?.getIdToken()) ?? "";
-      const res = await fetch("/api/wrong-note", {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          Authorization: `Bearer ${idToken}`,
-        },
-        body: JSON.stringify({
-          question: question.text,
-          questionType: question.type,
-          modelAnswer: correctAnswerText(question),
-          userAnswer: answer,
-          explanation: question.explanation,
-          skill: question.skill,
-        }),
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = (await res.json()) as { feedback?: string };
-      return data.feedback?.trim() || fallback;
-    } catch (e) {
-      console.error("wrong-note failed, using fallback", e);
-      return fallback;
-    }
-  }
-
-  async function submit(answer: string | number) {
-    if (!current || revealed || submitting) return;
-    if (!user || !topic || !sessionId) return;
-    setSubmitting(true);
-
-    let verdict: Verdict;
-    let aiFeedback: string | null = null;
-
-    if (current.type === "open") {
-      const result = await gradeOpen(String(answer));
-      verdict = result.verdict;
-      aiFeedback = result.aiUnavailable
-        ? "Ocena AI była chwilowo niedostępna — sprawdziłam tylko dosłowne brzmienie. Przy pytaniu otwartym potraktuj ten werdykt orientacyjnie."
-        : result.feedback;
-    } else {
-      verdict = checkAnswer(answer) ? "correct" : "wrong";
-    }
-
-    if (verdict === "wrong") {
-      aiFeedback = await explainWrong(String(answer), current);
-    }
-
-    await finalizeAttempt(String(answer), verdict, aiFeedback);
-  }
-
-  /** „Nie znam odpowiedzi" — od razu odsłania poprawną wersję BEZ jakiegokolwiek
-   *  wywołania AI (ani /api/grade, ani /api/wrong-note), żeby świadome
-   *  odpuszczenie nie zjadało tokenów na wpisywane „nie wiem". Liczy się jak
-   *  błąd (SRS + Errata) — bo tego właśnie się nie umie; notatka bibliotekarza
-   *  pokaże poprawną odpowiedź i statyczne q.explanation. */
-  async function giveUp() {
-    if (!current || revealed || submitting) return;
-    if (!user || !topic || !sessionId) return;
-    setSubmitting(true);
-    await finalizeAttempt("", "wrong", null);
-  }
-
-  /** Wspólny „ogon" dla submit() i giveUp(): zapis próby, odsłonięcie werdyktu,
-   *  SRS, Error Vault i efekty sesji. Zakłada, że setSubmitting(true) już
-   *  ustawiono; zdejmuje je w finally. */
-  async function finalizeAttempt(
-    answer: string,
-    verdict: Verdict,
-    aiFeedback: string | null
-  ) {
-    if (!current || !user || !topic || !sessionId) return;
-
-    // partial liczymy jako zaliczenie (zielony ptaszek + feedback co dodać),
-    // ale w SRS/Error Vault jest traktowany łagodnie — patrz recordAttempt.
-    const correct = verdict !== "wrong";
-
-    const timeTaken = Math.round(
-      (Date.now() - questionStartRef.current) / 1000
-    );
-    const nextAttempt: Attempt = {
-      questionId: current.id,
-      correct,
-      answer,
-      verdict,
-      timeTaken,
-    };
-
-    setLastCorrect(correct);
-    setLastFeedback(aiFeedback);
-    setRevealed(true);
-    setAttempts((prev) => {
-      const nextAttempts = [...prev, nextAttempt];
-      attemptsRef.current = nextAttempts;
-      return nextAttempts;
-    });
-
-    try {
-      const result = await recordAttempt({
-        userId: user.uid,
-        sessionId,
-        topic,
-        question: current,
-        answer,
-        verdict,
-        timeTaken,
-        vaultName,
-      });
-      setTopic(result.topic);
-      setSessionEffects((prev) => {
-        if (result.error.kind === "created") {
-          return { ...prev, errorsAdded: prev.errorsAdded + 1 };
-        }
-        if (result.error.kind === "reinforced") {
-          return { ...prev, errorsReinforced: prev.errorsReinforced + 1 };
-        }
-        if (result.error.kind === "rehabilitated") {
-          return { ...prev, errorsRehabilitated: prev.errorsRehabilitated + 1 };
-        }
-        if (result.error.kind === "rehab_progress") {
-          return { ...prev, rehabProgress: prev.rehabProgress + 1 };
-        }
-        return prev;
-      });
-    } catch (e) {
-      console.error("recordAttempt failed", e);
-      setSyncIssueCount((n) => n + 1);
-    } finally {
-      setSubmitting(false);
-    }
-  }
-
-  async function next() {
-    if (!questions) return;
-    setRevealed(false);
-    setLastCorrect(null);
-    setLastFeedback(null);
-    setInput("");
-    if (idx + 1 >= questions.length) {
-      testEndRef.current = Date.now();
-      korektaStartRef.current = Date.now();
-      setPhase("review");
-      await maybeFinish();
-    } else {
-      setIdx((i) => i + 1);
-    }
-  }
-
-  async function maybeFinish() {
-    if (finishedRef.current || !sessionId) return;
-    finishedRef.current = true;
-    const duration = Math.round((Date.now() - sessionStartRef.current) / 1000);
-    const finalAttempts = attemptsRef.current;
-    const correctCount = finalAttempts.filter((a) => a.correct).length;
-    try {
-      await finishSession(sessionId, {
-        attempted: finalAttempts.length,
-        correct: correctCount,
-        duration,
-      });
-    } catch (e) {
-      console.error("finishSession failed", e);
-    }
-    // Best-effort XP do Projekt 30:
-    // 25 baseXP za skończoną sesję + 1 XP za każdą poprawną odpowiedź (max 8).
-    // Filar wg vault.slug topica. Topic single per session w obecnym MVP.
-    if (topic && vaults) {
-      const vault = vaults.find((v) => v.id === topic.vaultId);
-      const correctBonus = Math.min(correctCount, 8);
-      const baseXp = questionLimit && questionLimit <= 3 ? 10 : 25;
-      void awardP30Xp({
-        xp: baseXp + correctBonus,
-        source: "vault:finish-session",
-        pillar: pillarForVaultSlug(vault?.slug),
-      });
-    }
-    if (user) clearSavedSession(user.uid);
-  }
-
-  // Tryb "konkretna sekcja" bez wybranej sekcji — pokaż wybór półki.
-  if (mode === "vault" && !vaultSlug && !topicId) {
-    return <SectionPicker vaults={vaults} topics={allTopics} />;
-  }
-
-  if (loadErr) {
-    return (
-      <div className="card max-w-xl">
-        <p className="hero-italic text-2xl text-danger">{loadErr}</p>
-        <Link href="/study" className="btn-ghost mt-6">
-          Wróć
-        </Link>
-      </div>
-    );
-  }
-
-  // Dane gotowe, ale nie udało się dobrać tematu → brak materiału w puli.
-  const dataReady = allTopics !== null && (mode !== "vault" || vaults !== null);
-  if (!targetTopicId && dataReady) {
-    return (
-      <div className="card max-w-xl">
-        <p className="hero-italic text-2xl">
-          {mode === "vault"
-            ? "Ta sekcja nie ma jeszcze żadnego tematu."
-            : "Nie ma jeszcze żadnego tematu do nauki."}
-        </p>
-        <p className="text-sm text-muted mt-3">
-          Wklej notatki w sekcji Admin, a AI wygeneruje strukturę i pytania.
-        </p>
-        <Link href="/vaults" className="btn-ghost mt-6">
-          Sekcje
-        </Link>
-      </div>
-    );
-  }
-
-  if (!topic || !questions) {
-    return <PageSkeleton rows={3} />;
-  }
-
-  if (questions.length === 0) {
-    return (
-      <div className="card max-w-xl">
-        <p className="hero-italic text-2xl">Ten temat nie ma jeszcze pytań.</p>
-        <p className="text-sm text-muted mt-3">
-          Wklej notatki w sekcji Admin (faza 5), wtedy AI wygeneruje pytania.
-        </p>
-        <Link href="/vaults" className="btn-ghost mt-6">
-          Sekcje
-        </Link>
-      </div>
-    );
-  }
-
-  const sessionReceipt = buildSessionReceipt({
-    topic,
-    initialTopic: initialTopicRef.current,
-    attempts,
-    sessionEffects,
-    syncIssueCount,
-    vaultSlug: currentVault?.slug ?? null,
-    compact: Boolean(questionLimit && questionLimit <= 3),
-  });
-  const queueReason = topicQueueReason(topic);
-
-  // Numer sesji na lakową pieczęć (count obejmuje bieżącą — patrz efekt wyżej).
-  const sessionNumber = sessionCount;
-
-  const liveMsg = revealed
-    ? (lastCorrect ? "Poprawnie." : "Niepoprawnie.") +
-      (lastFeedback ? ` ${lastFeedback}` : "")
-    : phase === "theory"
-    ? "Faza teorii."
-    : phase === "test"
-    ? `Pytanie ${idx + 1} z ${questions?.length ?? 0}.`
-    : phase === "review"
-    ? "Faza korekty — podsumowanie sesji."
-    : "";
-
-  return (
-    <div ref={contentRef} tabIndex={-1} className="space-y-10 focus:outline-none">
-      {/* Ogłoszenia dla czytnika ekranu: faza / numer pytania / werdykt */}
-      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
-        {liveMsg}
-      </div>
-      {phase !== "theory" && phase !== "test" && phase !== "review" && (
-        <header className="flex items-start justify-between gap-6">
-          <div>
-            <div className="eyebrow">{phaseLabel(phase)}</div>
-            <h1 className="hero-italic text-4xl mt-1">{topic.title}</h1>
-            {vaultName && (
-              <div className="text-xs text-muted mt-1">{vaultName}</div>
-            )}
-          </div>
-          <div className="flex items-center gap-2 text-sm text-muted shrink-0">
-            <Timer className="w-4 h-4" />
-            <span className="tabular-nums">{formatMs(timeLeft)}</span>
-          </div>
-        </header>
-      )}
-
-      {phase === "theory" && (
-        <TheoryPhase
-          topic={topic}
-          vault={currentVault}
-          queueReason={queueReason}
-          compact={Boolean(questionLimit && questionLimit <= 3)}
-          elapsedSec={Math.max(0, PHASE_DURATION.theory - timeLeft)}
-          totalSec={PHASE_DURATION.theory}
-          onProceed={() => {
-            testStartRef.current = Date.now();
-            setPhase("test");
-          }}
-          onDeck={onDeck}
-        />
-      )}
-
-      {phase === "test" && questions && (
-        <TestPhase
-          topic={topic}
-          vault={currentVault}
-          questions={questions}
-          attempts={attempts}
-          currentIdx={idx}
-          revealed={revealed}
-          lastCorrect={lastCorrect}
-          lastFeedback={lastFeedback}
-          input={input}
-          setInput={setInput}
-          submitting={submitting}
-          elapsedSec={Math.max(0, PHASE_DURATION.test - timeLeft)}
-          totalSec={PHASE_DURATION.test}
-          compact={Boolean(questionLimit && questionLimit <= 3)}
-          onSubmit={submit}
-          onGiveUp={giveUp}
-          onAdvance={next}
-        />
-      )}
-
-      {phase === "review" && questions && (
-        <KorektaPhase
-          topic={topic}
-          vault={currentVault}
-          questions={questions}
-          attempts={attempts}
-          testElapsedSec={Math.max(
-            0,
-            Math.round(
-              ((testEndRef.current ?? Date.now()) -
-                (testStartRef.current ?? Date.now())) /
-                1000
-            )
-          )}
-          testBudgetSec={PHASE_DURATION.test}
-          korektaElapsedSec={Math.max(
-            0,
-            Math.round(
-              (Date.now() - (korektaStartRef.current ?? Date.now())) / 1000
-            )
-          )}
-          korektaBudgetSec={PHASE_DURATION.review}
-          onDeck={onDeck}
-          receipt={sessionReceipt}
-          closeHref="/"
-          sessionNumber={sessionNumber}
-        />
-      )}
-    </div>
-  );
-}
-
-function buildSessionReceipt(opts: {
-  topic: Topic;
-  initialTopic: Topic | null;
-  attempts: Attempt[];
-  sessionEffects: {
-    errorsAdded: number;
-    errorsReinforced: number;
-    errorsRehabilitated: number;
-    rehabProgress: number;
-  };
-  syncIssueCount: number;
-  vaultSlug: string | null;
-  compact: boolean;
-}) {
-  const baseline = opts.initialTopic ?? opts.topic;
-  const attemptsDelta = Math.max(
-    opts.attempts.length,
-    (opts.topic.totalAttempts ?? 0) - (baseline.totalAttempts ?? 0)
-  );
-  const correctDelta = Math.max(
-    opts.attempts.filter((a) => a.correct).length,
-    (opts.topic.totalCorrect ?? 0) - (baseline.totalCorrect ?? 0)
-  );
-  const correctBonus = Math.min(correctDelta, 8);
-  const baseXp = opts.compact ? 10 : 25;
-  const justMastered =
-    baseline.status !== "mastered" && opts.topic.status === "mastered";
-  return {
-    attemptsDelta,
-    correctDelta,
-    xp: baseXp + correctBonus,
-    nextReview: reviewDateLabel(opts.topic.nextReview),
-    status: topicStatusLabel(opts.topic.status),
-    correctStreak: opts.topic.correctStreak ?? 0,
-    justMastered,
-    oneAwayFromMastery: !justMastered && nextCorrectMasters(opts.topic),
-    errorsAdded: opts.sessionEffects.errorsAdded,
-    errorsReinforced: opts.sessionEffects.errorsReinforced,
-    errorsRehabilitated: opts.sessionEffects.errorsRehabilitated,
-    rehabProgress: opts.sessionEffects.rehabProgress,
-    syncIssueCount: opts.syncIssueCount,
-    pillar: P30_PILLAR_LABELS[pillarForVaultSlug(opts.vaultSlug ?? undefined)],
-  };
-}
-
-function phaseLabel(p: Phase) {
-  if (p === "theory") return "Etap 1 · Teoria";
-  if (p === "test") return "Etap 2 · Test";
-  return "Etap 3 · Korekta";
-}
-
-/* ============================================================
-   SectionPicker — wybór półki dla trybu "Konkretna sekcja"
-   ============================================================ */
-
-function SectionPicker({
-  vaults,
-  topics,
-}: {
-  vaults: Vault[] | null;
-  topics: Topic[] | null;
-}) {
-  if (!vaults || !topics) {
-    return <PageSkeleton header={false} rows={3} />;
-  }
-  const now = Date.now();
-  const ordered = [...vaults].sort((a, b) => a.order - b.order);
-
-  return (
-    <div className="space-y-8">
-      <header>
-        <div className="eyebrow">Konkretna sekcja</div>
-        <h1 className="hero-italic text-4xl mt-1">Z której półki dziś?</h1>
-        <p className="text-muted mt-3 max-w-xl">
-          Wybierz dziedzinę — system ułoży sesję z jej tematów, najpierw te
-          zaległe.
-        </p>
-      </header>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {ordered.map((v) => {
-          const inVault = topics.filter((t) => t.vaultId === v.id);
-          const dueCount = inVault.filter(
-            (t) =>
-              t.status === "fresh" ||
-              t.status === "struggling" ||
-              toMillis(t.nextReview) <= now
-          ).length;
-          const empty = inVault.length === 0;
-          const meta = empty
-            ? "brak tematów"
-            : `${inVault.length} ${
-                inVault.length === 1
-                  ? "temat"
-                  : inVault.length < 5
-                  ? "tematy"
-                  : "tematów"
-              }${dueCount > 0 ? ` · ${dueCount} dziś` : ""}`;
-
-          if (empty) {
-            return (
-              <div key={v.id} className="card opacity-50">
-                <div className="eyebrow">{v.level}</div>
-                <div className="hero-italic text-2xl mt-1">{v.name}</div>
-                <div className="text-sm text-muted mt-2">{meta}</div>
-              </div>
-            );
+      const pillar = dominantPillar(
+        plan.topics.map((t) => vaultById.get(t.vaultId)?.slug)
+      );
+      const amount = sessionXp(all);
+      void awardP30Xp({ xp: amount, source: "vault:finish-session", pillar }).then(
+        (status) => {
+          if (status !== "off") {
+            setXp({ xp: amount, pillar: P30_PILLAR_LABELS[pillar], status });
           }
-
-          return (
-            <Link
-              key={v.id}
-              href={`/study/session/new?mode=vault&vault=${v.slug}`}
-              className="card card-hover"
-            >
-              <div className="eyebrow">{v.level}</div>
-              <div className="hero-italic text-2xl mt-1">{v.name}</div>
-              <div className="text-sm text-muted mt-2">{meta}</div>
-            </Link>
-          );
-        })}
-      </div>
-
-      <Link href="/study" className="btn-ghost">
-        Wróć do trybów
-      </Link>
-    </div>
+        }
+      );
+      void getSessionCount(user.uid)
+        .then(setSessionNumber)
+        .catch(() => {});
+    },
+    [plan, user, userDoc, vaultById, guard]
   );
+
+  // Wszystkie odpowiedzi były już zapisane przed odświeżeniem: został tylko wynik.
+  useEffect(() => {
+    if (plan && phase === "test" && index >= plan.questions.length && answers.length > 0) {
+      finish(answers);
+    }
+  }, [plan, phase, index, answers, finish]);
+
+  const resolve = useCallback(
+    (question: Question, r: Resolution) => {
+      setAnswers((prev) => {
+        const rest = prev.filter((a) => a.questionId !== question.id);
+        return [
+          ...rest,
+          { ...r, questionId: question.id, topicId: question.topicId, committed: false },
+        ];
+      });
+    },
+    []
+  );
+
+  const advance = useCallback(() => {
+    if (!plan || !user) return;
+    const question = plan.questions[index];
+    const current = answers.find((a) => a.questionId === question?.id);
+    if (!question || !current) return;
+
+    let all = answers;
+    if (!current.committed) {
+      const topic = topicById.get(question.topicId);
+      const { effect, entry, saved } = commitAnswer({
+        session: plan.header,
+        answers,
+        answer: current,
+        question,
+        vaultName: (topic && vaultById.get(topic.vaultId)?.name) || "",
+        entry: errata.current.get(question.id) ?? null,
+        activeSec: activeSec.current,
+      });
+      guard(saved);
+      if (entry) errata.current.set(question.id, entry);
+      setErrataTally((t) => ({
+        created: t.created + (effect.kind === "created" ? 1 : 0),
+        reinforced: t.reinforced + (effect.kind === "reinforced" ? 1 : 0),
+        rehabilitated: t.rehabilitated + (effect.kind === "rehabilitated" ? 1 : 0),
+      }));
+      all = answers.map((a) =>
+        a.questionId === question.id ? { ...a, committed: true } : a
+      );
+      setAnswers(all);
+    }
+
+    if (index + 1 >= plan.questions.length) finish(all);
+    else setIndex(index + 1);
+  }, [plan, user, index, answers, topicById, vaultById, guard, finish]);
+
+  function openTest() {
+    setPhase("test");
+  }
+  function openTheory() {
+    setPhase("theory");
+    requestAnimationFrame(() => {
+      window.scrollTo({ top: 0 });
+      titleRef.current?.focus({ preventScroll: true });
+    });
+  }
+
+  const pageTitle = plan?.title ?? "Sesja";
+  usePageTitle(phase === "result" ? `Wynik: ${pageTitle}` : pageTitle);
+
+  const noLibrary =
+    (library.failed || library.offlineEmpty) && (vaults === null || topics === null);
+  if (problem || (!plan && noLibrary)) {
+    return (
+      <ProblemCard
+        problem={problem ?? { kind: "load" }}
+        onRetry={() => {
+          setProblem(null);
+          setAttempt((n) => n + 1);
+          library.retry();
+        }}
+      />
+    );
+  }
+  if (!plan) {
+    return (
+      <SessionFrame title="Sesja" narrow>
+        <div className="ses-spread is-single">
+          <div className="ses-page items-center justify-center text-center">
+            <p className="ses-waiting ses-title" role="status">
+              Szukam kart…
+            </p>
+          </div>
+        </div>
+      </SessionFrame>
+    );
+  }
+
+  const count = plan.questions.length;
+  const minutes = estimateMinutes(count);
+  const countText = `${count} ${plPlural(count, "pytanie", "pytania", "pytań")}, około ${minutes} min`;
+  const only = plan.kind === "topic" ? plan.topics[0]! : null;
+  const onlyVault = only ? vaultById.get(only.vaultId) : undefined;
+
+  if (practice) {
+    return (
+      <PracticeRound
+        questions={practice}
+        seed={`${plan.header.id}:practice`}
+        title={plan.title}
+        topicById={topicById}
+        vaultOf={(t) => (t ? vaultById.get(t.vaultId) : undefined)}
+        onDone={(tally) => {
+          setPracticeTally(tally);
+          setPractice(null);
+        }}
+      />
+    );
+  }
+
+  if (phase === "result" && finished) {
+    const queue = buildQueue(topics ?? []);
+    const following = queue.reviews.length > 1
+      ? ({ kind: "mix", count: queue.reviews.length } as const)
+      : queue.reviews[0] ?? queue.fresh[0]
+      ? ({ kind: "topic", topic: (queue.reviews[0] ?? queue.fresh[0])! } as const)
+      : null;
+    // „Następny miks" powtarza ten sam adres, więc ma sens tylko po miksie dnia
+    const canRepeat = route === sessionRoute({ topicId: null, mode: "mix", vaultSlug: null, limit: null });
+    return (
+      <SessionFrame title={plan.title} subtitle="Wynik sesji">
+        <SessionResult
+          outcomes={finished.outcomes}
+          questions={plan.questions}
+          answers={answers}
+          errata={errataTally}
+          xp={xp}
+          failedWrites={failedWrites}
+          offline={finished.offline}
+          practice={practiceTally}
+          sessionNumber={sessionNumber}
+          nextUp={
+            following?.kind === "mix" && !canRepeat
+              ? { kind: "topic", topic: queue.reviews[0]! }
+              : following
+          }
+          onPractice={() =>
+            setPractice(
+              plan.questions.filter((q) =>
+                answers.some((a) => a.questionId === q.id && a.verdict !== "correct")
+              )
+            )
+          }
+          onAgain={onAgain}
+        />
+      </SessionFrame>
+    );
+  }
+
+  if (phase === "intro" && only) {
+    return (
+      <SessionFrame title={onlyVault?.name ?? "Powtórka"} narrow>
+        <div className="ses-spread is-single">
+          <section className="ses-page">
+            <h1 className="ses-title">{tidy(only.title)}</h1>
+            <p className="ses-lead">{topicQueueReason(only)}</p>
+            {plan.last && (
+              <p className="ses-prose">
+                Ostatni wynik: {plan.last.correct} z {plan.last.attempted}
+                {plan.last.at > 0 && `, ${reviewDateLabel(new Date(plan.last.at))}`}.
+              </p>
+            )}
+            <p className="ses-prose">
+              Zacznij od pytań. Próba przypomnienia sobie uczy mocniej niż ponowne
+              czytanie, nawet gdy się nie uda.
+            </p>
+            <div className="ses-choice">
+              <button type="button" className="btn-primary" onClick={openTest}>
+                Odpowiadam z pamięci
+              </button>
+              <button type="button" className="ses-slip-btn" onClick={openTheory}>
+                Najpierw przeczytam teorię
+              </button>
+            </div>
+            <p className="ses-actions-note mt-4">{countText}</p>
+          </section>
+        </div>
+      </SessionFrame>
+    );
+  }
+
+  if (phase === "theory" && only) {
+    return (
+      <SessionFrame
+        title={onlyVault?.name ?? "Teoria"}
+        subtitle={isNew(only) ? "Nowy temat, najpierw teoria" : "Teoria przed powtórką"}
+        clock={<SessionClock activeSec={activeSec} />}
+      >
+        <TheoryReader
+          topic={only}
+          titleRef={titleRef}
+          footer={
+            <div className="ses-actions">
+              <button type="button" className="btn-primary" onClick={openTest}>
+                Przejdź do pytań
+              </button>
+              <span className="ses-actions-note">{countText}</span>
+            </div>
+          }
+        />
+      </SessionFrame>
+    );
+  }
+
+  const question = plan.questions[index];
+  if (!question) return null;
+  const topic = topicById.get(question.topicId);
+  const vault = topic ? vaultById.get(topic.vaultId) : undefined;
+  const given = answers.find((a) => a.questionId === question.id) ?? null;
+  const segments: Segment[] = plan.questions.map((q, i) => {
+    const a = answers.find((x) => x.questionId === q.id);
+    if (a) return a.verdict;
+    return i === index ? "current" : "pending";
+  });
+
+  return (
+    <SessionFrame
+      title={topic?.title ?? plan.title}
+      subtitle={plan.kind === "mix" ? `${plan.title}, ${vault?.name ?? ""}` : vault?.name}
+      count={`${index + 1} z ${count}`}
+      clock={<SessionClock activeSec={activeSec} />}
+      segments={segments}
+    >
+      <div className="ses-spread">
+        <QuestionCard
+          key={question.id}
+          question={question}
+          seed={plan.header.id}
+          vaultName={vault?.name ?? ""}
+          vaultIcon={vault?.icon ?? "BookOpen"}
+          speakLang={langForVaultSlug(vault?.slug)}
+          initial={given}
+          locked={given?.committed}
+          nextLabel={index + 1 >= count ? "Zobacz wynik" : "Następne pytanie"}
+          onResolve={(r) => resolve(question, r)}
+          onNext={advance}
+          theory={topic ? <TheoryInline topic={topic} /> : undefined}
+          hint={lastTimeText(plan.history.get(question.id))}
+        />
+      </div>
+    </SessionFrame>
+  );
+}
+
+// --- układanie sesji ---------------------------------------------------------
+
+function openingPhase(plan: Plan, compact: boolean): SessionPhase {
+  if (plan.kind === "mix") return "test";
+  if (isNew(plan.topics[0]!)) return "theory";
+  // Dzień minimum ma się zacząć od razu, bez ekranu wstępnego.
+  return compact ? "test" : "intro";
+}
+
+function freshPlan(
+  params: SessionParams,
+  kind: "topic" | "mix",
+  chosen: Topic[],
+  material: TopicMaterial[],
+  uid: string
+): Plan | null {
+  const id = newSessionId();
+  const usable = chosen
+    .map((topic, i) => ({ topic, m: material[i]! }))
+    .filter(({ m }) => m.questions.length > 0 && !m.partial);
+  if (usable.length === 0) return null;
+
+  const mixed = kind === "mix" && usable.length > 1;
+  const limit = mixed ? questionsPerTopic(usable.length) : params.limit;
+  const groups = usable.map(({ topic, m }) =>
+    pickQuestions(m.questions, {
+      seed: `${id}:${topic.id}`,
+      fresh: isNew(topic),
+      limit,
+      history: m.history,
+      errata: new Set(
+        [...m.errata.values()].flatMap((e) =>
+          e.status === "active" && e.questionId ? [e.questionId] : []
+        )
+      ),
+    })
+  );
+  const topics = usable.map((u) => u.topic);
+  return {
+    header: {
+      id,
+      userId: uid,
+      mode: params.topicId ? "topic" : params.mode,
+      vaultId: new Set(topics.map((t) => t.vaultId)).size === 1 ? topics[0]!.vaultId : null,
+      topicIds: topics.map((t) => t.id),
+      startedAt: new Date(),
+    },
+    kind: mixed ? "mix" : "topic",
+    title: mixed
+      ? params.mode === "vault"
+        ? "Powtórki z sekcji"
+        : "Miks dnia"
+      : topics[0]!.title,
+    topics,
+    questions: interleave(groups),
+    history: new Map(usable.flatMap(({ m }) => [...m.history])),
+    last: mixed ? null : usable[0]!.m.last,
+  };
+}
+
+function resumedChoice(saved: SavedSession, topics: readonly Topic[]): PlanChoice {
+  const found = saved.topicIds.flatMap((id) => topics.find((t) => t.id === id) ?? []);
+  if (found.length === 0) return { kind: "missing" };
+  return found.length === 1
+    ? { kind: "topic", topic: found[0]! }
+    : { kind: "mix", topics: found };
+}
+
+function resumePlan(
+  saved: SavedSession,
+  chosen: Topic[],
+  material: TopicMaterial[]
+): Plan | null {
+  const all = new Map(material.flatMap((m) => m.questions.map((q) => [q.id, q])));
+  const questions = saved.questionIds.flatMap((id) => all.get(id) ?? []);
+  const incomplete = questions.length < saved.questionIds.length;
+  if (questions.length === 0 || (incomplete && material.some((m) => m.partial))) {
+    return null;
+  }
+  const committed = saved.answers.filter((a) => a.committed);
+  return {
+    header: {
+      id: saved.sessionId,
+      userId: saved.uid,
+      mode: saved.mode,
+      vaultId:
+        new Set(chosen.map((t) => t.vaultId)).size === 1 ? chosen[0]!.vaultId : null,
+      topicIds: saved.topicIds,
+      startedAt: new Date(saved.startedAt),
+    },
+    kind: chosen.length > 1 ? "mix" : "topic",
+    title: saved.title,
+    topics: chosen.map((t) => rewindTotals(t, committed)),
+    questions,
+    history: new Map(material.flatMap((m) => [...m.history])),
+    last: null,
+  };
+}
+
+function lastTimeText(
+  h: { lastAt: number; lastWrong: boolean } | undefined
+): string | null {
+  if (!h || !toMillis(new Date(h.lastAt))) return null;
+  const when = reviewDateLabel(new Date(h.lastAt));
+  return h.lastWrong
+    ? `Ostatnia odpowiedź na to pytanie (${when}) była błędna.`
+    : `Ostatnia odpowiedź na to pytanie (${when}) była dobra.`;
+}
+
+// --- powtórka chybionych -------------------------------------------------------
+
+/** Druga runda pytań, które się nie udały. Niczego nie zapisuje: dwie próby
+ *  w pięć minut to utrwalenie, nie dowód, że pamięć wytrzyma do jutra. */
+function PracticeRound({
+  questions,
+  seed,
+  title,
+  topicById,
+  vaultOf,
+  onDone,
+}: {
+  questions: Question[];
+  seed: string;
+  title: string;
+  topicById: Map<string, Topic>;
+  vaultOf: (t: Topic | undefined) => { name: string; icon: string; slug: string } | undefined;
+  onDone: (tally: PracticeTally) => void;
+}) {
+  const [index, setIndex] = useState(0);
+  const [results, setResults] = useState<SessionAnswer[]>([]);
+  const question = questions[index]!;
+  const topic = topicById.get(question.topicId);
+  const vault = vaultOf(topic);
+
+  return (
+    <SessionFrame
+      title="Powtórka chybionych"
+      subtitle={title}
+      count={`${index + 1} z ${questions.length}`}
+      segments={questions.map((q, i) => {
+        const r = results.find((x) => x.questionId === q.id);
+        return r ? r.verdict : i === index ? "current" : "pending";
+      })}
+    >
+      <div className="ses-spread">
+        <QuestionCard
+          key={question.id}
+          question={question}
+          seed={seed}
+          vaultName={vault?.name ?? ""}
+          vaultIcon={vault?.icon ?? "BookOpen"}
+          speakLang={langForVaultSlug(vault?.slug)}
+          initial={null}
+          nextLabel={index + 1 >= questions.length ? "Wróć do wyniku" : "Następne pytanie"}
+          onResolve={(r) =>
+            setResults((prev) => [
+              ...prev.filter((x) => x.questionId !== question.id),
+              { ...r, questionId: question.id, topicId: question.topicId },
+            ])
+          }
+          onNext={() => {
+            if (index + 1 < questions.length) setIndex(index + 1);
+            else {
+              onDone({
+                attempted: results.length,
+                correct: results.filter((r) => r.verdict === "correct").length,
+              });
+            }
+          }}
+          theory={topic ? <TheoryInline topic={topic} /> : undefined}
+        />
+      </div>
+    </SessionFrame>
+  );
+}
+
+// --- gdy nie ma czego otworzyć ---------------------------------------------------
+
+function ProblemCard({ problem, onRetry }: { problem: Problem; onRetry: () => void }) {
+  const card = (title: string, text: string, actions: ReactNode) => (
+    <SessionFrame title="Sesja" narrow>
+      <div className="ses-spread is-single">
+        <section className="ses-page">
+          <h1 className="ses-title">{title}</h1>
+          <p className="ses-lead">{text}</p>
+          <div className="ses-choice">{actions}</div>
+        </section>
+      </div>
+    </SessionFrame>
+  );
+
+  switch (problem.kind) {
+    case "done":
+      return card(
+        "Na dziś wszystko",
+        problem.next
+          ? `Najbliższa powtórka: ${problem.next.title}, ${reviewDateLabel(problem.next.nextReview)}. Można ją zrobić wcześniej, tylko odstęp się wtedy nie wydłuży.`
+          : "Wszystkie powtórki są zrobione.",
+        <>
+          <Link href="/" className="btn-primary">
+            Wróć na Dziś
+          </Link>
+          {problem.next && (
+            <Link href={`/study/session/new?topic=${problem.next.id}`} className="ses-slip-btn">
+              Powtórz mimo to
+            </Link>
+          )}
+        </>
+      );
+    case "empty":
+      return card(
+        problem.section ? `${problem.section}: jeszcze pusto` : "Nie ma jeszcze tematów",
+        "Dodaj pierwszy temat z gotowych lekcji albo wklej własne notatki, a pytania ułoży AI.",
+        <>
+          <Link href="/admin/preset" className="btn-primary">
+            Zobacz gotowe lekcje
+          </Link>
+          <Link href="/admin" className="ses-slip-btn">
+            Wklej notatki
+          </Link>
+        </>
+      );
+    case "missing":
+      return card(
+        "Tego tematu już nie ma",
+        "Mógł zostać usunięty albo adres jest nieaktualny.",
+        <Link href="/vaults" className="btn-primary">
+          Przejdź do sekcji
+        </Link>
+      );
+    case "offline":
+      return card(
+        "Tych pytań nie ma jeszcze na tym urządzeniu",
+        "Bez internetu działają tematy, które wczytały się wcześniej: zwykle dzisiejsza kolejka i Errata.",
+        <>
+          <button type="button" className="btn-primary" onClick={onRetry}>
+            Spróbuj ponownie
+          </button>
+          <Link href="/errors/quiz" className="ses-slip-btn">
+            Powtórz Erratę
+          </Link>
+        </>
+      );
+    case "no-questions":
+      return card(
+        "Ten temat nie ma pytań",
+        `Temat „${problem.topic.title}” ma samą teorię. Dodaj do niego pytania w edytorze, a sesja ruszy.`,
+        <>
+          <Link href="/vaults" className="btn-primary">
+            Przejdź do sekcji
+          </Link>
+          <Link href={`/czytelnia/${problem.topic.id}`} className="ses-slip-btn">
+            Przeczytaj teorię
+          </Link>
+        </>
+      );
+    default:
+      return card(
+        "Nie udało się wczytać pytań",
+        "Sprawdź połączenie z internetem i spróbuj ponownie. Zapisany postęp jest bezpieczny.",
+        <>
+          <button type="button" className="btn-primary" onClick={onRetry}>
+            Spróbuj ponownie
+          </button>
+          <Link href="/" className="ses-slip-btn">
+            Wróć na Dziś
+          </Link>
+        </>
+      );
+  }
 }

@@ -8,12 +8,14 @@ import {
   type ReactNode,
 } from "react";
 import {
+  GoogleAuthProvider,
   onAuthStateChanged,
+  signInWithCredential,
   signInWithPopup,
   signOut as fbSignOut,
   type User,
 } from "firebase/auth";
-import { getFirebase, googleProvider } from "./firebase";
+import { DEMO, getFirebase, googleProvider } from "./firebase";
 
 interface AuthState {
   user: User | null;
@@ -44,6 +46,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   async function signIn() {
     const { auth } = getFirebase();
+    if (DEMO) {
+      // Emulator przyjmuje taki „token" zamiast okna Google.
+      await signInWithCredential(
+        auth,
+        GoogleAuthProvider.credential(
+          JSON.stringify({
+            sub: "demo-google",
+            email: "czytelniczka@example.com",
+            name: "Czytelniczka Demo",
+            email_verified: true,
+          })
+        )
+      );
+      return;
+    }
     await signInWithPopup(auth, googleProvider);
   }
 

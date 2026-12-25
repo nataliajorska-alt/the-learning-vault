@@ -1,43 +1,42 @@
-export type SessionPhase = "theory" | "test" | "review";
-export type SessionMode = "mix" | "errors" | "vault" | "topic";
+/** Niedokończona sesja zapamiętana na urządzeniu: odświeżenie albo zamknięcie
+ *  karty nie zabiera postępu, a pulpit może zaproponować powrót. */
 
-export interface SessionAttempt {
-  questionId: string;
-  correct: boolean;
-  answer: string;
-  verdict?: "correct" | "partial" | "wrong";
-  timeTaken?: number;
+import type { SessionAnswer } from "./session-outcome";
+import type { SessionMode } from "./types";
+
+export type SessionPhase = "intro" | "theory" | "test" | "result";
+
+export interface SavedAnswer extends SessionAnswer {
+  /** uwaga do pytania otwartego z oceny AI */
+  feedback: string | null;
+  /** odpowiedź już zapisana w bazie; po tym nie można jej zmienić */
+  committed: boolean;
 }
 
 export interface SavedSession {
-  v: 1;
+  v: 2;
   uid: string;
   sessionId: string;
-  topicId: string;
+  /** adres, pod którym sesja się toczy; po nim rozpoznajemy, że to ta sama */
+  route: string;
   mode: SessionMode;
-  vaultSlug: string | null;
+  title: string;
+  topicIds: string[];
+  /** pytania w ustalonej kolejności, żeby odświeżenie niczego nie przetasowało */
+  questionIds: string[];
   phase: SessionPhase;
-  idx: number;
-  attempts: SessionAttempt[];
-  sessionStartMs: number;
-  testStartMs: number | null;
-  testEndMs: number | null;
-  korektaStartMs: number | null;
-  questionLimit?: number | null;
+  answers: SavedAnswer[];
+  startedAt: number;
+  /** sekundy z sesją na ekranie */
+  activeSec: number;
   savedAt: number;
 }
 
-export interface SessionRoute {
-  topicId: string | null;
-  mode: SessionMode;
-  vaultSlug: string | null;
-  questionLimit?: number | null;
-}
-
-const STORAGE_VERSION = 1 as const;
-
-/** Sesja starsza niż to jest traktowana jako porzucona — nie wznawiamy jej. */
+/** Sesja starsza niż to jest porzucona. Zapisane odpowiedzi zostają w historii,
+ *  a temat po prostu dalej czeka w kolejce. */
 export const RESUME_TTL_MS = 6 * 60 * 60 * 1000;
+
+const VERSION = 2 as const;
 
 function keyFor(uid: string): string {
   return `lv:active-session:${uid}`;
@@ -48,9 +47,10 @@ export function loadSavedSession(uid: string): SavedSession | null {
   try {
     const raw = window.localStorage.getItem(keyFor(uid));
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as SavedSession;
-    if (parsed?.v !== STORAGE_VERSION || parsed.uid !== uid) return null;
-    return parsed;
+    const s = JSON.parse(raw) as SavedSession;
+    if (s?.v !== VERSION || s.uid !== uid) return null;
+    if (!Array.isArray(s.questionIds) || !Array.isArray(s.answers)) return null;
+    return s;
   } catch {
     return null;
   }
@@ -61,7 +61,7 @@ export function saveSession(s: SavedSession): void {
   try {
     window.localStorage.setItem(keyFor(s.uid), JSON.stringify(s));
   } catch {
-    // brak miejsca / tryb prywatny — persystencja jest best-effort
+    // brak miejsca albo tryb prywatny: sesja działa, tylko bez wznawiania
   }
 }
 
@@ -70,22 +70,58 @@ export function clearSavedSession(uid: string): void {
   try {
     window.localStorage.removeItem(keyFor(uid));
   } catch {
-    // ignore
+    // j.w.
   }
 }
 
-/** Czy zapisaną sesję wolno wznowić na bieżącej trasie: ten sam tryb i temat,
- *  świeższa niż TTL. Chroni przed wskoczeniem starej sesji w nowo rozpoczętą. */
+/** Czy jest do czego wracać: test zaczęty, niedokończony i świeży. `route`
+ *  zawęża do jednej sesji; null pyta o jakąkolwiek (karta na pulpicie). */
 export function isResumable(
   saved: SavedSession | null,
-  route: SessionRoute,
+  route: string | null,
   now: number = Date.now()
 ): saved is SavedSession {
   if (!saved) return false;
+  if (route !== null && saved.route !== route) return false;
   if (now - saved.savedAt > RESUME_TTL_MS) return false;
-  if (saved.mode !== route.mode) return false;
-  if ((saved.questionLimit ?? null) !== (route.questionLimit ?? null)) return false;
-  if (route.topicId) return saved.topicId === route.topicId;
-  if (route.mode === "vault") return saved.vaultSlug === (route.vaultSlug ?? null);
-  return true;
+  if (saved.phase !== "test") return false;
+  return saved.answers.length > 0 && saved.questionIds.length > 0;
+}
+
+/** Pierwsze pytanie do pokazania: nierozstrzygnięte albo rozstrzygnięte, ale
+ *  jeszcze niezapisane (wtedy wracamy na jego werdykt, nie pytamy drugi raz). */
+export function resumeIndex(saved: SavedSession): number {
+  const open = saved.answers.findIndex((a) => !a.committed);
+  return open === -1 ? saved.answers.length : open;
+}
+
+export interface SessionParams {
+  topicId: string | null;
+  mode: SessionMode;
+  vaultSlug: string | null;
+  limit: number | null;
+}
+
+const MODES: readonly SessionMode[] = ["mix", "errors", "vault", "topic"];
+
+export function parseSessionParams(q: { get(name: string): string | null }): SessionParams {
+  const limit = Number.parseInt(q.get("limit") ?? "", 10);
+  return {
+    topicId: q.get("topic") || null,
+    mode: MODES.find((m) => m === q.get("mode")) ?? "mix",
+    vaultSlug: q.get("vault") || null,
+    limit: Number.isFinite(limit) && limit > 0 ? limit : null,
+  };
+}
+
+/** Jeden zapis adresu dla tej samej sesji, niezależnie od kolejności parametrów. */
+export function sessionRoute(p: SessionParams): string {
+  const q = new URLSearchParams();
+  if (p.topicId) q.set("topic", p.topicId);
+  else {
+    q.set("mode", p.mode);
+    if (p.vaultSlug) q.set("vault", p.vaultSlug);
+  }
+  if (p.limit) q.set("limit", String(p.limit));
+  return `/study/session/new?${q.toString()}`;
 }
