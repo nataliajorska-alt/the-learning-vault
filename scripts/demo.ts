@@ -80,7 +80,7 @@ function schedule(kind: State, k: number) {
     case "due":
       return { ...base, interval: 3, correctStreak: 2, totalAttempts: 16, totalCorrect: 12, status: "due", nextReview: daysAgo(1 + (k % 4)) };
     case "later":
-      return { ...base, interval: 7 + (k % 20), ease: 2.7, correctStreak: 3, totalAttempts: 21, totalCorrect: 18, status: "due", nextReview: daysAgo(-(2 + (k % 16))) };
+      return { ...base, interval: Math.max(7 + (k % 20), 2 + (k % 16)), ease: 2.7, correctStreak: 3, totalAttempts: 21, totalCorrect: 18, status: "due", nextReview: daysAgo(-(2 + (k % 16))) };
     case "mastered":
       return { ...base, interval: 58, ease: 2.9, correctStreak: 6, totalAttempts: 30, totalCorrect: 28, status: "mastered", nextReview: k % 2 ? daysAgo(-40) : daysAgo(2) };
     case "struggling":

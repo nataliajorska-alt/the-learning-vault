@@ -1,0 +1,249 @@
+/* Książki na półce: pasek na „Dziś" i cały regał w „Sekcjach". */
+
+/* Płótno okładki: splot, światło na grzbiecie i cień przy krawędziach. */
+.spine-terracotta, .spine-wine, .spine-oxford, .spine-lapis,
+.spine-aubergine, .spine-buff, .spine-slate, .spine-forest-v2,
+.spine-racing-v2, .spine-steel, .spine-moss, .spine-maroon {
+  background-image:
+    repeating-linear-gradient(0deg,
+      rgba(0,0,0,0) 0px, rgba(0,0,0,0) 2px,
+      rgba(0,0,0,0.08) 3px, rgba(0,0,0,0) 4px),
+    repeating-linear-gradient(90deg,
+      rgba(255,255,255,0) 0px, rgba(255,255,255,0) 3px,
+      rgba(255,255,255,0.025) 4px, rgba(255,255,255,0) 6px),
+    linear-gradient(90deg,
+      rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.15) 9%,
+      transparent 22%, transparent 78%,
+      rgba(0,0,0,0.25) 91%, rgba(0,0,0,0.7) 100%),
+    linear-gradient(180deg, rgba(0,0,0,0.35), transparent 14%, transparent 86%, rgba(0,0,0,0.45)),
+    radial-gradient(ellipse 70% 60% at 50% 40%, rgba(255,210,170,0.10), transparent 70%);
+}
+
+.spine-terracotta { background-color: #6e2418; }
+.spine-wine       { background-color: #3a0c12; }
+.spine-oxford     { background-color: #1a2438; }
+.spine-lapis      { background-color: #1c3552; }
+.spine-aubergine  { background-color: #3a1c38; }
+.spine-buff       { background-color: #6b4a22; }
+.spine-slate      { background-color: #25272c; }
+.spine-forest-v2  { background-color: #1d3a25; }
+.spine-racing-v2  { background-color: #0f2a19; }
+.spine-steel      { background-color: #2f4658; }
+.spine-moss       { background-color: #3a3a1c; }
+.spine-maroon     { background-color: #4a1414; }
+
+/* --- Półka ---------------------------------------------------------------- */
+
+.shelf {
+  margin-inline: -20px;
+}
+.shelf-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  padding: 26px 20px 0;
+  overflow-x: auto;
+  scroll-padding-inline: 20px;
+}
+.shelf-row li {
+  flex: 1 0 58px;
+  max-width: 92px;
+}
+.shelf-book {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 20px 0 18px;
+  border-radius: 3px 3px 0 0;
+  box-shadow:
+    inset 9px 0 12px -8px rgba(255, 220, 180, 0.22),
+    inset -10px 0 16px -6px rgba(0, 0, 0, 0.6);
+  transition: transform 200ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.shelf-book:hover,
+.shelf-book:focus-visible {
+  transform: translateY(-7px);
+}
+.shelf-band {
+  flex: none;
+  width: 100%;
+  height: 5px;
+  border-block: 1.5px solid rgba(217, 184, 120, 0.75);
+}
+.shelf-title {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 17px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: #ead3a0;
+}
+.shelf-slip {
+  position: absolute;
+  top: -17px;
+  left: 50%;
+  min-width: 26px;
+  height: 24px;
+  padding: 0 6px;
+  transform: translateX(-50%);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 24px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: #1d0f06;
+  background: var(--c-paper-100);
+  border-radius: 2px 2px 0 0;
+}
+.shelf-plank {
+  position: relative;
+  height: 20px;
+  box-shadow:
+    inset 0 2px 0 rgba(0, 0, 0, 0.55),
+    0 18px 30px -10px rgba(0, 0, 0, 0.7);
+}
+@media (min-width: 1024px) {
+  .shelf {
+    margin-inline: 0;
+  }
+  .shelf-row {
+    padding-inline: 14px;
+    justify-content: center;
+    overflow: visible;
+  }
+}
+
+/* --- Regał ----------------------------------------------------------------- */
+
+.bookcase {
+  --book-h: 172px;
+  --plank: 26px;
+  --row: 226px;
+  margin-inline: -12px;
+  padding: 0 9px 9px;
+  background-color: #2a180c;
+  background-image: linear-gradient(180deg, #4a2c14 0%, #2a180c 10%, #1c0f07 100%);
+  border: 1px solid rgba(184, 146, 77, 0.35);
+  border-radius: 3px;
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.9);
+}
+.bookcase::before {
+  content: "";
+  display: block;
+  height: 22px;
+  background:
+    linear-gradient(rgba(217, 184, 120, 0.4), rgba(217, 184, 120, 0.4)) 0 7px / 100% 1px no-repeat;
+}
+.bookcase-group {
+  position: relative;
+  background-color: #170d06;
+}
+/* Deska pod każdym rzędem jest tłem powtarzanym co wysokość rzędu, więc zgadza
+   się przy dowolnej liczbie książek i dowolnym zawinięciu. */
+.bookcase-books {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: var(--row);
+  align-items: end;
+  gap: 0 3px;
+  padding: 0 8px;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(0, 0, 0, 0.62) 0,
+      rgba(0, 0, 0, 0) 42px,
+      rgba(0, 0, 0, 0) calc(100% - var(--plank) - 22px),
+      rgba(0, 0, 0, 0.5) calc(100% - var(--plank)),
+      #6b4322 calc(100% - var(--plank)),
+      #6b4322 calc(100% - var(--plank) + 1.5px),
+      #482a13 calc(100% - var(--plank) + 1.5px),
+      #35200f calc(100% - 5px),
+      #150b05 calc(100% - 5px),
+      #150b05 100%
+    );
+  background-size: 100% var(--row);
+}
+.bookcase-books li {
+  min-width: 0;
+  padding-bottom: var(--plank);
+}
+.bookcase-books .shelf-book {
+  padding: 16px 0 14px;
+}
+.bookcase-books .shelf-title {
+  padding-inline: 10px;
+  font-size: 18px;
+  line-height: 1.1;
+  text-align: center;
+  text-wrap: balance;
+  white-space: normal;
+}
+.bookcase-icon {
+  display: none;
+}
+.bookcase-plate {
+  position: absolute;
+  right: 14px;
+  bottom: 2px;
+  z-index: 1;
+  padding: 0 14px;
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 19px;
+  letter-spacing: 0.01em;
+  color: #2a1808;
+  background: linear-gradient(135deg, #b8924d 0%, #dcbd80 40%, #a5803f 100%);
+  border-radius: 1px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+@media (min-width: 640px) {
+  .bookcase-books {
+    grid-template-columns: repeat(var(--n), minmax(0, 104px));
+    justify-content: center;
+  }
+}
+@media (min-width: 900px) {
+  .bookcase {
+    --book-h: 292px;
+    --row: 352px;
+    --plank: 28px;
+    margin-inline: 0;
+    padding: 0 12px 14px;
+  }
+  .bookcase::before {
+    height: 30px;
+  }
+  .bookcase-books {
+    gap: 0 4px;
+  }
+  .bookcase-books .shelf-book {
+    padding: 20px 0;
+  }
+  .bookcase-books .shelf-title {
+    font-size: 22px;
+  }
+  .bookcase-icon {
+    display: block;
+    flex: none;
+    margin: 14px 0 0;
+    color: #dcbd80;
+  }
+  /* Ostatni tom opiera się o sąsiada, bo półka nie jest pełna. */
+  .bookcase-books li.leans {
+    margin-left: 10px;
+    margin-right: -10px;
+    transform: rotate(-2deg);
+    transform-origin: 0 calc(100% - var(--plank));
+  }
+}

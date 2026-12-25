@@ -17,9 +17,9 @@
   line-height: 1.6;
   color: var(--p-soft);
 }
-.today-lineup-title {
+.section-title.today-lineup-title {
   margin-bottom: 14px;
-  font-size: 26px !important;
+  font-size: 26px;
 }
 .today-aside {
   max-width: 44ch;
@@ -91,97 +91,6 @@
   margin-bottom: 27px;
 }
 
-/* --- Półka ---------------------------------------------------------------- */
-
-.shelf {
-  margin-inline: -20px;
-}
-.shelf-row {
-  display: flex;
-  align-items: flex-end;
-  gap: 3px;
-  padding: 26px 20px 0;
-  overflow-x: auto;
-  scroll-padding-inline: 20px;
-}
-.shelf-row li {
-  flex: 1 0 58px;
-  max-width: 92px;
-}
-.shelf-book {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  padding: 20px 0 18px;
-  border-radius: 3px 3px 0 0;
-  box-shadow:
-    inset 9px 0 12px -8px rgba(255, 220, 180, 0.22),
-    inset -10px 0 16px -6px rgba(0, 0, 0, 0.6);
-  transition: transform 200ms cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.shelf-book:hover,
-.shelf-book:focus-visible {
-  transform: translateY(-7px);
-}
-.shelf-band {
-  flex: none;
-  width: 100%;
-  height: 5px;
-  border-block: 1.5px solid rgba(217, 184, 120, 0.75);
-}
-.shelf-title {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  font-family: var(--serif);
-  font-weight: 600;
-  font-size: 17px;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  color: #ead3a0;
-}
-.shelf-slip {
-  position: absolute;
-  top: -17px;
-  left: 50%;
-  min-width: 26px;
-  height: 24px;
-  padding: 0 6px;
-  transform: translateX(-50%);
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 24px;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-  color: #1d0f06;
-  background: var(--c-paper-100);
-  border-radius: 2px 2px 0 0;
-}
-.shelf-plank {
-  position: relative;
-  height: 20px;
-  box-shadow:
-    inset 0 2px 0 rgba(0, 0, 0, 0.55),
-    0 18px 30px -10px rgba(0, 0, 0, 0.7);
-}
-@media (min-width: 1024px) {
-  .shelf {
-    margin-inline: 0;
-  }
-  .shelf-row {
-    padding-inline: 14px;
-    justify-content: center;
-    overflow: visible;
-  }
-}
-
 /* --- Pytanie dnia i Salon obok siebie -------------------------------------- */
 
 .home-pair {
@@ -190,8 +99,11 @@
   margin-top: 60px;
 }
 @media (min-width: 1024px) {
-  .home-pair.has-both {
+  .home-pair {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+  .home-pair > section:only-child {
+    grid-column: 1 / -1;
   }
   .home-pair > section {
     display: flex;

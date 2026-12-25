@@ -403,27 +403,8 @@ textarea.ses-input {
 .ses-quiet:hover {
   text-decoration-color: currentColor;
 }
-.ses-slip-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
+.ses .btn-paper {
   min-height: 50px;
-  padding: 10px 18px;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--ses-ink);
-  background: var(--ses-slip);
-  border: 1px solid rgba(60, 40, 20, 0.45);
-  border-radius: 3px;
-  transition: border-color 140ms ease-out, background-color 140ms ease-out;
-}
-.ses-slip-btn:hover {
-  border-color: #4c2f14;
-  background: #fffaf0;
-}
-.ses-slip-btn:active {
-  background: #efe3c6;
 }
 
 .ses-page :focus-visible,

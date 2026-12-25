@@ -46,6 +46,15 @@ const abc = {
   id: "q", topicId: "t", type: "abc", text: "Kto?", options: ["Kant", "Mill"], correctAnswer: 1, explanation: "Mill.",
 } as unknown as Question;
 
+describe("pusta luka", () => {
+  it("uznaje różne sposoby powiedzenia, że nic nie pasuje", () => {
+    for (const given of ["-", "0", "zero", "Zero article", "nic", "brak"]) {
+      expect(compareTyped(given, "")).toBe("exact");
+    }
+    expect(compareTyped("the", "")).toBe("off");
+  });
+});
+
 describe("teksty odpowiedzi", () => {
   it("w zamkniętych pokazuje treść opcji, nie numer", () => {
     expect(correctAnswerText(abc)).toBe("Mill");

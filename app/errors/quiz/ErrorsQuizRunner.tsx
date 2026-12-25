@@ -228,7 +228,7 @@ function Quiz({
             <Link href="/errors" className="btn-primary">
               Wróć do Erraty
             </Link>
-            <button type="button" className="ses-slip-btn" onClick={() => onAgain(true)}>
+            <button type="button" className="btn-paper" onClick={() => onAgain(true)}>
               Powtórz mimo to
             </button>
           </>
@@ -277,7 +277,7 @@ function Quiz({
                     : `Następne ${waiting} ${plPlural(waiting, "pytanie", "pytania", "pytań")}`}
                 </button>
               )}
-              <Link href="/errors" className={waiting > 0 ? "ses-slip-btn" : "btn-primary"}>
+              <Link href="/errors" className={waiting > 0 ? "btn-paper" : "btn-primary"}>
                 Zakończ
               </Link>
             </div>

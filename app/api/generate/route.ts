@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { getAnthropic, MODEL_GENERATE } from "@/lib/anthropic";
+import { aiErrorResponse, aiFailed, getAnthropic, MODEL_GENERATE } from "@/lib/anthropic";
+import { MAX_NOTES, MIN_NOTES } from "@/lib/ai-error";
 import { requireAuth } from "@/lib/api-auth";
 import { checkRateLimit, clientKey } from "@/lib/rate-limit";
 
@@ -100,7 +101,7 @@ export async function POST(req: Request) {
   const auth = await requireAuth(req);
   if (!auth.ok) return auth.response;
 
-  // Opus + 16k tokenow — ostry limit. Czlowiek generuje kilka tematow na minute.
+  // Najdroższe wywołanie w aplikacji. Człowiek układa najwyżej kilka tematów na minutę.
   const limited = checkRateLimit(clientKey(req, auth.uid, "generate"), {
     limit: 10,
     windowSec: 60,
@@ -114,87 +115,50 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Bad JSON" }, { status: 400 });
   }
 
-  const { notes, vaultName } = body;
-  if (!notes || notes.trim().length < 20) {
-    return NextResponse.json(
-      { error: "Notatki za krótkie. Wklej co najmniej kilka zdań." },
-      { status: 400 }
-    );
+  const notes = (body.notes ?? "").trim();
+  const vaultName = (body.vaultName ?? "").trim();
+  if (notes.length < MIN_NOTES || notes.length > MAX_NOTES) {
+    return NextResponse.json({ error: "Notatki są za krótkie albo za długie." }, { status: 400 });
   }
 
-  const client = getAnthropic();
-
   try {
-    const response = await client.messages.create({
-      model: MODEL_GENERATE,
-      max_tokens: 16384,
-      system: [
-        {
-          type: "text",
-          text: SYSTEM_PROMPT,
-          cache_control: { type: "ephemeral" },
-        },
-      ],
-      tools: [SAVE_TOPIC_TOOL],
-      tool_choice: { type: "tool", name: "save_topic" },
-      messages: [
-        {
-          role: "user",
-          content: `Sekcja: ${vaultName}\n\nNotatki:\n${notes}`,
-        },
-      ],
-    });
+    // Vercel kończy funkcję po 60 s bez słowa, więc przerywamy chwilę wcześniej,
+    // żeby przeglądarka dostała powód. Powtórka i tak by się nie zmieściła.
+    const response = await getAnthropic().messages.create(
+      {
+        model: MODEL_GENERATE,
+        max_tokens: 16384,
+        system: [
+          {
+            type: "text",
+            text: SYSTEM_PROMPT,
+            cache_control: { type: "ephemeral" },
+          },
+        ],
+        tools: [SAVE_TOPIC_TOOL],
+        tool_choice: { type: "tool", name: "save_topic" },
+        messages: [
+          {
+            role: "user",
+            content: `Sekcja: ${vaultName}\n\nNotatki:\n${notes}`,
+          },
+        ],
+      },
+      { timeout: 55_000, maxRetries: 0 }
+    );
 
-    const toolUse = response.content.find((b) => b.type === "tool_use");
-    if (!toolUse || toolUse.type !== "tool_use") {
-      console.error(
-        "generate: brak tool_use w odpowiedzi",
-        JSON.stringify(response.content).slice(0, 2000)
-      );
-      return NextResponse.json(
-        {
-          error:
-            "Model nie wywołał narzędzia. Stop reason: " +
-            (response.stop_reason ?? "unknown"),
-        },
-        { status: 502 }
-      );
-    }
-
-    const input = toolUse.input as Record<string, unknown>;
-    const qCount = Array.isArray(input.questions)
-      ? input.questions.length
-      : 0;
-
-    // Ucięcie na limicie tokenów daje częściowy tool_use (np. mniej pytań,
-    // ostatnie urwane) — klient po cichu odfiltrowałby wadliwe. Lepiej zgłosić.
+    // Ucięta odpowiedź to temat bez kilku pytań. Lepiej powiedzieć to wprost.
     if (response.stop_reason === "max_tokens") {
-      console.error(
-        "generate: ucięte na max_tokens, qCount=" + qCount
-      );
-      return NextResponse.json(
-        {
-          error:
-            "Odpowiedź ucięta na limicie tokenów — skróć notatki i spróbuj ponownie.",
-        },
-        { status: 502 }
-      );
+      console.error("generate: odpowiedź ucięta na limicie długości");
+      return aiFailed("too_long");
     }
-
-    if (process.env.NODE_ENV !== "production") {
-      console.log("generate qCount=" + qCount);
-      console.log("generate stop=" + response.stop_reason);
-      console.log("generate outputTokens=" + response.usage.output_tokens);
-      console.log("generate inputTokens=" + response.usage.input_tokens);
+    const toolUse = response.content.find((b) => b.type === "tool_use");
+    if (toolUse?.type !== "tool_use") {
+      console.error("generate: model nie oddał tematu", response.stop_reason);
+      return aiFailed("unavailable");
     }
-
-    return NextResponse.json({
-      suggestion: input,
-      usage: response.usage,
-    });
+    return NextResponse.json({ suggestion: toolUse.input });
   } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : String(err);
-    console.error("generate failed", err);
-    return NextResponse.json({ error: msg }, { status: 500 });
+    return aiErrorResponse(err, "generate");
   }
 }

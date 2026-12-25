@@ -1,7 +1,9 @@
 "use client";
 
+import "./shelf.css";
+
 import Link from "next/link";
-import { SPINE_BY_SLUG } from "@/components/ui/Bookcase";
+import { spineFor } from "@/components/ui/Bookcase";
 import { plPlural } from "@/lib/plural";
 
 export interface ShelfStripVault {
@@ -22,7 +24,7 @@ export function ShelfStrip({ vaults }: { vaults: ShelfStripVault[] }) {
           <li key={v.id}>
             <Link
               href={`/vaults/${v.slug}`}
-              className={`shelf-book ${SPINE_BY_SLUG[v.slug] ?? "spine-slate"}`}
+              className={`shelf-book ${spineFor(v.slug)}`}
               // drobna, stała różnica wysokości: książki nie są z jednej sztancy
               style={{ height: 168 + ((i * 13) % 18) }}
             >

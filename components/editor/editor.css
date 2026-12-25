@@ -1,0 +1,245 @@
+/* Edytor tematu: formularz na papierze i pasek zapisu, który niczego nie zasłania. */
+
+.editor {
+  display: grid;
+  gap: 28px;
+  /* miejsce na przypięty pasek zapisu na telefonie */
+  padding-bottom: 76px;
+}
+.editor-form {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+.editor-part {
+  display: grid;
+  gap: 22px;
+  scroll-margin-top: 88px;
+}
+/* Pole rośnie z tekstem tam, gdzie przeglądarka to umie; gdzie nie, zostaje suwak. */
+.editor-form textarea.input {
+  field-sizing: content;
+  min-height: calc(var(--rows, 3) * 1.6em + 26px);
+  max-height: 640px;
+}
+.editor-title-input {
+  font-size: 18px;
+  font-weight: 600;
+}
+.editor-note {
+  max-width: 60ch;
+  margin-top: -8px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--p-soft);
+}
+.editor-image {
+  max-width: 100%;
+  max-height: 260px;
+  border: 1px solid rgba(60, 40, 20, 0.35);
+}
+
+.editor-side {
+  position: fixed;
+  right: 0;
+  bottom: calc(60px + env(safe-area-inset-bottom));
+  left: 0;
+  z-index: 38;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 10px 20px;
+  background: #1b1005;
+  border-top: 1px solid rgba(184, 146, 77, 0.3);
+}
+.editor-side .btn-primary {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.editor-status {
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--d-soft);
+}
+.editor-status.is-error {
+  color: var(--d-bad);
+}
+.editor-nav {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .editor {
+    grid-template-columns: minmax(0, 1fr) 248px;
+    align-items: start;
+    gap: 44px;
+    padding-bottom: 0;
+  }
+  .editor-side {
+    position: sticky;
+    top: 100px;
+    bottom: auto;
+    z-index: auto;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+  .editor-status {
+    font-size: 15px;
+  }
+  .editor-nav {
+    display: grid;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--d-rule);
+  }
+  .editor-nav a {
+    justify-self: start;
+    min-height: 38px;
+    font-weight: 500;
+    color: var(--d-soft);
+    text-decoration-color: transparent;
+  }
+  .editor-nav a:hover {
+    color: var(--c-paper-50);
+    text-decoration-color: currentColor;
+  }
+}
+
+/* Na telefonie w pasku mieści się tylko stan i zapis, reszta schodzi pod formularz. */
+.editor-discard {
+  justify-self: start;
+}
+.editor-discard .text-link,
+.editor-nav button.text-link {
+  color: var(--d-soft);
+}
+@media (min-width: 1024px) {
+  .editor-discard {
+    display: none;
+  }
+}
+
+/* --- Pytania -------------------------------------------------------------- */
+
+.editor-q > summary {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 0;
+  cursor: pointer;
+  list-style: none;
+}
+.editor-q > summary::-webkit-details-marker {
+  display: none;
+}
+.editor-q-chevron {
+  flex: none;
+  margin-top: 2px;
+  color: var(--p-soft);
+  transform: rotate(-90deg);
+  transition: transform 160ms ease-out;
+}
+.editor-q[open] > summary .editor-q-chevron {
+  transform: none;
+}
+.editor-q-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.editor-q-text b {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.editor-q > summary:hover b {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.editor-q-body {
+  display: grid;
+  gap: 20px;
+  padding: 6px 0 20px;
+}
+@media (min-width: 768px) {
+  .editor-q-body {
+    padding-left: 32px;
+  }
+}
+.editor-removed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 20px;
+  min-height: 56px;
+  padding: 8px 0;
+  font-size: 15px;
+  color: var(--p-soft);
+}
+.editor-removed > span {
+  flex: 1 1 200px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.editor-options {
+  display: grid;
+  gap: 8px;
+}
+.editor-option {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+}
+.editor-option-pick {
+  display: flex;
+  align-items: center;
+  height: 46px;
+  cursor: pointer;
+}
+.editor-option-pick input {
+  width: 22px;
+  height: 22px;
+  accent-color: #1f4a2c;
+  cursor: pointer;
+}
+.editor-option-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: var(--p-soft);
+  border-radius: 3px;
+}
+.editor-option-remove:hover {
+  color: var(--p-accent);
+}
+
+/* --- Usuwanie ---------------------------------------------------------------- */
+
+.danger-zone {
+  margin-top: 44px;
+  padding-top: 24px;
+  border-top: 1px solid var(--d-rule);
+}
+.danger-zone p {
+  max-width: 62ch;
+  margin-bottom: 16px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--d-text);
+}
+.danger-zone .text-link {
+  color: var(--d-bad);
+  text-decoration-color: rgba(229, 138, 120, 0.5);
+}

@@ -1,20 +1,11 @@
 "use client";
 
-import {
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
-/* ============================================================
-   Lightbox — muzealne powiększenie reprodukcji.
-   Portal do <body>, bo karty/strony używają transformów
-   (fixed liczyłby się od przodka, nie od okna).
-   ============================================================ */
+/** Powiększenie reprodukcji. Portal do <body>, bo karty używają transformów,
+ *  a wtedy `fixed` liczyłby się od karty, nie od okna. */
 
 interface LightboxProps {
   src: string;
@@ -85,14 +76,11 @@ export function Lightbox({ src, caption, onClose }: LightboxProps) {
         </div>
         {caption && (
           <figcaption
-            className="signature"
             style={{
-              color: "var(--c-paper-300)",
-              opacity: 0.78,
-              fontSize: 11,
-              fontStyle: "italic",
+              color: "var(--c-paper-200)",
+              fontSize: 15,
               textAlign: "center",
-              marginTop: 10,
+              marginTop: 12,
               lineHeight: 1.5,
             }}
           >
@@ -109,66 +97,43 @@ export function Lightbox({ src, caption, onClose }: LightboxProps) {
         style={{
           top: 18,
           right: 18,
-          width: 40,
-          height: 40,
+          width: 44,
+          height: 44,
           borderRadius: "50%",
-          border: "0.5px solid rgba(184,146,77,0.5)",
-          color: "var(--c-paper-100)",
-          background: "rgba(27,17,8,0.65)",
-          cursor: "pointer",
+          border: "1px solid rgba(184,146,77,0.6)",
+          color: "var(--c-paper-50)",
+          background: "#1b1108",
         }}
       >
-        <X className="w-4 h-4" />
+        <X className="w-5 h-5" aria-hidden />
       </button>
     </div>,
     document.body
   );
 }
 
-/* Klikalna oprawa obrazka: sama trzyma stan i otwiera Lightbox.
-   stopLink — użyj wewnątrz <Link>, żeby klik nie nawigował. */
+/** Klikalna oprawa obrazka: sama trzyma stan i otwiera powiększenie. */
 export function ZoomTrigger({
   src,
   caption,
   children,
-  stopLink = false,
-  style,
 }: {
   src: string;
   caption?: string;
   children: ReactNode;
-  stopLink?: boolean;
-  style?: CSSProperties;
 }) {
   const [open, setOpen] = useState(false);
   return (
     <>
       <button
         type="button"
-        aria-label="Powiększ reprodukcję"
-        title="Powiększ"
-        onClick={(e) => {
-          if (stopLink) {
-            e.preventDefault();
-            e.stopPropagation();
-          }
-          setOpen(true);
-        }}
-        style={{
-          display: "block",
-          width: "100%",
-          padding: 0,
-          border: "none",
-          background: "transparent",
-          cursor: "zoom-in",
-          ...style,
-        }}
+        aria-label={caption ? `Powiększ: ${caption}` : "Powiększ ilustrację"}
+        onClick={() => setOpen(true)}
+        className="block w-full cursor-zoom-in"
       >
         {children}
       </button>
-      {open && (
-        <Lightbox src={src} caption={caption} onClose={() => setOpen(false)} />
-      )}
+      {open && <Lightbox src={src} caption={caption} onClose={() => setOpen(false)} />}
     </>
   );
 }

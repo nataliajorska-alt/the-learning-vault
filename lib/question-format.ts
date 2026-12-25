@@ -23,7 +23,7 @@ export function correctAnswerText(q: Question): string {
       (q.explanation || String(q.correctAnswer))
     );
   }
-  return String(q.correctAnswer);
+  return String(q.correctAnswer).trim() || "nic, luka zostaje pusta";
 }
 
 /** Odpowiedź użytkowniczki słowami. W zamkniętych zapisujemy indeks opcji. */

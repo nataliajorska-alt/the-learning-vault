@@ -205,7 +205,7 @@ export function QuestionOfDay({ topics, vaults }: { topics: Topic[]; vaults: Vau
               </p>
               {saved.note && <p className="meta mt-2">{saved.note}</p>}
               {failed && (
-                <p className="field-error">
+                <p className="field-error mt-2">
                   Odpowiedź się nie zapisała. Sprawdź połączenie i odśwież stronę.
                 </p>
               )}

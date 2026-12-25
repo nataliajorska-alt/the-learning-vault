@@ -121,6 +121,9 @@ describe("teksty", () => {
     expect(reviewDateLabel(at(-2), NOW)).toBe("2 dni temu");
     expect(reviewDateLabel(new Date(2026, 4, 2), NOW)).not.toMatch(/2026/);
     expect(reviewDateLabel(new Date(2031, 4, 2), NOW)).toMatch(/2031/);
+    // styczeń widziany z grudnia nie jest dwuznaczny
+    const december = new Date(2026, 11, 25).getTime();
+    expect(reviewDateLabel(new Date(2027, 0, 9), december)).not.toMatch(/2027/);
   });
   it("uprzedza, że powtórka przed terminem nie przesunie kalendarza", () => {
     expect(topicQueueReason(topic({ nextReview: at(5) }), NOW)).toMatch(/nadprogramowa/);

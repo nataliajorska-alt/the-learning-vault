@@ -23,7 +23,7 @@ export function parseTheory(raw: string): TheoryBlock[] {
   let paragraph: string[] = [];
 
   const flush = () => {
-    const text = paragraph.join(" ").replace(/\s+/g, " ").trim();
+    const text = paragraph.join(" ").replace(/[^\S\u00a0]+/g, " ").trim();
     if (text) blocks.push({ kind: "p", text });
     paragraph = [];
   };

@@ -3,25 +3,44 @@
 /** Wywołania „Bibliotekarza" (oceny i uwagi od AI) z przeglądarki. Każde ma
  *  limit czasu i mówi, dlaczego się nie udało. Decyzję, co wtedy, podejmuje ekran. */
 
+import type { AiErrorCode } from "./ai-error";
 import { getFirebase } from "./firebase";
 import type { Verdict } from "./spaced-repetition";
+import { draftFromSuggestion, type TopicDraft } from "./topic-draft";
 
-export type AiFailure = "offline" | "limit" | "denied" | "unavailable" | "aborted";
+export type AiFailure = AiErrorCode | "offline" | "denied" | "aborted";
 
 export type AiResult<T> = { ok: true; data: T } | { ok: false; reason: AiFailure };
 
 const TIMEOUT_MS = 20_000;
+/** Ułożenie całego tematu to najdłuższe wywołanie: serwer ma na nie minutę. */
+const GENERATE_TIMEOUT_MS = 65_000;
+
+const CODES: readonly AiErrorCode[] = [
+  "config", "credits", "limit", "timeout", "too_long", "unavailable",
+];
+
+/** Powód z treści odpowiedzi, a gdy jej nie ma (np. przerwała ją sama platforma), ze statusu. */
+async function failureOf(res: Response): Promise<AiFailure> {
+  const body = (await res.json().catch(() => null)) as { code?: AiErrorCode } | null;
+  if (body?.code && CODES.includes(body.code)) return body.code;
+  if (res.status === 429) return "limit";
+  if (res.status === 401 || res.status === 403) return "denied";
+  if (res.status === 504) return "timeout";
+  return "unavailable";
+}
 
 async function post<T>(
   path: string,
   body: unknown,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  timeoutMs: number = TIMEOUT_MS
 ): Promise<AiResult<T>> {
   if (typeof navigator !== "undefined" && navigator.onLine === false) {
     return { ok: false, reason: "offline" };
   }
   const timeout = new AbortController();
-  const timer = setTimeout(() => timeout.abort(), TIMEOUT_MS);
+  const timer = setTimeout(() => timeout.abort(), timeoutMs);
   const cancel = () => timeout.abort();
   signal?.addEventListener("abort", cancel);
   try {
@@ -37,14 +56,13 @@ async function post<T>(
       signal: timeout.signal,
     });
     if (res.ok) return { ok: true, data: (await res.json()) as T };
-    console.warn(`${path}: HTTP ${res.status}`);
-    if (res.status === 429) return { ok: false, reason: "limit" };
-    if (res.status === 401 || res.status === 403) return { ok: false, reason: "denied" };
-    return { ok: false, reason: "unavailable" };
+    const reason = await failureOf(res);
+    console.warn(`${path}: HTTP ${res.status} (${reason})`);
+    return { ok: false, reason };
   } catch (e) {
     if (signal?.aborted) return { ok: false, reason: "aborted" };
     console.warn(`${path} nie odpowiedziało`, e);
-    return { ok: false, reason: "unavailable" };
+    return { ok: false, reason: timeout.signal.aborted ? "timeout" : "unavailable" };
   } finally {
     clearTimeout(timer);
     signal?.removeEventListener("abort", cancel);
@@ -100,6 +118,8 @@ export function aiFailureText(reason: AiFailure): string {
       return "Za dużo ocen w krótkim czasie. Tę odpowiedź oceń samodzielnie.";
     case "denied":
       return "Serwer nie rozpoznał konta, więc tę odpowiedź oceń samodzielnie.";
+    case "credits":
+      return "Skończyły się środki na AI, więc tym razem oceniasz samodzielnie.";
     default:
       return "Ocena AI nie odpowiada, więc tym razem oceniasz samodzielnie.";
   }
@@ -121,4 +141,42 @@ export async function writeWeeklyLetter(
 ): Promise<string | null> {
   const res = await post<{ letter?: string }>("/api/weekly-letter", input, signal);
   return res.ok ? res.data.letter?.trim() || null : null;
+}
+
+/** Temat ułożony z notatek: szkic do przeczytania i poprawienia, nic nie zapisuje. */
+export async function generateTopic(
+  input: { notes: string; vaultName: string },
+  signal?: AbortSignal
+): Promise<AiResult<TopicDraft>> {
+  const res = await post<{ suggestion?: unknown }>(
+    "/api/generate",
+    input,
+    signal,
+    GENERATE_TIMEOUT_MS
+  );
+  if (!res.ok) return res;
+  const draft = draftFromSuggestion(res.data.suggestion);
+  return draft ? { ok: true, data: draft } : { ok: false, reason: "unavailable" };
+}
+
+/** Co się stało z układaniem tematu i co można zrobić. Notatki zawsze zostają. */
+export function generateFailureText(reason: AiFailure): string {
+  switch (reason) {
+    case "offline":
+      return "Nie ma internetu. Notatki zostają tutaj, spróbuj, gdy wróci połączenie.";
+    case "limit":
+      return "Za dużo prób w krótkim czasie. Odczekaj minutę i spróbuj ponownie.";
+    case "denied":
+      return "Serwer nie rozpoznał konta. Wyloguj się, zaloguj ponownie i spróbuj jeszcze raz.";
+    case "timeout":
+      return "AI nie zdążyło w minutę. Skróć notatki o połowę albo podziel je na dwa tematy.";
+    case "too_long":
+      return "Z tych notatek wyszedł za długi temat. Podziel je na dwie części.";
+    case "credits":
+      return "Na koncie Anthropic skończyły się środki. Doładuj je w konsoli Anthropic, a na razie dodaj gotową lekcję albo temat od zera.";
+    case "config":
+      return "Serwer nie ma działającego klucza do AI. Sprawdź ANTHROPIC_API_KEY w ustawieniach projektu na Vercelu.";
+    default:
+      return "AI nie odpowiedziało. Notatki zostają tutaj, spróbuj za chwilę. Jeśli to się powtarza, sprawdź klucz i środki w konsoli Anthropic.";
+  }
 }

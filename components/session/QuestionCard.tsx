@@ -507,21 +507,21 @@ export function QuestionCard({
             <div className="ses-row" role="group" aria-label="Jak poszło?">
               <button
                 type="button"
-                className="ses-slip-btn"
+                className="btn-paper"
                 onClick={() => settle(draft.trim(), "correct")}
               >
                 Zgadza się
               </button>
               <button
                 type="button"
-                className="ses-slip-btn"
+                className="btn-paper"
                 onClick={() => settle(draft.trim(), "partial")}
               >
                 Częściowo
               </button>
               <button
                 type="button"
-                className="ses-slip-btn"
+                className="btn-paper"
                 onClick={() => settle(draft.trim(), "wrong")}
               >
                 Nie to

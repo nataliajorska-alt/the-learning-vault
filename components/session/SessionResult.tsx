@@ -248,7 +248,7 @@ export function SessionResult({
 
         <div className="ses-actions is-pinned">
           {primary}
-          <Link href="/" className={primary ? "ses-slip-btn" : "btn-primary"}>
+          <Link href="/" className={primary ? "btn-paper" : "btn-primary"}>
             Zakończ
           </Link>
         </div>

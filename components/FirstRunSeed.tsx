@@ -51,14 +51,14 @@ export function FirstRunSeed() {
         </button>
       </div>
       {failed && (
-        <p className="field-error" role="alert">
+        <p className="field-error mt-2" role="alert">
           Nie udało się zapisać sekcji. Sprawdź połączenie i spróbuj ponownie: nic się nie
           zdubluje, bo wszystko zapisuje się naraz albo wcale.
         </p>
       )}
       <p className="meta">
-        Później dodasz własne tematy w <Link href="/admin" className="text-link">Adminie</Link>{" "}
-        albo wybierzesz z <Link href="/admin/preset" className="text-link">gotowych lekcji</Link>.
+        Później <Link href="/admin" className="text-link">dodasz własne tematy</Link> albo
+        wybierzesz z <Link href="/admin/preset" className="text-link">gotowych lekcji</Link>.
       </p>
     </section>
   );

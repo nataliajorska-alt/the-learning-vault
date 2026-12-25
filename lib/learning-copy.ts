@@ -12,14 +12,11 @@ export function reviewDateLabel(value: unknown, now = Date.now()): string {
   if (diff === 0) return "dziś";
   if (diff === 1) return "jutro";
   if (diff < 7) return `za ${diff} dni`;
-  const target = new Date(ms);
-  return target.toLocaleDateString("pl-PL", {
+  return new Date(ms).toLocaleDateString("pl-PL", {
     day: "numeric",
     month: "short",
     // rok pokazujemy dopiero, gdy bez niego data byłaby dwuznaczna
-    ...(target.getFullYear() !== new Date(now).getFullYear()
-      ? { year: "numeric" as const }
-      : {}),
+    ...(diff > 300 ? { year: "numeric" as const } : {}),
   });
 }
 

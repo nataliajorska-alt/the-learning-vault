@@ -481,7 +481,7 @@ function Session({
               <button type="button" className="btn-primary" onClick={openTest}>
                 Odpowiadam z pamięci
               </button>
-              <button type="button" className="ses-slip-btn" onClick={openTheory}>
+              <button type="button" className="btn-paper" onClick={openTheory}>
                 Najpierw przeczytam teorię
               </button>
             </div>
@@ -758,7 +758,7 @@ function ProblemCard({ problem, onRetry }: { problem: Problem; onRetry: () => vo
             Wróć na Dziś
           </Link>
           {problem.next && (
-            <Link href={`/study/session/new?topic=${problem.next.id}`} className="ses-slip-btn">
+            <Link href={`/study/session/new?topic=${problem.next.id}`} className="btn-paper">
               Powtórz mimo to
             </Link>
           )}
@@ -772,7 +772,7 @@ function ProblemCard({ problem, onRetry }: { problem: Problem; onRetry: () => vo
           <Link href="/admin/preset" className="btn-primary">
             Zobacz gotowe lekcje
           </Link>
-          <Link href="/admin" className="ses-slip-btn">
+          <Link href="/admin" className="btn-paper">
             Wklej notatki
           </Link>
         </>
@@ -793,7 +793,7 @@ function ProblemCard({ problem, onRetry }: { problem: Problem; onRetry: () => vo
           <button type="button" className="btn-primary" onClick={onRetry}>
             Spróbuj ponownie
           </button>
-          <Link href="/errors/quiz" className="ses-slip-btn">
+          <Link href="/errors/quiz" className="btn-paper">
             Powtórz Erratę
           </Link>
         </>
@@ -806,7 +806,7 @@ function ProblemCard({ problem, onRetry }: { problem: Problem; onRetry: () => vo
           <Link href="/vaults" className="btn-primary">
             Przejdź do sekcji
           </Link>
-          <Link href={`/czytelnia/${problem.topic.id}`} className="ses-slip-btn">
+          <Link href={`/czytelnia/${problem.topic.id}`} className="btn-paper">
             Przeczytaj teorię
           </Link>
         </>
@@ -819,7 +819,7 @@ function ProblemCard({ problem, onRetry }: { problem: Problem; onRetry: () => vo
           <button type="button" className="btn-primary" onClick={onRetry}>
             Spróbuj ponownie
           </button>
-          <Link href="/" className="ses-slip-btn">
+          <Link href="/" className="btn-paper">
             Wróć na Dziś
           </Link>
         </>

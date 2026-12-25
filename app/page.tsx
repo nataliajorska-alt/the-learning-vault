@@ -91,7 +91,7 @@ export default function TodayPage() {
             <ShelfStrip vaults={shelf} />
           </section>
 
-          <div className={`home-pair ${salon ? "has-both" : ""}`}>
+          <div className="home-pair">
             <QuestionOfDay topics={topics} vaults={vaults} />
             {salon && (
               <section>

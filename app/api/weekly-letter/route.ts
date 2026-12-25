@@ -10,7 +10,13 @@
  */
 
 import { NextResponse } from "next/server";
-import { getAnthropic, MODEL_GRADE } from "@/lib/anthropic";
+import {
+  aiErrorResponse,
+  aiFailed,
+  getAnthropic,
+  MODEL_GRADE,
+  textOf,
+} from "@/lib/anthropic";
 import { requireAuth } from "@/lib/api-auth";
 import { checkRateLimit, clientKey } from "@/lib/rate-limit";
 
@@ -73,9 +79,8 @@ export async function POST(req: Request) {
     `Bieżąca passa: ${streak} dni`,
   ].join("\n");
 
-  const client = getAnthropic();
   try {
-    const response = await client.messages.create({
+    const response = await getAnthropic().messages.create({
       model: MODEL_GRADE,
       max_tokens: 320,
       system: [
@@ -93,14 +98,9 @@ export async function POST(req: Request) {
       ],
     });
 
-    const textBlock = response.content.find((b) => b.type === "text");
-    if (!textBlock || textBlock.type !== "text") {
-      return NextResponse.json({ error: "Brak odpowiedzi modelu." }, { status: 502 });
-    }
-    return NextResponse.json({ letter: textBlock.text.trim() });
+    const letter = textOf(response);
+    return letter ? NextResponse.json({ letter }) : aiFailed("unavailable");
   } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : String(err);
-    console.error("weekly-letter failed", err);
-    return NextResponse.json({ error: msg }, { status: 500 });
+    return aiErrorResponse(err, "weekly-letter");
   }
 }

@@ -74,6 +74,17 @@ export function buildQueue(topics: readonly Topic[], now = Date.now()): Queue {
   };
 }
 
+/** Kiedy ostatnio odbyła się sesja z tym tematem (0 = nigdy). Każda sesja ustawia
+ *  termin na „dziś + odstęp", więc cofnięcie o odstęp daje jej dzień. */
+export function lastStudied(topic: Topic, now = Date.now()): number {
+  const due = toMillis(topic.nextReview);
+  if (isNew(topic) || !topic.interval || !due) return 0;
+  const d = new Date(due);
+  d.setDate(d.getDate() - topic.interval);
+  // Data z przyszłości znaczy, że ktoś zmienił termin ręcznie: wtedy nie wiemy.
+  return daysFromToday(d, now) > 0 ? 0 : d.getTime();
+}
+
 /** Powtórki przypadające dokładnie za `day` dni (1 = jutro). */
 export function reviewsOnDay(
   topics: readonly Topic[],

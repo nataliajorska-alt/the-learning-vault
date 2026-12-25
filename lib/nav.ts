@@ -4,7 +4,7 @@ import {
   LayoutGrid,
   Library,
   LineChart,
-  Sparkles,
+  Plus,
   UserRound,
   Wine,
   type LucideIcon,
@@ -23,7 +23,7 @@ export const NAV_TOP: NavItem[] = [
   { href: "/errors", label: "Errata", icon: AlertTriangle },
   { href: "/salon", label: "Salon", icon: Wine },
   { href: "/stats", label: "Statystyki", icon: LineChart },
-  { href: "/admin", label: "Admin", icon: Sparkles },
+  { href: "/admin", label: "Dodaj", icon: Plus },
 ];
 
 export const NAV_BOTTOM: NavItem[] = [
@@ -41,11 +41,15 @@ const UNDER_MORE = ["/stats", "/admin"];
 export function isActive(href: string, pathname: string): boolean {
   if (href === "/") return pathname === "/";
   if (pathname === href || pathname.startsWith(`${href}/`)) return true;
-  if (href === "/vaults") return pathname.startsWith("/czytelnia/");
   return href === "/more" && UNDER_MORE.some((p) => pathname.startsWith(p));
 }
 
-/** Sesja i powtórka Erraty mają własny pasek i zero menu: jedno zadanie naraz. */
+/** Sesja, powtórka Erraty i Czytelnia mają własny pasek i zero menu: jedno
+ *  zadanie naraz. */
 export function isFocusRoute(pathname: string): boolean {
-  return pathname.startsWith("/study/session/") || pathname === "/errors/quiz";
+  return (
+    pathname.startsWith("/study/session/") ||
+    pathname.startsWith("/czytelnia/") ||
+    pathname === "/errors/quiz"
+  );
 }

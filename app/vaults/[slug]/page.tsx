@@ -1,189 +1,123 @@
 "use client";
 
+import "@/components/ui/shelf.css";
+import "../vaults.css";
+
+import { useMemo } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { CatalogCard, type StampColor } from "@/components/ui/CatalogCard";
+import { TopicCard } from "@/components/TopicCard";
+import { spineFor } from "@/components/ui/Bookcase";
+import { PageSkeleton } from "@/components/ui/PageSkeleton";
 import { VaultIcon } from "@/components/ui/VaultIcon";
 import { useTopics, useVaultBySlug } from "@/lib/firestore-data";
-import { PageSkeleton } from "@/components/ui/PageSkeleton";
-import { MASTERY_STREAK, nextCorrectMasters } from "@/lib/spaced-repetition";
-import { reviewDateLabel } from "@/lib/learning-copy";
-import { isTopicDue } from "@/lib/queue";
+import { queueSummary } from "@/lib/learning-copy";
+import { plPlural } from "@/lib/plural";
+import { buildQueue, isTopicDue, toMillis } from "@/lib/queue";
+import { usePageTitle } from "@/lib/use-page-title";
+import type { Topic, Vault } from "@/lib/types";
 
-const statusLabel: Record<string, string> = {
-  fresh: "świeże",
-  due: "do powtórki",
-  mastered: "opanowane",
-  struggling: "uciążliwe",
-};
-
-const statusStampColor: Record<string, StampColor> = {
-  fresh: "blue",
-  due: "red",
-  mastered: "green",
-  struggling: "orange",
-};
-
-function vaultSig(name: string): string {
-  return name
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/[^a-zA-Z]/g, "")
-    .slice(0, 4)
-    .toUpperCase();
-}
-
-function idSig(id: string): string {
-  let hash = 0;
-  for (let i = 0; i < id.length; i++) {
-    hash = (hash * 31 + id.charCodeAt(i)) >>> 0;
-  }
-  return String(hash % 1000).padStart(3, "0");
-}
-
-export default function VaultDetailPage({
-  params,
-}: {
-  params: { slug: string };
-}) {
+export default function VaultDetailPage({ params }: { params: { slug: string } }) {
   const vault = useVaultBySlug(params.slug);
-  const allTopics = useTopics(vault?.id);
+  const topics = useTopics(vault?.id);
+  usePageTitle(vault === null ? "Nie ma takiej sekcji" : vault?.name);
 
-  if (vault === undefined) {
-    return <PageSkeleton rows={4} />;
-  }
-  if (!vault) {
+  if (vault === null) {
     return (
-      <div className="space-y-6">
-        <Link
-          href="/vaults"
-          className="inline-flex items-center gap-2 text-sm text-muted hover:text-gold"
-        >
-          <ArrowLeft className="w-4 h-4" /> Sekcje
-        </Link>
-        <p className="hero-italic text-3xl text-muted">Nie ma takiej sekcji.</p>
+      <div className="page-message">
+        <h1>Nie ma takiej sekcji</h1>
+        <p>Adres jest nieaktualny albo sekcja należy do innego konta.</p>
+        <div className="page-message-actions">
+          <Link href="/vaults" className="btn-primary">
+            Zobacz wszystkie sekcje
+          </Link>
+        </div>
       </div>
     );
   }
+  return (
+    <>
+      <Link href="/vaults" className="text-link mb-5">
+        <ArrowLeft className="w-4 h-4" aria-hidden /> Sekcje
+      </Link>
+      {vault && topics ? (
+        <VaultView vault={vault} topics={topics} />
+      ) : (
+        <PageSkeleton rows={3} height={150} label="Wczytuję tematy" />
+      )}
+    </>
+  );
+}
 
-  const topics = allTopics ?? [];
+function VaultView({ vault, topics }: { vault: Vault; topics: Topic[] }) {
+  const { reviews, fresh, later, mastered } = useMemo(() => {
+    const queue = buildQueue(topics);
+    return {
+      ...queue,
+      later: topics
+        .filter((t) => !isTopicDue(t))
+        .sort((a, b) => toMillis(a.nextReview) - toMillis(b.nextReview)),
+      mastered: topics.filter((t) => t.status === "mastered").length,
+    };
+  }, [topics]);
+  const waiting = queueSummary(reviews.length, fresh.length);
+  const addHref = `/admin?sekcja=${vault.slug}`;
 
   return (
-    <div className="space-y-10">
-      <Link
-        href="/vaults"
-        className="inline-flex items-center gap-2 text-sm text-muted hover:text-gold transition-colors"
-      >
-        <ArrowLeft className="w-4 h-4" /> Sekcje
-      </Link>
-
-      <header className="flex items-start gap-5">
-        <div
-          className={`w-12 h-12 rounded flex items-center justify-center shrink-0 ${
-            vault.color === "gold"
-              ? "bg-gold/10 text-gold"
-              : vault.color === "rose"
-              ? "bg-rose/10 text-rose"
-              : "bg-gold/10 text-gold"
-          }`}
-        >
-          <VaultIcon name={vault.icon} className="w-6 h-6 stroke-[1.5]" />
+    <>
+      <header className="vault-head">
+        <div className={`vault-cover ${spineFor(vault.slug)}`} aria-hidden>
+          <VaultIcon name={vault.icon} className="w-7 h-7" />
         </div>
-        <div>
-          <div className="eyebrow">{vault.level}</div>
-          <h1 className="hero-italic text-4xl mt-1">{vault.name}</h1>
-          <p className="text-muted mt-3 max-w-xl">
-            {topics.length}{" "}
-            {topics.length === 1 ? "temat" : topics.length < 5 ? "tematy" : "tematów"} w
-            tej sekcji.
+        <div className="vault-head-main">
+          <h1 className="page-title">{vault.name}</h1>
+          <p className="page-lead">
+            {topics.length === 0
+              ? "Ta sekcja nie ma jeszcze tematów."
+              : `${topics.length} ${plPlural(topics.length, "temat", "tematy", "tematów")}${
+                  mastered > 0
+                    ? `, ${mastered} ${plPlural(mastered, "opanowany", "opanowane", "opanowanych")}`
+                    : ""
+                }. ${waiting ? `Na dziś ${waiting}.` : "Na dziś wszystko zrobione."}`}
           </p>
+        </div>
+        <div className="actions">
+          {waiting && (
+            <Link href={`/study/session/new?mode=vault&vault=${vault.slug}`} className="btn-primary">
+              Zacznij sesję
+            </Link>
+          )}
+          <Link href={addHref} className={topics.length === 0 ? "btn-primary" : "btn-ghost"}>
+            Dodaj temat
+          </Link>
+          {topics.length === 0 && (
+            <Link href="/admin/preset" className="btn-ghost">
+              Wybierz gotową lekcję
+            </Link>
+          )}
         </div>
       </header>
+      <Group title="Na dziś" topics={reviews} slug={vault.slug} />
+      <Group title="Nowe" topics={fresh} slug={vault.slug} />
+      <Group title="Wrócą później" topics={later} slug={vault.slug} />
+    </>
+  );
+}
 
-      {topics.length === 0 ? (
-        <div className="card text-center py-16">
-          <div
-            className="ornament-sep mx-auto"
-            style={{ maxWidth: 220, opacity: 0.75, marginBottom: 18 }}
-            aria-hidden
-          >
-            <span className="font-display italic" style={{ fontSize: 17 }}>
-              ❧
-            </span>
-          </div>
-          <p className="hero-italic text-2xl text-muted">
-            Ta półka czeka na pierwszy tom.
-          </p>
-          <p className="text-sm text-muted mt-2">
-            Wklej notatki w sekcji Admin, a ja podpowiem strukturę.
-          </p>
-        </div>
-      ) : (
-        <div className="desk-surface grid grid-cols-1 sm:grid-cols-2 gap-5">
-          {topics.map((t, i) => (
-            <CatalogCard
-              key={t.id}
-              href={`/study/session/new?topic=${t.id}`}
-              editHref={`/vaults/${vault.slug}/${t.id}`}
-              readHref={`/czytelnia/${t.id}`}
-              signature={`${vaultSig(vault.name)} · ${idSig(t.id)}`}
-              rightMeta={
-                <span
-                  className="flex flex-col items-end"
-                  style={{ gap: 2, textAlign: "right" }}
-                >
-                  <span>
-                    {t.totalAttempts > 0
-                      ? `${Math.round((t.totalCorrect / t.totalAttempts) * 100)}%`
-                      : "—"}
-                  </span>
-                  <span style={{ fontSize: 8.5, opacity: 0.8 }}>
-                    {isTopicDue(t)
-                      ? "w kolejce dziś"
-                      : `wraca ${reviewDateLabel(t.nextReview)}`}
-                  </span>
-                </span>
-              }
-              title={t.title}
-              subtitle={t.summary}
-              imageUrl={t.imageUrl}
-              imageCaption={t.imageCaption}
-              footer={
-                t.learningPoints && t.learningPoints.length > 0 ? (
-                  <div className="flex flex-wrap gap-1.5">
-                    {t.learningPoints.slice(0, 4).map((point) => (
-                      <span
-                        key={point}
-                        className="signature"
-                        style={{
-                          color: "rgba(27,17,8,0.58)",
-                          border: "0.5px solid rgba(122,74,31,0.22)",
-                          padding: "3px 6px",
-                          fontSize: 9,
-                        }}
-                      >
-                        {point}
-                      </span>
-                    ))}
-                  </div>
-                ) : null
-              }
-              stamp={{
-                label: statusLabel[t.status] ?? t.status,
-                color: statusStampColor[t.status] ?? "gold",
-              }}
-              mastery={{
-                filled: Math.min(t.correctStreak ?? 0, MASTERY_STREAK),
-                total: MASTERY_STREAK,
-                note: nextCorrectMasters(t)
-                  ? "jeszcze 1 bezbłędna powtórka"
-                  : undefined,
-              }}
-              delayMs={i * 35}
-            />
-          ))}
-        </div>
-      )}
-    </div>
+function Group({ title, topics, slug }: { title: string; topics: Topic[]; slug: string }) {
+  if (topics.length === 0) return null;
+  return (
+    <section className="section">
+      <div className="section-head">
+        <h2 className="section-title">
+          {title} <span className="count">{topics.length}</span>
+        </h2>
+      </div>
+      <ul className="topic-grid">
+        {topics.map((t) => (
+          <TopicCard key={t.id} topic={t} slug={slug} />
+        ))}
+      </ul>
+    </section>
   );
 }

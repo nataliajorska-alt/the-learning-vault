@@ -42,9 +42,13 @@ function variants(expected: string): string[] {
   return parts.length > 1 ? [expected, ...parts] : [expected];
 }
 
+/** Pusty klucz odpowiedzi znaczy „w lukę nic nie pasuje", np. angielskie zero article. */
+const NOTHING = /^(?:[-–—0ø]+|nic|brak|zero(?: article)?|none|nothing|puste)$/i;
+
 export function compareTyped(given: string, expected: string): Closeness {
   const g = given.trim();
   if (!g) return "off";
+  if (!expected.trim()) return NOTHING.test(g) ? "exact" : "off";
   let best: Closeness = "off";
   for (const v of variants(expected)) {
     if (answersMatch(g, v)) {
