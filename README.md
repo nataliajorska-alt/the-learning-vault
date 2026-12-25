@@ -13,7 +13,7 @@ Prywatna biblioteka na krótką sesję dziennie. Podsuwa powtórkę, zanim temat
 | **Salon** | opowiadanie tematu własnymi słowami, potem porównanie z gotowymi zdaniami |
 | **Statystyki** | dziennik 13 tygodni, słabe punkty, wyniki w sekcjach |
 | **Dodaj** | temat z notatek (AI), od zera albo z gotowych lekcji |
-| **Więcej** | kopia zapasowa, przeliczenie starych terminów, wylogowanie |
+| **Więcej** | kopia zapasowa, aktualizacja lekcji, przeliczenie starych terminów, wylogowanie |
 
 ## Tryb demo
 
@@ -66,6 +66,26 @@ Kod: `lib/spaced-repetition.ts`, `lib/queue.ts`, `lib/errata.ts`, `lib/streak.ts
 
 Tematy przerobione przed poprawką algorytmu mogą mieć terminy odsunięte o miesiące. Przelicza je strona Więcej → Terminy powtórek: pokazuje różnice i zapisuje je dopiero po zgodzie.
 
+## Gotowe lekcje
+
+Leżą w `app/admin/preset/presets.ts`. Dodana lekcja to kopia na koncie, więc poprawka w bibliotece sama do niej nie dotrze. Przenosi ją strona Więcej → Aktualizacja lekcji: pokazuje, co się zmieni, zapisuje po zgodzie i umie przywrócić starą wersję. Terminy i wyniki zostają, a pytań zmienionych ręcznie nie rusza.
+
+Po poprawce w istniejącym pytaniu uruchom, jeszcze przed commitem:
+
+```bash
+npx tsx scripts/lesson-history.ts
+```
+
+Skrypt dopisuje do `lib/lesson-history.ts`, która wersja zastąpiła którą. Bez tego strona weźmie starą kopię za pytanie zmienione ręcznie. Treść pytania jest jego podpisem: po jej zmianie to już nowe pytanie i aktualizacja go nie przeniesie.
+
+Aplikacja tasuje opcje, a „wszystko OK” stawia na końcu. Żeby odpowiedzi nie dało się zgadnąć po wyglądzie:
+
+- dobra opcja nie jest dłuższa od pozostałych, szczegóły idą do wyjaśnienia,
+- fałszywe to typowe pomyłki, nie żarty,
+- wyjaśnienie nie liczy opcji („druga”, „obie pierwsze”), bo ich kolejność się zmienia.
+
+Długości w „Wskaż błąd” i liczenia opcji pilnuje `__tests__/presets.test.ts`. Pytania ABC powstały wcześniej i pierwszej zasady jeszcze nie spełniają.
+
 ## Bez internetu
 
 Aplikację można zainstalować: w Chrome z menu przeglądarki, na iPhonie przez Udostępnij → Do ekranu początkowego. Najbliższe tematy zapisują się na urządzeniu kilka sekund po otwarciu, a wyniki z metra wysyłają się po powrocie zasięgu. Odpowiadają za to `public/sw.js`, `lib/offline-pack.ts` i pamięć Firestore w przeglądarce.
@@ -77,7 +97,8 @@ app/            ekrany i trasy /api (tylko serwer)
 components/     page.css: wspólne elementy, shell.css: menu,
                 session/, home/, stats/, editor/, ui/
 lib/            logika bez interfejsu: powtórki, kolejka, plan sesji, zapis do bazy
-scripts/        demo.ts (dane i serwer demo), seed.ts (dane startowe na prawdziwe konto)
+scripts/        demo.ts (dane i serwer demo), seed.ts (dane startowe na prawdziwe konto),
+                lesson-history.ts (spis zastąpionych wersji pytań)
 __tests__/      testy jednostkowe
 PRODUCT.md      dla kogo i po co, DESIGN.md: jak to ma wyglądać i brzmieć
 ```

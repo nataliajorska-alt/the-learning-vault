@@ -31,6 +31,7 @@ import {
   isTyped,
   OPTION_LETTERS,
   questionTask,
+  SPOT_ERROR_HEADING,
 } from "@/lib/question-format";
 import { optionOrder } from "@/lib/study-plan";
 import { tidy } from "@/lib/typography";
@@ -48,7 +49,7 @@ export interface Resolution {
 
 interface Props {
   question: Question;
-  /** ziarno sesji: ustala kolejność odpowiedzi A, B, C */
+  /** ziarno sesji: ustala kolejność opcji */
   seed: string;
   vaultName: string;
   vaultIcon: string;
@@ -319,9 +320,7 @@ export function QuestionCard({
   }, [stage, question, order, pick, next]);
 
   const spotError = question.type === "spot_error";
-  const headingText = spotError
-    ? "W którym fragmencie jest błąd?"
-    : tidy(question.text);
+  const headingText = spotError ? SPOT_ERROR_HEADING : tidy(question.text);
   const long = headingText.length > 110;
   const gaveUp = result !== null && result.answer === "" && !overruled;
   const correctText = tidy(correctAnswerText(question));

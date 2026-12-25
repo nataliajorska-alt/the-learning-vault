@@ -58,9 +58,17 @@ export interface Question {
   explanation: string;
   /** opcjonalna etykieta podumiejętności, np. "ser vs estar" */
   skill?: string;
+  /** wersja sprzed poprawki z biblioteki; dzięki niej da się ją cofnąć */
+  previous?: QuestionVersion;
   order: number;
   createdAt: Timestamp | Date;
 }
+
+/** Tyle może zmienić poprawka z biblioteki. Treść zostaje, bo po niej poznajemy pytanie. */
+export type QuestionVersion = Pick<
+  Question,
+  "type" | "options" | "correctAnswer" | "explanation"
+>;
 
 export interface SalonPhrase {
   id: string;

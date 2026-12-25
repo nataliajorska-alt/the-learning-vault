@@ -61,6 +61,14 @@ export default function MorePage() {
         <ul className="rows">
           {user && <Backup uid={user.uid} />}
           <Tool
+            title="Aktualizacja lekcji"
+            text="Gotowe lekcje dostają poprawki, ale temat na koncie to kopia z dnia dodania. Tu je porównasz i przeniesiesz poprawki do siebie."
+          >
+            <Link href="/more/lekcje" className="btn-ghost">
+              Sprawdź lekcje
+            </Link>
+          </Tool>
+          <Tool
             title="Terminy powtórek"
             text="Tematy przerobione przed poprawką algorytmu mogą mieć terminy odsunięte o miesiące. Tu je sprawdzisz i przeliczysz."
           >

@@ -24,6 +24,8 @@ export interface Preset {
   };
 }
 
+/** Po poprawce w istniejącym pytaniu uruchom scripts/lesson-history.ts, inaczej
+ *  nie dotrze ona do lekcji zapisanych już na koncie. */
 export const PRESETS: Preset[] = [
   // ============================================================
   // 1. Egzystencjalizm
@@ -222,14 +224,14 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "Epikur mówi, że śmierć jest dobra, a Nagel odpowiada, że strach przed śmiercią jest zupełnie irracjonalny.",
           options: [
-            "śmierć jest dobra",
-            "Nagel odpowiada, że strach jest irracjonalny",
-            "Nagel używa słowa „zupełnie\"",
+            "błąd jest w obu połowach zdania",
+            "błąd jest tylko w części o Epikurze",
+            "błąd jest tylko w części o Nagelu",
             "wszystko OK",
           ],
           correctAnswer: 0,
           explanation:
-            "Epikur nie mówi, że śmierć jest dobra. Mówi tylko, że nie ma się jej co bać — wciąż uważa, że długie szczęśliwe życie jest lepsze.",
+            "Epikur nie mówi, że śmierć jest dobra. Mówi tylko, że nie ma się jej co bać — wciąż uważa, że długie szczęśliwe życie jest lepsze. Nagel też mówi coś innego: śmierć odbiera doświadczenia, które mogły być, więc strach jest racjonalny, tylko źle zaadresowany.",
         },
       ],
       salon: {
@@ -331,14 +333,14 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "Heraklit uważał, że nic naprawdę nie istnieje, więc pytanie o tożsamość jest bezsensowne.",
           options: [
-            "Heraklit uważał",
-            "nic naprawdę nie istnieje",
-            "pytanie o tożsamość jest bezsensowne",
+            "u Heraklita istnieje tylko to, co niezmienne",
+            "u Heraklita rzeczy trwają dzięki zmianie",
+            "u Heraklita zmiana jest tylko złudzeniem",
             "wszystko OK",
           ],
           correctAnswer: 1,
           explanation:
-            "Heraklit nie mówi, że nic nie istnieje. Mówi: istnieje przez zmianę, nie mimo niej. To bardzo różne.",
+            "Heraklit nie mówi, że nic nie istnieje. Mówi: istnieje przez zmianę, nie mimo niej. To bardzo różne. Dlatego pytanie o tożsamość ma sens: rzeka trwa, choć woda płynie. Że zmiana jest złudzeniem, twierdził Parmenides.",
         },
       ],
       salon: {
@@ -440,9 +442,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "Hume twierdzi, że ja nie istnieje, więc życie ludzkie nie ma sensu metafizycznego.",
           options: [
-            "Hume twierdzi, że ja nie istnieje",
-            "życie ludzkie nie ma sensu",
-            "Hume mówi o sensie metafizycznym",
+            "Hume uważa „ja” za użyteczną konstrukcję",
+            "Hume uważa „ja” za niezmienną duszę",
+            "Hume utożsamia „ja” z samym ciałem",
             "wszystko OK",
           ],
           correctAnswer: 0,
@@ -549,9 +551,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "Descartes był naiwnym dualistą, który nie zauważył, że umysł i ciało nie mogą oddziaływać.",
           options: [
-            "Descartes był dualistą",
-            "był naiwny",
-            "nie zauważył problemu interakcji",
+            "nie był dualistą, uznawał tylko materię",
+            "uważał, że umysł i ciało nie mają styku",
+            "znał ten problem, wskazał nawet szyszynkę",
             "wszystko OK",
           ],
           correctAnswer: 2,
@@ -658,9 +660,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "Eksperyment Libeta dowodzi, że nie mamy wolnej woli, bo mózg podejmuje decyzję przed świadomością.",
           options: [
-            "Eksperyment Libeta dowodzi",
-            "mózg podejmuje decyzję przed świadomością",
-            "nie mamy wolnej woli",
+            "badanie nie rozstrzyga sporu o wolną wolę",
+            "świadoma decyzja wyprzedziła pracę mózgu",
+            "badanie dowodzi, że wola jest w pełni wolna",
             "wszystko OK",
           ],
           correctAnswer: 0,
@@ -767,9 +769,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Meaning is use\" Wittgensteina oznacza, że każdy może używać słów jak chce, więc wszystko jest dowolne.",
           options: [
-            "„Meaning is use\"",
-            "Wittgensteina",
-            "każdy może używać słów jak chce, więc wszystko jest dowolne",
+            "znaczenie to przedmiot, do którego słowo odsyła",
+            "znaczenie to prywatny obraz w głowie mówiącego",
+            "użycie słów ma wspólne, społeczne reguły",
             "wszystko OK",
           ],
           correctAnswer: 2,
@@ -876,14 +878,14 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "Grice'a maxim of quality oznacza, że nigdy nie wolno kłamać, bo to zasada etyczna.",
           options: [
-            "Grice'a maxim of quality",
-            "nigdy nie wolno kłamać",
-            "to zasada etyczna",
+            "to zasada o długości wypowiedzi",
+            "to warunek ważnej obietnicy",
+            "to opis tego, jak działa rozmowa",
             "wszystko OK",
           ],
           correctAnswer: 2,
           explanation:
-            "Grice'a maxims to NIE są zasady etyczne — to opis, jak działa komunikacja, gdy działa dobrze. Quality oznacza „nie twierdź rzeczy bez podstaw\", nie „nigdy nie kłam\".",
+            "Grice'a maxims to NIE są zasady etyczne — to opis, jak działa komunikacja, gdy działa dobrze. Quality oznacza „nie twierdź rzeczy bez podstaw\", nie „nigdy nie kłam\". O długości wypowiedzi mówi maksyma ilości (quantity).",
         },
       ],
       salon: {
@@ -985,14 +987,14 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "Danto twierdzi, że wszystko może być sztuką, jeśli tylko artysta nazwie to sztuką.",
           options: [
-            "Danto twierdzi",
-            "wszystko może być sztuką",
-            "jeśli tylko artysta nazwie to sztuką",
+            "Danto wymaga, by dzieło przekazywało emocje",
+            "Danto wymaga, by dzieło wyglądało wyjątkowo",
+            "Danto wymaga interpretacji i świata sztuki",
             "wszystko OK",
           ],
           correctAnswer: 2,
           explanation:
-            "Danto NIE redukuje sztuki do deklaracji artysty. Wymaga teoretycznej interpretacji i kontekstu artworld. Pudełko Brillo na śmietniku to nie sztuka, mimo że Warhol je „nazwał\".",
+            "Danto NIE redukuje sztuki do deklaracji artysty. Wymaga teoretycznej interpretacji i kontekstu artworld. Pudełko Brillo na śmietniku to nie sztuka, mimo że Warhol je „nazwał\". Przekaz emocji to definicja Tołstoja.",
         },
       ],
       salon: {
@@ -1094,14 +1096,14 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "Walton twierdzi, że nasze łzy oglądając Annę Kareninę są fałszywe — w rzeczywistości nic nie czujemy.",
           options: [
-            "Walton twierdzi",
-            "nasze łzy są fałszywe",
-            "w rzeczywistości nic nie czujemy",
+            "to Carroll uważa te łzy za fałszywe",
+            "łzy są odczuwane, ale w ramach gry w udawanie",
+            "płaczemy, bo wierzymy, że Anna istnieje",
             "wszystko OK",
           ],
           correctAnswer: 1,
           explanation:
-            "Walton NIE mówi, że łzy są fałszywe. Mówi, że ich struktura poznawcza jest inna — to quasi-emotions w ramach gry w udawanie, ale realnie odczuwane.",
+            "Walton NIE mówi, że łzy są fałszywe. Mówi, że ich struktura poznawcza jest inna — to quasi-emotions w ramach gry w udawanie, ale realnie odczuwane. Carroll idzie jeszcze dalej: dla niego emocje wobec fikcji są w pełni prawdziwe.",
         },
       ],
       salon: {
@@ -1203,9 +1205,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "Anti-realizm w metaetyce oznacza, że wszystko wolno i nie ma sensu prowadzić sporów moralnych.",
           options: [
-            "Anti-realizm",
-            "wszystko wolno",
-            "nie ma sensu prowadzić sporów moralnych",
+            "zakłada, że fakty moralne są obiektywne",
+            "przeczy faktom moralnym, a nie zasadom",
+            "wyprowadza moralność z woli Boga",
             "wszystko OK",
           ],
           correctAnswer: 1,
@@ -1312,9 +1314,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "Natural Law to teoria religijna, bo wymaga wiary w Boga jako fundament moralności.",
           options: [
-            "Natural Law to teoria",
-            "religijna",
-            "wymaga wiary w Boga",
+            "wymaga objawienia, sama wiara nie wystarczy",
+            "wymaga umowy społecznej, a nie wiary",
+            "wymaga rozumu, można ją przyjąć bez wiary",
             "wszystko OK",
           ],
           correctAnswer: 2,
@@ -1421,9 +1423,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "Kant uważa, że uczucia są moralnie złe, a działanie z miłości jest niemoralne.",
           options: [
-            "Kant uważa, że uczucia są moralnie złe",
-            "działanie z miłości jest niemoralne",
-            "uczucia",
+            "uczucia nie są złe, ale nie są podstawą etyki",
+            "uczucia są u Kanta głównym źródłem moralności",
+            "miłość jest u Kanta najwyższym obowiązkiem",
             "wszystko OK",
           ],
           correctAnswer: 0,
@@ -1530,9 +1532,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "Utylitaryzm to forma egoizmu, bo liczy tylko własne szczęście jednostki podejmującej decyzję.",
           options: [
-            "Utylitaryzm to forma egoizmu",
-            "liczy tylko własne szczęście",
-            "jednostki podejmującej decyzję",
+            "liczy szczęście wszystkich tak samo",
+            "liczy bardziej szczęście najbliższych",
+            "liczy dobre intencje, a nie szczęście",
             "wszystko OK",
           ],
           correctAnswer: 0,
@@ -1639,9 +1641,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "Hobbes uważał, że ludzie są z natury źli, dlatego potrzebują silnego państwa.",
           options: [
-            "Hobbes uważał",
-            "ludzie są z natury źli",
-            "potrzebują silnego państwa",
+            "ludzie są u Hobbesa z natury dobrzy",
+            "to brak bezpieczeństwa rodzi przemoc",
+            "silne państwo jest u Hobbesa zbędne",
             "wszystko OK",
           ],
           correctAnswer: 1,
@@ -1748,14 +1750,14 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "Złoty środek Arystotelesa to przeciętność — wybieraj zawsze drogę środkową, unikaj skrajności.",
           options: [
-            "Złoty środek Arystotelesa",
-            "to przeciętność",
-            "unikaj skrajności",
+            "to środek między dwiema cnotami",
+            "to właściwa reakcja w danej sytuacji",
+            "to ta sama miara dla każdego człowieka",
             "wszystko OK",
           ],
           correctAnswer: 1,
           explanation:
-            "Golden Mean to NIE przeciętność. To właściwa reakcja we właściwej sytuacji — czasem blisko skrajności (np. heroizm w walce). Mylenie golden mean z „średnią\" to klasyczna pułapka.",
+            "Golden Mean to NIE przeciętność. To właściwa reakcja we właściwej sytuacji — czasem blisko skrajności (np. heroizm w walce). Mylenie golden mean z „średnią\" to klasyczna pułapka. Cnota leży między dwiema wadami, nie między cnotami.",
         },
       ],
       salon: {
@@ -1860,7 +1862,7 @@ export const PRESETS: Preset[] = [
             "actually + just",
             "like + maybe",
             "could possibly + you know",
-            "wszystko źle — kumulacja problemów",
+            "wszystkie trzy pary",
           ],
           correctAnswer: 3,
           explanation:
@@ -1945,10 +1947,10 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "Rekomendacja do zarządu: „I guess we will need to maybe consider restructuring the portfolio.\"",
           options: [
-            "I guess",
-            "we will",
-            "maybe",
-            "I guess + maybe — sprzeczność z „we will\"",
+            "tylko „I guess”",
+            "tylko „we will”",
+            "tylko „maybe”",
+            "„I guess” i „maybe”",
           ],
           correctAnswer: 3,
           explanation:
@@ -2024,9 +2026,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„At the end the meeting, in the end they agreed on the timeline.\"",
           options: [
-            "at the end the meeting — brak „of\"",
-            "in the end — powinno być „at the end\"",
-            "obie konstrukcje źle",
+            "At the end the meeting",
+            "in the end",
+            "obie konstrukcje",
             "wszystko OK",
           ],
           correctAnswer: 0,
@@ -2107,7 +2109,7 @@ export const PRESETS: Preset[] = [
             "cost stuff",
             "kind of",
             "customer things",
-            "wszystko — kumulacja register problemów",
+            "wszystkie trzy",
           ],
           correctAnswer: 3,
           explanation:
@@ -2192,14 +2194,14 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„We need to understand customer behavior better because customer behavior in this market is shifting and customer behavior data is limited.\"",
           options: [
-            "powtórzenie „customer behavior\" trzy razy",
-            "źle dobrana skala",
-            "brak modalu",
+            "trzy razy ten sam termin „customer behavior”",
+            "czas: powinno być „shifts”, nie „is shifting”",
+            "przyimek: powinno być „on this market”",
             "wszystko OK",
           ],
           correctAnswer: 0,
           explanation:
-            "Czerwona flaga na C1 — trzy razy ten sam termin. Powinno być np.: „We need to understand consumer behavior better because buying patterns in this market are shifting and consumer insights are limited.\"",
+            "Czerwona flaga na C1 — trzy razy ten sam termin. Powinno być np.: „We need to understand consumer behavior better because buying patterns in this market are shifting and consumer insights are limited.\" „Is shifting” i „in this market” są poprawne, a „on this market” to kalka z polskiego „na rynku”.",
         },
       ],
       salon: {
@@ -2280,14 +2282,14 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„I was wondering if perhaps you might possibly be able to consider sending me the report when convenient.\"",
           options: [
-            "I was wondering if",
-            "perhaps + might + possibly",
-            "when convenient",
-            "nadmiar softenerów — parodia grzeczności",
+            "„I was wondering if” jest zbyt potoczne",
+            "„when convenient” brzmi jak ponaglenie",
+            "brakuje „please” przed „sending”",
+            "za dużo softenerów w jednym zdaniu",
           ],
           correctAnswer: 3,
           explanation:
-            "Każdy element osobno OK, ale kumulacja brzmi jak parodia. Jeden softener wystarczy: „Would it be possible to send me the report when you have a moment?\"",
+            "Każdy element osobno OK, ale kumulacja brzmi jak parodia. Jeden softener wystarczy: „Would it be possible to send me the report when you have a moment?\" Dodatkowe „please” byłoby tylko kolejnym softenerem.",
         },
       ],
       salon: {
@@ -2368,10 +2370,10 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„The Poland is changing fast, and the EY is hiring more consultants for the next year's strategy.\"",
           options: [
-            "the Poland — kraj pojedynczy nie ma „the\"",
-            "the EY — nazwa firmy bez „the\"",
-            "the next year's — should be zero",
-            "wszystko źle — trzy article problemy",
+            "the Poland",
+            "the EY",
+            "the next year's",
+            "wszystkie trzy",
           ],
           correctAnswer: 3,
           explanation:
@@ -2459,7 +2461,7 @@ export const PRESETS: Preset[] = [
             "discussed about",
             "depended from",
             "arrived to",
-            "wszystkie trzy — typowe polskie kalki",
+            "wszystkie trzy",
           ],
           correctAnswer: 3,
           explanation:
@@ -2546,12 +2548,12 @@ export const PRESETS: Preset[] = [
           options: [
             "have seen + yesterday",
             "have agreed + last week",
-            "obie pary źle — Present Perfect nie idzie z konkretnym czasem",
+            "obie pary",
             "wszystko OK",
           ],
           correctAnswer: 2,
           explanation:
-            "„Yesterday / last week\" → Past Simple. Powinno być: „I saw the CFO yesterday and we agreed on the timeline last week.\"",
+            "„Yesterday / last week\" → Past Simple. Powinno być: „I saw the CFO yesterday and we agreed on the timeline last week.\" Present Perfect nie łączy się z konkretnym momentem w przeszłości.",
         },
       ],
       salon: {
@@ -2632,8 +2634,8 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„If I would have known about the offer earlier, I would have applied.\"",
           options: [
-            "would have known — błąd polski, ma być „had known\"",
-            "would have applied — OK",
+            "would have known",
+            "would have applied",
             "wszystko OK",
           ],
           correctAnswer: 0,
@@ -2719,13 +2721,13 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Not only we delivered on time, but we exceeded the KPIs.\"",
           options: [
-            "not only we delivered — brak inwersji",
-            "but we exceeded — powinno być „but we also exceeded\"",
+            "„Not only we delivered”: brakuje inwersji",
+            "„on time”: powinno być „in time”",
             "wszystko OK",
           ],
           correctAnswer: 0,
           explanation:
-            "„Not only\" wymaga inwersji w pierwszej części. Powinno być: „Not only did we deliver on time, but we also exceeded the KPIs.\"",
+            "„Not only\" wymaga inwersji w pierwszej części. Powinno być: „Not only did we deliver on time, but we also exceeded the KPIs.\" „On time” (punktualnie) jest tu dobre, a „also” tylko wzmacnia drugą część zdania.",
         },
       ],
       salon: {
@@ -2806,9 +2808,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„He mustn't be in the office because I just saw him leave, and he must been tired after the long flight.\"",
           options: [
-            "mustn't — w sensie wykluczenia ma być „can't\"",
-            "must been — ma być „must have been\"",
-            "obie konstrukcje źle",
+            "mustn't be",
+            "must been",
+            "obie konstrukcje",
             "wszystko OK",
           ],
           correctAnswer: 2,
@@ -2897,7 +2899,7 @@ export const PRESETS: Preset[] = [
             "do a decision",
             "catch the deadline",
             "make business",
-            "wszystkie trzy — klasyczne kalki",
+            "wszystkie trzy",
           ],
           correctAnswer: 3,
           explanation:
@@ -2982,9 +2984,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„The prices were rised by 5%, and the team has raised early today.\"",
           options: [
-            "were rised — strona bierna od rise nie istnieje",
-            "raised early — kalka z „wstał wcześnie\"",
-            "obie konstrukcje źle",
+            "were rised",
+            "has raised early",
+            "obie konstrukcje",
             "wszystko OK",
           ],
           correctAnswer: 2,
@@ -3070,9 +3072,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Profits soared by 2% while the market crashed by 5%.\"",
           options: [
-            "soared by 2% — soar wymaga większej skali",
-            "crashed by 5% — crash to totalny załamanie",
-            "obie skale źle",
+            "soared by 2%",
+            "crashed by 5%",
+            "obie skale",
             "wszystko OK",
           ],
           correctAnswer: 2,
@@ -3158,14 +3160,14 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Personally, I think to be honest I feel that in my opinion we should pivot.\"",
           options: [
-            "personally I think — redundantne",
-            "to be honest — sugeruje brak szczerości wcześniej",
-            "I feel — emocjonalne w C-level contexcie",
-            "kumulacja czterech otwarć opinii w jednym zdaniu",
+            "„to be honest” powinno stać na początku",
+            "zamiast „I feel” powinno być „I feel like”",
+            "„should” jest za mocne, lepiej „might”",
+            "cztery otwarcia opinii w jednym zdaniu",
           ],
           correctAnswer: 3,
           explanation:
-            "Cztery różne otwarcia opinii w jednym zdaniu, każde osłabia kolejne. Powinno być jedno czyste, np.: „I'd argue we should pivot.\"",
+            "Cztery różne otwarcia opinii w jednym zdaniu, każde osłabia kolejne. Powinno być jedno czyste, np.: „I'd argue we should pivot.\" Przy okazji „to be honest” sugeruje, że wcześniej nie było szczerze, a „I feel” brzmi emocjonalnie w rozmowie z zarządem.",
         },
       ],
       salon: {
@@ -3246,9 +3248,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "Polak na C1 świadomy /æ/ mówi „bæd\" zamiast „bed\". Co poszło nie tak?",
           options: [
-            "hiperkorekcja — /æ/ tam, gdzie powinno być /e/",
-            "/æ/ jest poprawne wszędzie",
-            "to UK / US różnica",
+            "hiperkorekcja: /æ/ w miejscu zwykłego /e/",
+            "to zwykła różnica między UK i US",
+            "dźwięk /æ/ jest dobry, tylko za krótki",
           ],
           correctAnswer: 0,
           explanation:
@@ -3333,10 +3335,10 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Gospodarka USA rośnie 3% rocznie głównie dzięki produktywności, więc kryzys jest niemożliwy, jeśli rośnie produktywność.\"",
           options: [
-            "3% to za mało",
-            "produktywność i kredyt to to samo",
-            "wzrost PKB ≠ wzrost produktywności; wzrost z kredytu wygląda tak samo aż do pęknięcia",
-            "kryzysy są zawsze winą banku centralnego",
+            "kryzys grozi dopiero przy wzroście poniżej 3%",
+            "produktywność w długim okresie zwykle spada",
+            "część tego wzrostu może pochodzić z kredytu",
+            "kryzysy wywołuje wyłącznie bank centralny",
           ],
           correctAnswer: 2,
           explanation:
@@ -3421,9 +3423,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Rząd cięł wydatki, więc deficyt spadł, a gospodarka automatycznie się ożywi.\"",
           options: [
-            "cięcie wydatków nie redukuje deficytu",
-            "wydatki rządu = dochody innych, więc cięcie pogłębia recesję, nie ożywia",
-            "deficyt nie ma znaczenia",
+            "gospodarkę ożywiłyby dopiero wyższe podatki",
+            "cięcia zabierają komuś dochód, więc hamują",
+            "wydatki rządu nie są niczyim dochodem",
             "wszystko OK",
           ],
           correctAnswer: 1,
@@ -3509,9 +3511,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Dług hipoteczny na 30 lat na kupno mieszkania i kredyt konsumencki na nowy telewizor to ekonomicznie to samo — oba to dług na konsumpcję.\"",
           options: [
-            "30 lat to za długo",
-            "mieszkanie to aktywo, telewizor traci wartość — to dwa różne rodzaje długu",
-            "oba to inwestycja",
+            "oba długi finansują aktywa, nie konsumpcję",
+            "mieszkanie to aktywo, telewizor konsumpcja",
+            "telewizor to aktywo, mieszkanie konsumpcja",
             "wszystko OK",
           ],
           correctAnswer: 1,
@@ -3597,9 +3599,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Inflacja w Polsce 2022 wzrosła do 18% wyłącznie przez błędy NBP. Bank centralny ma pełną kontrolę nad inflacją.\"",
           options: [
-            "inflacja była niższa",
-            "bank centralny ma wpływ, ale nie pełną kontrolę — są wstrząsy podażowe (energia, wojna, łańcuchy)",
-            "rząd ma pełną kontrolę nad inflacją, nie bank centralny",
+            "bank centralny nie ma żadnego wpływu na ceny",
+            "bank ma wpływ, ale nie na energię i wojnę",
+            "pełną kontrolę nad cenami ma rząd, nie bank",
             "wszystko OK",
           ],
           correctAnswer: 1,
@@ -3685,9 +3687,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Recesja jest oznaką, że system gospodarczy się załamuje i banki centralne robią coś źle.\"",
           options: [
-            "recesja zwykle jest naturalnym elementem krótkiego cyklu, nie błędem",
-            "recesji nie da się przewidzieć, więc to zawsze błąd banku centralnego",
-            "recesja to to samo co depresja",
+            "recesja to zwykle normalna faza krótkiego cyklu",
+            "recesja to ostatni etap długiego cyklu zadłużenia",
+            "recesja zaczyna się, gdy bank obniża stopy",
             "wszystko OK",
           ],
           correctAnswer: 0,
@@ -3773,9 +3775,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Deflacja to świetna wiadomość dla konsumentów — wszyscy zyskują, bo wszystko jest tańsze.\"",
           options: [
-            "deflacja to wzrost cen",
-            "deflacja zatrzymuje wydatki i pogłębia kryzys — krótkoterminowy zysk konsumenta = długoterminowy problem dla gospodarki",
-            "deflacja jest dobra tylko dla rządu",
+            "ludzie ruszają na zakupy i nakręcają inflację",
+            "ludzie odkładają zakupy, a firmy tną płace",
+            "długi realnie maleją, więc tracą tylko banki",
             "wszystko OK",
           ],
           correctAnswer: 1,
@@ -3861,9 +3863,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Recesja 2001 po pęknięciu bańki dotcom i kryzys 2008 to to samo zjawisko — pęknięcie długoterminowego cyklu zadłużenia w USA.\"",
           options: [
-            "obie sytuacje to długi cykl",
-            "2001 to krótki cykl (sektorowa bańka tech), 2008 to koniec długiego cyklu (system finansowy + dług gospodarstw)",
-            "obie były bańkami nieruchomości",
+            "2001 to koniec długiego cyklu, 2008 krótkiego",
+            "2001 to krótki cykl, 2008 to koniec długiego",
+            "oba kryzysy były zwykłymi krótkimi cyklami",
             "wszystko OK",
           ],
           correctAnswer: 1,
@@ -3949,9 +3951,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Drukowanie pieniędzy ZAWSZE prowadzi do hiperinflacji, więc QE po 2008 powinno było wywołać natychmiastową hiperinflację w USA.\"",
           options: [
-            "to prawda — hiperinflacja przyszła w 2009",
-            "QE po 2008 było ogromne, ale inflacja w USA była niska przez ~10 lat, bo pieniądz utknął w systemie finansowym, nie w realnej gospodarce",
-            "po 2008 nie było QE",
+            "hiperinflacji zapobiegło szybkie wycofanie QE",
+            "pieniądz utknął w finansach, inflacja była niska",
+            "Fed po 2008 nie zwiększył ilości pieniądza",
             "wszystko OK",
           ],
           correctAnswer: 1,
@@ -4037,9 +4039,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„QE pomaga równo wszystkim, bo dodaje pieniądze do systemu.\"",
           options: [
-            "QE pomaga równo",
-            "QE głównie podbija ceny aktywów — najwięcej zyskują ci, którzy je już mają (bogaci), więc pogłębia nierówności",
-            "QE szkodzi wszystkim",
+            "najwięcej zyskują najbiedniejsi, bez aktywów",
+            "najwięcej zyskują ci, którzy już mają aktywa",
+            "nikt nie zyskuje, bo ceny aktywów spadają",
             "wszystko OK",
           ],
           correctAnswer: 1,
@@ -4125,14 +4127,14 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Kryzys 2008 i kryzys strefy euro 2010–2012 to to samo zjawisko z tych samych przyczyn.\"",
           options: [
-            "tak, to było jedno globalne zjawisko",
-            "to dwa różne kryzysy — 2008 to bańka kredytowa nieruchomości w USA, 2010–2012 to kryzys zadłużenia państw w strefie euro (Grecja, Hiszpania, Włochy, Portugalia, Irlandia)",
-            "kryzys strefy euro nie istniał",
+            "2008 to dług państw, 2010–2012 dług hipoteczny",
+            "2008 to dług hipoteczny, 2010–2012 dług państw",
+            "oba kryzysy wzięły się z długów państw",
             "wszystko OK",
           ],
           correctAnswer: 1,
           explanation:
-            "2008 USA — dług gospodarstw domowych (hipoteki subprime) + dług sektora finansowego (CDO/MBS). 2010–2012 strefa euro — dług państw (PIIGS), problem braku wspólnej polityki fiskalnej przy wspólnej walucie. Powiązane (2008 nakręcił globalne problemy), ale inne mechanizmy.",
+            "2008 USA — dług gospodarstw domowych (hipoteki subprime) + dług sektora finansowego (CDO/MBS). 2010–2012 strefa euro — dług państw (PIIGS), problem braku wspólnej polityki fiskalnej przy wspólnej walucie. Powiązane (2008 nakręcił globalne problemy), ale inne mechanizmy. PIIGS to Portugalia, Włochy, Irlandia, Grecja i Hiszpania.",
         },
       ],
       salon: {
@@ -4213,9 +4215,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Mleczarka i Dziewczyna z perłą to ten sam obraz Vermeera w różnych wersjach.\"",
           options: [
-            "tak, to ten sam motyw",
-            "nie — to dwa różne obrazy Vermeera, oba małe scenki rodzajowe, ale różne motywy i kompozycje",
-            "Dziewczyna z perłą jest Rembrandta",
+            "to dwa obrazy, ale „Dziewczynę” malował Rembrandt",
+            "to dwa osobne obrazy tego samego malarza",
+            "to dwie części jednego, rozciętego płótna",
             "wszystko OK",
           ],
           correctAnswer: 1,
@@ -4303,9 +4305,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Kobieta na obrazie jest wyraźnie w ciąży — to portret rodziny w oczekiwaniu na dziecko.\"",
           options: [
-            "tak, ciąża jest oczywista",
-            "nie — taki krój sukni był wtedy modny (powiększona partia brzucha), kobieta nie jest w ciąży",
-            "to nie kobieta, tylko alegoria",
+            "brzuch domalowano dopiero w XIX wieku",
+            "to modny krój sukni, nie ciąża",
+            "to Matka Boska, nie żona kupca",
             "wszystko OK",
           ],
           correctAnswer: 1,
@@ -4393,14 +4395,14 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Mona Lisa jest gigantycznym obrazem — pełnowymiarowy portret na całe życie.\"",
           options: [
-            "tak, jest ogromna",
-            "nie — Mona Lisa jest mała (77×53 cm), większość turystów się rozczarowuje na żywo",
-            "to fresk, nie obraz",
+            "to fresk, który zajmuje całą ścianę",
+            "to mały obraz, ma tylko 77 cm wysokości",
+            "to miniatura wielkości pocztówki",
             "wszystko OK",
           ],
           correctAnswer: 1,
           explanation:
-            "Klasyczne rozczarowanie w Luwrze. Obraz ma 77 cm wysokości, mniej niż wiele plakatów. Wielkość legendy jest większa niż samego obrazu.",
+            "Klasyczne rozczarowanie w Luwrze. Obraz ma 77 cm wysokości, mniej niż wiele plakatów. Wielkość legendy jest większa niż samego obrazu. Dokładny wymiar to 77×53 cm.",
         },
       ],
       salon: {
@@ -4483,9 +4485,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Wędrowiec patrzy z góry z gestem władcy nad krajobrazem — to imperialistyczna alegoria.\"",
           options: [
-            "tak, to jest gest kolonialny",
-            "to romantyczna kontemplacja, nie kolonialny gest — bohater nie posiada krajobrazu, on go doświadcza",
-            "to nie jest obraz Friedricha",
+            "to portret konkretnego władcy Prus",
+            "to kontemplacja natury, nie gest władzy",
+            "to ilustracja do wyprawy wojennej",
             "wszystko OK",
           ],
           correctAnswer: 1,
@@ -4573,14 +4575,14 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Jedzący ziemniaki to typowy van Gogh z eksplodującymi żółciami i błękitami z okresu Arles.\"",
           options: [
-            "tak, to klasyczny van Gogh\",",
-            "nie — to wczesny van Gogh z 1885, ciemna paleta. Arles (1888) i słoneczniki dopiero później, po Paryżu",
-            "obraz nie istnieje",
+            "to późny obraz z Saint-Rémy, z 1889 roku",
+            "to wczesny obraz z 1885 roku, ciemna paleta",
+            "to kopia obrazu Milleta, a nie van Gogh",
             "wszystko OK",
           ],
           correctAnswer: 1,
           explanation:
-            "Klasyczne pomieszanie. „Słonecznikowy\" van Gogh to lata 1887–90. Jedzący ziemniaki to 1885, ciemna paleta, jeszcze przed wyjazdem do Paryża, gdzie van Gogh poznał impresjonistów.",
+            "Klasyczne pomieszanie. „Słonecznikowy\" van Gogh to lata 1887–90. Jedzący ziemniaki to 1885, ciemna paleta, jeszcze przed wyjazdem do Paryża, gdzie van Gogh poznał impresjonistów. Do Arles trafił dopiero w 1888.",
         },
       ],
       salon: {
@@ -4663,14 +4665,14 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Gwiaździsta noc to ostatni obraz van Gogha — namalował go w dzień śmierci.\"",
           options: [
-            "tak, to ostatni",
-            "nie — powstał w czerwcu 1889, van Gogh zmarł rok później (lipiec 1890), namalował setki innych obrazów po Gwiaździstej nocy",
-            "namalował go w Arles",
+            "to jego pierwszy ważny obraz, jeszcze z Holandii",
+            "powstała rok przed śmiercią, w czerwcu 1889",
+            "powstała w Arles, zaraz po odcięciu ucha",
             "wszystko OK",
           ],
           correctAnswer: 1,
           explanation:
-            "Klasyczna pomyłka. Gwiaździsta noc to czerwiec 1889. Van Gogh żył jeszcze rok i namalował m.in. Krukowie nad polem pszenicy, Pole pszenicy z kosiarzem, wiele autoportretów.",
+            "Klasyczna pomyłka. Gwiaździsta noc to czerwiec 1889. Van Gogh żył jeszcze rok i namalował m.in. Krukowie nad polem pszenicy, Pole pszenicy z kosiarzem, wiele autoportretów. Powstała w sanatorium w Saint-Rémy, a malarz zmarł w lipcu 1890.",
         },
       ],
       salon: {
@@ -4753,9 +4755,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Monet to klasyczny impresjonista — Nenufary to typowy plener z lat 70. XIX wieku.\"",
           options: [
-            "tak, klasyczny plener",
-            "nie — Nenufary to 1914–26, późny Monet (po 75. roku życia), radykalny, niemal abstrakcyjny — inny świat niż wczesny impresjonizm",
-            "Monet nie malował nenufarów",
+            "to wczesny Monet, jeszcze przed impresjonizmem",
+            "to późny Monet, niemal abstrakcyjny (1914–26)",
+            "to Manet, a nie Monet, częsta pomyłka",
             "wszystko OK",
           ],
           correctAnswer: 1,
@@ -4843,14 +4845,14 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Manet był impresjonistą — Śniadanie na trawie to klasyczny impresjonizm.\"",
           options: [
-            "tak, klasyczny impresjonizm",
-            "nie — Manet to PRE-impresjonizm, ojciec ruchu, ale sam nie wystawiał z impresjonistami. Śniadanie (1863) jest przed pierwszą wystawą impresjonistów (1874)",
-            "Manet nie istniał",
+            "Manet malował w duchu akademii, jak chciał Salon",
+            "Manet inspirował impresjonistów, ale nim nie był",
+            "Manet dołączył do impresjonistów w 1874 roku",
             "wszystko OK",
           ],
           correctAnswer: 1,
           explanation:
-            "Manet to ojciec impresjonistów, ale sam wolał oficjalny Salon. Jego prace inspirowały Moneta, Renoira, Degasa, ale on sam nigdy nie był na ich wystawach. Manet ≠ Monet (klasyczne pomieszanie).",
+            "Manet to ojciec impresjonistów, ale sam wolał oficjalny Salon. Jego prace inspirowały Moneta, Renoira, Degasa, ale on sam nigdy nie był na ich wystawach. Manet ≠ Monet (klasyczne pomieszanie). „Śniadanie” powstało w 1863, a pierwsza wystawa impresjonistów odbyła się w 1874.",
         },
       ],
       salon: {
@@ -4933,14 +4935,14 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Pointylizm to po prostu drobny impresjonizm — Seurat malował to samo co Monet, tylko mniejszymi pociągnięciami pędzla.\"",
           options: [
-            "tak, to ten sam ruch",
-            "nie — pointylizm (neo-impresjonizm) jest świadomą reakcją na impresjonizm, oparty na nauce, z chłodem i sztywnością przeciwną do spontanicznego pleneru",
-            "Seurat nie był pointylistą",
+            "to styl starszy od samego impresjonizmu",
+            "to naukowa reakcja na spontaniczny plener",
+            "to malowanie z natury, bez żadnego planu",
             "wszystko OK",
           ],
           correctAnswer: 1,
           explanation:
-            "Pointylizm = NEO-impresjonizm. „Neo\" oznacza świadomą reakcję, nie kontynuację. Seurat chciał odejść od spontaniczności na rzecz systemu naukowego.",
+            "Pointylizm = NEO-impresjonizm. „Neo\" oznacza świadomą reakcję, nie kontynuację. Seurat chciał odejść od spontaniczności na rzecz systemu naukowego. Stąd chłód, sztywne postacie i dwa lata pracy nad jednym płótnem.",
         },
       ],
       salon: {
@@ -5023,9 +5025,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Artemisia Gentileschi to pierwsza kobieta malarka w historii sztuki.\"",
           options: [
-            "tak, pierwsza",
-            "nie — były inne kobiety malarki przed Artemisią (np. Sofonisba Anguissola, Lavinia Fontana). Artemisia była jedną z największych, ale nie pierwszą",
-            "Artemisia nie była kobietą",
+            "pierwsze malarki pojawiły się po 1800 roku",
+            "przed nią malowała m.in. Sofonisba Anguissola",
+            "Artemisia była rzeźbiarką, malował jej ojciec",
             "wszystko OK",
           ],
           correctAnswer: 1,
@@ -5113,9 +5115,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Magritte to ten sam typ surrealizmu co Dalí — ekstatyczny, snowy, sensualny.\"",
           options: [
-            "tak, to ten sam ruch",
-            "nie — Magritte jest spokojny, ironiczny, filozoficzny. Styl niemal reklamowy. Dalí jest ekstatyczny, surrealizm spod znaku sennych ekstaz",
-            "Magritte to ten sam artysta co Dalí",
+            "Magritte jest ekstatyczny, to Dalí jest chłodny",
+            "Magritte jest chłodny i spokojny, niemal reklamowy",
+            "Magritte był kubistą, a nie surrealistą",
             "wszystko OK",
           ],
           correctAnswer: 1,
@@ -5203,14 +5205,14 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Children's Games to klasyczna idylliczna scena dzieciństwa, jak u Renoira.\"",
           options: [
-            "tak, idylla",
-            "nie — to niepokojąca scena z odrywającą się tapetą, o transformacji i niepokoju dziewczęcości, nie o idylli",
-            "to obraz Renoira",
+            "to ilustracja do książki dla dzieci",
+            "to niepokojąca scena o dojrzewaniu",
+            "to wspomnienie z dzieciństwa Ernsta",
             "wszystko OK",
           ],
           correctAnswer: 1,
           explanation:
-            "Tanning pokazuje dzieciństwo, którego nie ma w bajkach. To nie idylla — to surrealistyczna scena o transformacji psychicznej.",
+            "Tanning pokazuje dzieciństwo, którego nie ma w bajkach. To nie idylla — to surrealistyczna scena o transformacji psychicznej. Dwie dziewczynki są w korytarzu, a tapeta odrywa się od ściany, jakby same ją rozdarły.",
         },
       ],
       salon: {
@@ -5291,14 +5293,14 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Hopper sam mówił, że Nighthawks to obraz o samotności wielkiego miasta — to był jego główny temat.\"",
           options: [
-            "tak, sam tak mówił",
-            "Hopper mówił o tym niechętnie i ostrożnie — „może mimowolnie maluję samotność\", nie chciał być uważany za „malarza samotności\"",
-            "Hopper nie żył w mieście",
+            "Hopper mówił, że to obraz o wojnie i Pearl Harbor",
+            "Hopper mówił o tym ostrożnie: „może mimowolnie”",
+            "Hopper zaprzeczał i mówił, że to wesoła scena",
             "wszystko OK",
           ],
           correctAnswer: 1,
           explanation:
-            "Hopper był wstrzemięźliwy w komentowaniu swoich obrazów. „Malarz samotności\" to projekcja krytyków i widzów, nie jego deklaracja. On sam czasem prostował.",
+            "Hopper był wstrzemięźliwy w komentowaniu swoich obrazów. „Malarz samotności\" to projekcja krytyków i widzów, nie jego deklaracja. On sam czasem prostował. Jego słowa: „może mimowolnie maluję samotność wielkiego miasta”.",
         },
       ],
       salon: {
@@ -5381,14 +5383,14 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Rothko to abstrakcjonista — jego obrazy to po prostu kolorowe prostokąty.\"",
           options: [
-            "tak, kolorowe prostokąty",
-            "Rothko BARDZO nie lubił słowa „abstrakcja\" — dla niego obrazy to „tragiczne emocje\", warstwy z niemal niewidocznymi przejściami i świetlistością, nie kolory ułożone obok siebie",
-            "Rothko malował figuratywnie",
+            "chodziło mu o czystą geometrię, jak u Mondriana",
+            "chodziło mu o tragiczne emocje, nie o kształty",
+            "chodziło mu o wesołą dekorację do wnętrz",
             "wszystko OK",
           ],
           correctAnswer: 1,
           explanation:
-            "Reprodukcje pokazują kolorowe prostokąty. Na żywo widać warstwy, świetlistość, niemal wibrację. Rothko walczył z redukcją do „kolor = emocja\".",
+            "Reprodukcje pokazują kolorowe prostokąty. Na żywo widać warstwy, świetlistość, niemal wibrację. Rothko walczył z redukcją do „kolor = emocja\". Nie lubił słowa „abstrakcja” i mówił, że maluje „tragiczne emocje”.",
         },
       ],
       salon: {
@@ -5471,14 +5473,14 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Łempicka to francuska artystka art déco bez polskich korzeni.\"",
           options: [
-            "tak, Francuzka",
-            "nie — urodzona w Warszawie jako Maria Górska, polskie korzenie (w międzynarodowej recepcji często pomijane), choć żyła w Paryżu, USA, Meksyku",
-            "Łempicka nie istniała",
+            "była Włoszką, do Paryża przyjechała po wojnie",
+            "urodziła się w Warszawie jako Maria Górska",
+            "malowała wyłącznie w Stanach Zjednoczonych",
             "wszystko OK",
           ],
           correctAnswer: 1,
           explanation:
-            "Polskie korzenie często pomijane w międzynarodowej recepcji. Była Polką, nawet jeśli mieszkała wszędzie. To istotny element jej biografii, ale często marginalizowany.",
+            "Polskie korzenie często pomijane w międzynarodowej recepcji. Była Polką, nawet jeśli mieszkała wszędzie. To istotny element jej biografii, ale często marginalizowany. Urodziła się w Warszawie jako Maria Górska, a potem mieszkała w Paryżu, USA i Meksyku.",
         },
       ],
       salon: {
@@ -5561,14 +5563,14 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„To dokumentalny obraz historyczny — wiemy ze 100% pewnością, że Iwan IV zabił syna.\"",
           options: [
-            "tak, w pełni udokumentowane",
-            "historycy spierają się — są inne hipotezy (otrucie, naturalna śmierć). Obraz Riepina utrwalił TĘ wersję, ale historycznie sprawa nie jest jednoznaczna",
-            "to legenda kompletnie zmyślona",
+            "pewne jest, że syn zginął w bitwie",
+            "historycy się spierają, są inne hipotezy",
+            "Riepin całą historię wymyślił od zera",
             "wszystko OK",
           ],
           correctAnswer: 1,
           explanation:
-            "Riepin namalował konkretną wersję wydarzeń. Współcześni historycy są bardziej ostrożni — są inne teorie. To pokazuje, jak silnie obraz może utrwalić jedną interpretację jako oczywistą.",
+            "Riepin namalował konkretną wersję wydarzeń. Współcześni historycy są bardziej ostrożni — są inne teorie. To pokazuje, jak silnie obraz może utrwalić jedną interpretację jako oczywistą. Wśród hipotez jest otrucie i śmierć naturalna.",
         },
       ],
       salon: {
@@ -5651,9 +5653,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Bruegel Starszy i Bruegel Młodszy to ten sam artysta — używał obu nazwisk.\"",
           options: [
-            "tak, to ten sam",
-            "to dwie różne osoby — Pieter Bruegel Starszy (wielki, ok. 1525–1569) i jego syn Pieter Bruegel Młodszy, który głównie kopiował ojca",
-            "Bruegel nie istniał",
+            "to dwaj bracia, którzy mieli wspólny warsztat",
+            "to ojciec i syn, młodszy głównie kopiował ojca",
+            "to ojciec i syn, starszy głównie kopiował syna",
             "wszystko OK",
           ],
           correctAnswer: 1,
@@ -5741,9 +5743,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Spotykam CEO mężczyznę na korytarzu, jestem kobietą junior. Czekam aż on poda rękę, ale czuję, że to ja powinnam — w końcu w towarzyskim kontekście kobieta pierwsza.\"",
           options: [
-            "tak — kobieta zawsze pierwsza",
-            "nie — w biznesie hierarchia stanowisk: CEO podaje rękę pierwszy, nawet jeśli jest mężczyzną, a Ty kobietą junior",
-            "obie strony naraz",
+            "w biznesie pierwsza rękę podaje kobieta",
+            "w biznesie pierwszy rękę podaje CEO",
+            "w biznesie pierwsza rękę podaje osoba młodsza",
             "wszystko OK",
           ],
           correctAnswer: 1,
@@ -5829,9 +5831,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Stukam mocno kieliszkiem do toastu, krzyczę «Sto lat!» — to świadczy o entuzjazmie.\"",
           options: [
-            "tak, entuzjastycznie jest dobrze",
-            "nie — toast: delikatne uniesienie kieliszka, kontakt wzrokowy z osobą, do której pijemy, ewentualnie minimalny kontakt — nie stukanie",
-            "kieliszek powinien być pusty",
+            "kieliszek trzeba po toaście opróżnić do dna",
+            "wystarczy unieść kieliszek i spojrzeć w oczy",
+            "stukać należy najpierw z gospodarzem",
             "wszystko OK",
           ],
           correctAnswer: 1,
@@ -5917,14 +5919,14 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Na pełnej kolacji w premium restauracji telefon trzymam obok talerza — mam alerty z pracy, czekam na ważnego maila.\"",
           options: [
-            "tak, kontekst pracy uzasadnia",
-            "nie — telefon poza stołem zawsze. Jeśli czekasz na coś naprawdę pilnego: telefon na kolanach w torebce, krótkie wyjście jeśli wibruje, „przepraszam na chwilę\"",
-            "telefon na głośnomówiącym OK",
+            "telefon może leżeć, byle ekranem do dołu",
+            "telefon znika ze stołu, pilne sprawy poza salą",
+            "telefon może leżeć, byle po lewej od talerza",
             "wszystko OK",
           ],
           correctAnswer: 1,
           explanation:
-            "Telefon na stole sygnalizuje, że spotkanie nie jest w pełni Twoim priorytetem. W premium kontekście to czerwona flaga niezależnie od kontekstu zawodowego.",
+            "Telefon na stole sygnalizuje, że spotkanie nie jest w pełni Twoim priorytetem. W premium kontekście to czerwona flaga niezależnie od kontekstu zawodowego. Jeśli czekasz na coś naprawdę pilnego, trzymaj telefon w torebce, a gdy zawibruje, powiedz „przepraszam na chwilę” i wyjdź.",
         },
       ],
       salon: {
@@ -6005,9 +6007,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Aniu, ale nazwisko Pana Kowalskiego wymawiasz źle — Kowálski, nie Kowalski!\" — przy całym stole, z półprzymrużeniem oka.",
           options: [
-            "tak — pomagasz koleżance",
-            "nie — poprawianie publicznie, nawet żartem, upokarza. W cztery oczy, później, delikatnie",
-            "powinnaś krzyczeć głośniej",
+            "zabrakło uśmiechu, sam żart był w porządku",
+            "poprawia się na osobności i później",
+            "wystarczyło dodać na końcu „bez urazy”",
             "wszystko OK",
           ],
           correctAnswer: 1,
@@ -6093,9 +6095,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Bardzo dobre opowiadanie o Twojej wycieczce do Kioto. A ja właśnie też tam byłam, ale w lepszym hotelu i z lepszym przewodnikiem — chcesz, opowiem Ci, jak my to zrobiliśmy?\"",
           options: [
-            "tak, dzielimy się doświadczeniem",
-            "nie — konkurowanie historiami („jeszcze lepiej u mnie\") jest sygnałem braku pewności, nie elegancji",
-            "Kioto to złe miasto",
+            "podróże to temat zakazany w small talku",
+            "to konkurowanie historiami, a nie rozmowa",
+            "zabrakło ceny hotelu, żeby to było konkretne",
             "wszystko OK",
           ],
           correctAnswer: 1,
@@ -6181,14 +6183,14 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Hej Marek! Sorry że tak późno, ale chciałam Cię tylko spytać czy może byłaby szansa, gdybyś miał chwilę, dopytać o ten projekt — ale jeśli nie, to oczywiście rozumiem.\"",
           options: [
-            "tak, ciepłe i grzeczne",
-            "nie — w mailu biznesowym do CEO: „Hej\" zamiast „Dzień dobry, Panie Marku\", nadmierne przeprosiny i tentative phrasing, brak konkretnej prośby",
-            "powinno być po angielsku",
+            "za krótko, w mailu trzeba mocniej przeprosić",
+            "za swojsko, za dużo przeprosin, brak prośby",
+            "za sztywno, przydałby się żart na początek",
             "wszystko OK",
           ],
           correctAnswer: 1,
           explanation:
-            "Klasyczne błędy: zbyt swojski ton („Hej\"), kumulacja przeprosin („sorry że...\", „chciałam tylko spytać\", „jeśli miałbyś chwilę\"), brak konkretnej prośby. Mail rozmywa odbiorcę.",
+            "Klasyczne błędy: zbyt swojski ton („Hej\"), kumulacja przeprosin („sorry że...\", „chciałam tylko spytać\", „jeśli miałbyś chwilę\"), brak konkretnej prośby. Mail rozmywa odbiorcę. Lepszy początek to „Dzień dobry, Panie Marku”, a zaraz po nim konkretne pytanie.",
         },
       ],
       salon: {
@@ -6269,9 +6271,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "Na kolacji u znajomych podają rybę, której nie jesz: „Ach, ja akurat ryb nie jadam — czy mogłabym dostać coś innego?\"",
           options: [
-            "tak, gospodarz powinien wiedzieć",
-            "nie — alergie i preferencje zgłaszamy na etapie RSVP. Przy stole: jemy co możemy (warzywa, dodatki), resztę zostawiamy bez komentarza",
-            "trzeba wyjść",
+            "trzeba zjeść całą porcję, nawet na siłę",
+            "zjedz dodatki, a rybę zostaw bez komentarza",
+            "trzeba przeprosić i dokładnie wyjaśnić powód",
             "wszystko OK",
           ],
           correctAnswer: 1,
@@ -6357,14 +6359,14 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "Na przyjęciu chcesz pokazać klasę: wchodzisz pierwsza do środka pokoju, mówisz głośno, śmiejesz się intensywnie z każdego żartu, opowiadasz swoją najnowszą historię.",
           options: [
-            "tak — pokazujesz pewność",
-            "nie — to dokładnie odwrotnie do old money mikrokodu. Drugi plan, mniej gestów, chwilę później, mniej opowieści o sobie",
-            "powinnaś tańczyć",
+            "klasę pokazuje dopiero droga biżuteria",
+            "klasę pokazuje drugi plan i mniej gestów",
+            "klasę pokazuje szybka, błyskotliwa riposta",
             "wszystko OK",
           ],
           correctAnswer: 1,
           explanation:
-            "Klasyczna pułapka: próba „wypełnienia\" przestrzeni, żeby pokazać wartość. Dokładnie odwrotnie. Bycie pierwszą, która reaguje na wszystko — sygnał napięcia, nie pewności.",
+            "Klasyczna pułapka: próba „wypełnienia\" przestrzeni, żeby pokazać wartość. Dokładnie odwrotnie. Bycie pierwszą, która reaguje na wszystko — sygnał napięcia, nie pewności. Kod old money to drugi plan, mniej gestów, reakcja chwilę później i mniej opowieści o sobie.",
         },
       ],
       salon: {
@@ -6445,9 +6447,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "Kelner wolno cię obsługuje, chcesz wezwać uwagę — wołasz głośno „Halo, halo! Tu poproszę!\".",
           options: [
-            "tak — trzeba czasem stanowczo",
-            "nie — spokojny kontakt wzrokowy wystarczy. „Halo!\" w kelnera nigdy",
-            "kelner nie istnieje",
+            "lepiej pstryknąć palcami, niż wołać",
+            "wystarczy kontakt wzrokowy i lekki gest",
+            "lepiej zastukać w kieliszek, niż wołać",
             "wszystko OK",
           ],
           correctAnswer: 1,
@@ -6533,9 +6535,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "W trakcie meetingu sięgasz po długopis, zaczynasz pisać, w połowie odkładasz, sięgasz po szklankę, dopijasz w pośpiechu, jeszcze nie odłożona — już sięgasz po telefon.",
           options: [
-            "tak — efektywne wielozadaniowość",
-            "nie — to klasyczne „krzątanie\", sygnał napięcia. Jeden ruch do końca, dopiero potem kolejny",
-            "powinnaś jeszcze sprawdzać maila",
+            "za wolno, spokój na spotkaniu wygląda na nudę",
+            "za dużo naraz, kończ jeden ruch przed drugim",
+            "za cicho, przy zmianie czynności warto mówić",
             "wszystko OK",
           ],
           correctAnswer: 1,
@@ -6621,9 +6623,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "Ktoś przy stole popełnia ewidentny błąd merytoryczny. Mówisz głośno: „Aniu, no nie, to jest dokładnie odwrotnie, sprawdź sobie!\"",
           options: [
-            "tak — pomagasz koleżance",
-            "nie — poprawianie publicznie upokarza, nawet jeśli masz rację merytorycznie. Cztery oczy, później, delikatnie",
-            "powinnaś dzwonić do redakcji",
+            "zabrakło źródła, trzeba było pokazać je w telefonie",
+            "nawet mając rację, poprawia się w cztery oczy",
+            "wystarczyło dodać „przepraszam” na początku",
             "wszystko OK",
           ],
           correctAnswer: 1,
@@ -6709,14 +6711,14 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Allegro to wesoły, optymistyczny utwór — Beethoven napisał wiele takich.\"",
           options: [
-            "tak, allegro znaczy wesoły",
-            "nie — allegro w muzyce to TEMPO (szybko), nie nastrój. Po włosku znaczy „wesoły\", ale w muzyce funkcjonuje jako wskazówka tempa",
-            "allegro znaczy „bardzo wolno\"",
+            "allegro oznacza głośność, a nie nastrój",
+            "allegro oznacza szybkie tempo, nie nastrój",
+            "allegro oznacza wolne tempo, nie nastrój",
             "wszystko OK",
           ],
           correctAnswer: 1,
           explanation:
-            "Klasyczne nieporozumienie. „Allegro\" jako etykieta części utworu mówi o tempie (szybkie). Nastrój może być wesoły, dramatyczny, niepokojący — niezależnie.",
+            "Klasyczne nieporozumienie. „Allegro\" jako etykieta części utworu mówi o tempie (szybkie). Nastrój może być wesoły, dramatyczny, niepokojący — niezależnie. Po włosku słowo znaczy „wesoły” i stąd bierze się pomyłka.",
         },
       ],
       salon: {
@@ -6797,14 +6799,14 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Vivaldi był uznawany za genialnego kompozytora przez całe życie i przez kolejne pokolenia po śmierci.\"",
           options: [
-            "tak, niezmienna sława",
-            "nie — był doceniany lokalnie w Wenecji, ale po śmierci jego muzyka zniknęła z głównego obiegu na ok. 200 lat i wróciła do kanonu dopiero w XX wieku",
-            "Vivaldi nigdy nie istniał",
+            "za życia był nieznany, sławę dał mu dopiero Bach",
+            "po śmierci zapomniano o nim na około 200 lat",
+            "sławę zdobył w Paryżu, w Wenecji go wygwizdano",
             "wszystko OK",
           ],
           correctAnswer: 1,
           explanation:
-            "Klasyczna pułapka „zawsze sławny\". Vivaldi zmarł w biedzie w Wiedniu, popadł w zapomnienie, jego muzyka odkrywana była w XX wieku przy okazji prac nad Bachem (Bach przepisywał i adaptował Vivaldiego).",
+            "Klasyczna pułapka „zawsze sławny\". Vivaldi zmarł w biedzie w Wiedniu, popadł w zapomnienie, jego muzyka odkrywana była w XX wieku przy okazji prac nad Bachem (Bach przepisywał i adaptował Vivaldiego). Przerwa trwała około 200 lat.",
         },
       ],
       salon: {
@@ -6885,14 +6887,14 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Beethoven napisał i tekst, i muzykę «Ody do radości» — to jego oryginalny wiersz.\"",
           options: [
-            "tak, oba elementy są Beethovena",
-            "nie — tekst napisał Friedrich Schiller w 1785, Beethoven dodał muzykę kilkadziesiąt lat później (premiera IX Symfonii: 1824)",
-            "Schiller był synem Beethovena",
+            "tekst napisał Goethe, a muzykę Beethoven",
+            "tekst napisał Schiller, a muzykę Beethoven",
+            "tekst napisał Beethoven, a muzykę Schubert",
             "wszystko OK",
           ],
           correctAnswer: 1,
           explanation:
-            "Klasyczna pułapka. Schiller — poeta, niemiecki klasyk, napisał „An die Freude\" w 1785. Beethoven kilkadziesiąt lat później zamienił go w muzykę. To partnerstwo poeta + kompozytor, nie jeden autor.",
+            "Klasyczna pułapka. Schiller — poeta, niemiecki klasyk, napisał „An die Freude\" w 1785. Beethoven kilkadziesiąt lat później zamienił go w muzykę. To partnerstwo poeta + kompozytor, nie jeden autor. IX Symfonia miała premierę w 1824.",
         },
       ],
       salon: {
@@ -6973,9 +6975,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Uwertura 1812 to wstęp do opery «1812» Czajkowskiego — opowiada o wydarzeniach przed akcją główną.\"",
           options: [
-            "tak, to wstęp do opery",
-            "nie — to uwertura koncertowa (concert overture), samodzielne dzieło orkiestrowe, nie wstęp do żadnej opery",
-            "Czajkowski nie pisał oper",
+            "to wstęp do baletu, a nie do opery",
+            "to samodzielny utwór, nie wstęp do opery",
+            "to wstęp do opery, ale „Eugeniusza Oniegina”",
             "wszystko OK",
           ],
           correctAnswer: 1,
@@ -7061,14 +7063,14 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Carmen to opera napisana przez hiszpańskiego kompozytora, który dorastał w Sewilli i znał miejscowy folklor.\"",
           options: [
-            "tak, Bizet był Hiszpanem",
-            "nie — Bizet był Francuzem, nigdy nie był w Sewilli. Pisał operę o Hiszpanii jako outsider, używając rytmów (jak kubańska habanera) jako lokalnego kolorytu",
-            "Bizet był Włochem",
+            "Bizet był Hiszpanem, ale z Madrytu",
+            "Bizet był Francuzem i nigdy nie był w Sewilli",
+            "Bizet był Włochem, który mieszkał w Sewilli",
             "wszystko OK",
           ],
           correctAnswer: 1,
           explanation:
-            "Bizet to klasyczny przykład XIX-wiecznego „egzotyzmu\" — francuski kompozytor pisze operę o Hiszpanii (egzotyczny południowy temat dla paryskiej publiczności), nigdy nie będąc w Sewilli. Używa rytmów i obrazów jako fantazji o Hiszpanii.",
+            "Bizet to klasyczny przykład XIX-wiecznego „egzotyzmu\" — francuski kompozytor pisze operę o Hiszpanii (egzotyczny południowy temat dla paryskiej publiczności), nigdy nie będąc w Sewilli. Używa rytmów i obrazów jako fantazji o Hiszpanii. Habanera, którą śpiewa Carmen, to rytm kubański.",
         },
       ],
       salon: {
@@ -7149,9 +7151,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Bustowałam się, ale krupier potem też się zbustował — więc remis.\"",
           options: [
-            "tak, remis",
-            "nie — bust = automatyczna przegrana, NAWET jeśli krupier potem też się zbustuje. Dlatego nie naciska się na 17+",
-            "kasyno musi zwrócić stawkę",
+            "bust krupiera anuluje mój, więc wygrywam",
+            "mój bust kończy rękę, przegrywam od razu",
+            "przy dwóch bustach liczy się, kto ma mniej",
             "wszystko OK",
           ],
           correctAnswer: 1,
@@ -7237,9 +7239,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "Mam 9,9. Krupier pokazuje 7. Najlepsza decyzja: splituję pary, żeby dostać dwie szanse.",
           options: [
-            "tak, split zawsze warto",
-            "nie — 9,9 vs 7 to STAND, nie split. 18 wygrywa z jego prawdopodobnym 17 (krupier z odkrytą 7 zwykle ma 17). Split rozbija pewną wygraną",
-            "powinien być double",
+            "lepszy jest double, bo 7 to słaba karta",
+            "lepszy jest stand, bo 18 zwykle bije jego 17",
+            "lepszy jest hit, bo 18 to za mało na 7",
             "wszystko OK",
           ],
           correctAnswer: 1,
@@ -7325,9 +7327,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "Mam 9,9, krupier pokazuje 7. Decyzja: split — bo zawsze warto rozbijać pary.",
           options: [
-            "tak, split zawsze warto",
-            "nie — 9,9 vs 7 → STAND, nie split. 18 wygrywa z jego prawdopodobnym 17. Pary nie zawsze splitujemy",
-            "powinno być double",
+            "par nie rozbija się nigdy, nawet asów i ósemek",
+            "nie każdą parę się rozbija, tu lepszy jest stand",
+            "rozbija się tylko pary figur i dziesiątek",
             "wszystko OK",
           ],
           correctAnswer: 1,
@@ -7427,9 +7429,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Stoję w pojedynczej komórce, wciskam Ctrl + Shift + +. Powinno od razu dodać się wiersz nad nią.\"",
           options: [
-            "tak, wiersz się doda",
-            "nie — bez zaznaczonego wiersza/kolumny Excel pyta, co właściwie wstawić (komórki w prawo, w dół, wiersz, kolumna). Wolniej. Najpierw Shift + Spacja, potem Ctrl + Shift + +",
-            "skrót nie istnieje",
+            "doda się cały wiersz, ale pod komórką",
+            "Excel najpierw zapyta, co ma wstawić",
+            "doda się cała kolumna na lewo od komórki",
             "wszystko OK",
           ],
           correctAnswer: 1,
@@ -7440,9 +7442,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Alt + = wstawiło autosumę. Excel sam zgadł zakres, więc na pewno jest dobrze, walę Enter.\"",
           options: [
-            "tak, Excel nigdy się nie myli",
-            "nie — Excel zgaduje po pustych wierszach i czasem łapie zły zakres. Zawsze rzuć okiem na podświetlone komórki przed Enterem",
-            "Alt + = nie istnieje",
+            "Alt + = liczy średnią, a nie sumę",
+            "zakres trzeba sprawdzić, bywa ucięty",
+            "zakres trzeba zawsze wpisać ręcznie",
             "wszystko OK",
           ],
           correctAnswer: 1,
@@ -7543,22 +7545,22 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Mój zawodnik wjechał na boisko na innym koniu niż w pierwszej rundzie — chyba musieli zmienić skład drużyny.\"",
           options: [
-            "tak, nowy zawodnik",
-            "nie — konie zmieniają się w trakcie meczu, bo gra jest morderczo intensywna dla zwierzęcia. To NORMALNE, nie zmiana zawodnika",
-            "to znaczy że jego koń padł",
+            "zmiana konia to kara za faul z tej rundy",
+            "zmienia się tu konie, a nie zawodników",
+            "zmiana konia oznacza kontuzję zwierzęcia",
             "wszystko OK",
           ],
           correctAnswer: 1,
           explanation:
-            "Klasyczne nieporozumienie widza. Każdy zawodnik ma kilka koni na mecz. Konie się zmieniają, zawodnicy zostają.",
+            "Klasyczne nieporozumienie widza. Każdy zawodnik ma kilka koni na mecz. Konie się zmieniają, zawodnicy zostają. Gra jest dla zwierząt bardzo intensywna, stąd zmiany w trakcie meczu.",
         },
         {
           type: "spot_error",
           text: "„Mecz polo był ciekawy. Druga połowa była mocniejsza od pierwszej.\"",
           options: [
-            "tak, polo ma połowy",
-            "nie — polo NIE ma kwart ani połów. Ma chukkery. „Połowa\" zamiast „chukker\" od razu zdradza, że jesteś pierwszy raz",
-            "polo ma kwarty",
+            "mecz polo dzieli się na kwarty",
+            "mecz polo dzieli się na chukkery",
+            "mecz polo dzieli się na sety",
             "wszystko OK",
           ],
           correctAnswer: 1,
@@ -7666,27 +7668,27 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Te expliqué eso darme\" — w jednej rozmowie chcę powiedzieć „Wyjaśniłam ci to\" i potem „daj mi to\".",
           options: [
-            "tak, „te expliqué eso\" jest OK",
-            "„Te expliqué eso\" — OK (jeden czasownik, zaimek przed). Ale „darme\" w izolacji to bezokolicznik z zaimkiem, czyli „dać mi\" jako forma niefinalna — żeby powiedzieć rozkaz „daj mi to\" trzeba „dámelo\" (rozkaz + zaimki)",
-            "„te expliqué\" to błąd",
+            "Expliquéte eso. Darme.",
+            "Te expliqué eso. Dámelo.",
+            "Te expliqué eso. Me dar.",
             "wszystko OK",
           ],
           correctAnswer: 1,
           explanation:
-            "Subtelność. Bezokolicznik z zaimkiem („darme\") to konstrukcja, która działa W zdaniu z innym czasownikiem („¿Puedes darme?\"), nie samodzielnie. Sam rozkaz „daj mi to\" wymaga trybu rozkazującego: „dámelo\" (dar + me + lo). To wykracza poza ten preset, ale warto wiedzieć.",
+            "Subtelność. Bezokolicznik z zaimkiem („darme\") to konstrukcja, która działa W zdaniu z innym czasownikiem („¿Puedes darme?\"), nie samodzielnie. Sam rozkaz „daj mi to\" wymaga trybu rozkazującego: „dámelo\" (dar + me + lo). To wykracza poza ten preset, ale warto wiedzieć. Pierwsza część („Te expliqué eso”) jest dobra: jeden czasownik, zaimek przed nim.",
         },
         {
           type: "spot_error",
           text: "„No quiero te dar mi estuche.\" — chcę powiedzieć „Nie chcę ci dać mojego piórnika\".",
           options: [
-            "OK, „te\" pomiędzy",
-            "BŁĄD — zaimek „te\" nie może stać MIĘDZY czasownikami. Albo przed pierwszym („No te quiero dar\") albo doczepiony do bezokolicznika („No quiero darte\")",
-            "powinno być „le\"",
+            "Te no quiero dar mi estuche",
+            "No te quiero dar mi estuche",
+            "No quiero le dar mi estuche",
             "wszystko OK",
           ],
           correctAnswer: 1,
           explanation:
-            "Klasyczny błąd Polaków. Zaimek nigdy NIE stoi luźno między dwoma czasownikami. Tylko dwie opcje: przed pierwszym (te quiero dar) albo doczepiony do bezokolicznika (quiero darte).",
+            "Klasyczny błąd Polaków. Zaimek nigdy NIE stoi luźno między dwoma czasownikami. Tylko dwie opcje: przed pierwszym (te quiero dar) albo doczepiony do bezokolicznika (quiero darte). Przy przeczeniu „no” stoi przed zaimkiem: „no te quiero dar”.",
         },
       ],
       salon: null,
@@ -7744,7 +7746,7 @@ export const PRESETS: Preset[] = [
           ],
           correctAnswer: 1,
           explanation:
-            "Obie pierwsze są gramatycznie OK, ale ćwiczenie wymaga pominięcia „como tú\" — kontekst już mówi, z kim porównujesz. „Tanto\" (m. lp.) byłoby błędne: „libros\" to liczba mnoga, więc „tantos\".",
+            "Obie wersje z „tantos” są gramatycznie OK, ale ćwiczenie wymaga pominięcia „como tú\" — kontekst już mówi, z kim porównujesz. „Tanto\" (m. lp.) byłoby błędne: „libros\" to liczba mnoga, więc „tantos\".",
         },
         {
           type: "fill",
@@ -7784,9 +7786,9 @@ export const PRESETS: Preset[] = [
           text: "„Irena tiene tanto hambre como yo.\" — gdzie błąd?",
           options: [
             "wszystko OK",
-            "powinno być „tanta hambre\", bo hambre jest rodzaju żeńskiego (el hambre tylko fonetycznie)",
-            "powinno być „tantos hambres\"",
-            "powinno być „que yo\" zamiast „como yo\"",
+            "Irena tiene tanta hambre como yo",
+            "Irena tiene tantos hambres como yo",
+            "Irena tiene tanto hambre que yo",
           ],
           correctAnswer: 1,
           explanation:
@@ -7797,9 +7799,9 @@ export const PRESETS: Preset[] = [
           text: "„Tengo más libros como tú.\" — gdzie błąd?",
           options: [
             "wszystko OK",
-            "powinno być „que tú\" — z „más\" / „menos\" łączymy przez „que\", nie „como\"",
-            "powinno być „mucho libros\"",
-            "powinno być „tantos libros\"",
+            "Tengo más libros que tú",
+            "Tengo mucho libros como tú",
+            "Tengo tanto libros como tú",
           ],
           correctAnswer: 1,
           explanation:
@@ -7904,13 +7906,13 @@ export const PRESETS: Preset[] = [
           text: "„Ayer hubo un tornado muy fuerte en el mar con mucha lluvia.\" — gdzie błąd?",
           options: [
             "wszystko OK",
-            "tornado nie tworzy się „en el mar\" ani nie niesie „lluvia\" — to opis huracánu; tornado powstaje na lądzie i to sam wiatr",
-            "powinno być „un terremoto\"",
-            "powinno być „muy fuerta\"",
+            "to opis huraganu: „un huracán muy fuerte”",
+            "to opis trzęsienia: „un terremoto muy fuerte”",
+            "„tornado” jest żeńskie: „una tornado fuerta”",
           ],
           correctAnswer: 1,
           explanation:
-            "Pułapka huracán / tornado. Nad wodą + deszcz = huracán. Tornado: en la tierra, solo viento, sin agua.",
+            "Pułapka huracán / tornado. Nad wodą + deszcz = huracán. Tornado: en la tierra, solo viento, sin agua. „Fuerte” ma jedną formę dla obu rodzajów.",
         },
       ],
       salon: {
@@ -8005,9 +8007,9 @@ export const PRESETS: Preset[] = [
           text: "„Hoy es muy caliente y hace mucha lluvia.\" — gdzie błędy?",
           options: [
             "wszystko OK",
-            "dwa błędy: pogoda to „hace mucho calor\" (nie „es caliente\"), a deszcz to czasownik „llueve mucho\" (nie „hace lluvia\")",
-            "tylko „caliente\" jest źle",
-            "powinno być „está caliente\"",
+            "Hoy hace mucho calor y llueve mucho",
+            "Hoy hace mucho calor y hace mucha lluvia",
+            "Hoy es mucho calor y llueve mucho",
           ],
           correctAnswer: 1,
           explanation:
@@ -8107,9 +8109,9 @@ export const PRESETS: Preset[] = [
           text: "„Mañana voy a hacer una decisión sobre el trabajo.\" — gdzie błąd?",
           options: [
             "wszystko OK",
-            "decyzję się „toma\", nie „hace\": „voy a tomar una decisión\"",
-            "powinno być „del trabajo\"",
-            "powinno być „un decisión\"",
+            "Mañana voy a tomar una decisión",
+            "Mañana voy a hacer un decisión",
+            "Mañana voy a poner una decisión",
           ],
           correctAnswer: 1,
           explanation:
@@ -8336,14 +8338,14 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "Według Rawlsa nierówności bogactwa są zawsze niesprawiedliwe i każdą z nich trzeba wyrównać do pełnej równości.",
           options: [
-            "Według Rawlsa",
-            "nierówności są zawsze niesprawiedliwe i trzeba je wyrównać do pełnej równości",
-            "bogactwa",
+            "Rawls uznaje każdą nierówność z wolnej wymiany",
+            "Rawls dopuszcza te, które pomagają najuboższym",
+            "Rawls dopuszcza te, które nagradzają zasługi",
             "wszystko OK",
           ],
           correctAnswer: 1,
           explanation:
-            "Rawls NIE żąda pełnej równości. Difference principle dopuszcza nierówności, o ile poprawiają sytuację najgorzej sytuowanych. Żądanie matematycznej równości to egalitarianism, nie Rawls.",
+            "Rawls NIE żąda pełnej równości. Difference principle dopuszcza nierówności, o ile poprawiają sytuację najgorzej sytuowanych. Żądanie matematycznej równości to egalitarianism, nie Rawls. Zgoda na każdą nierówność z wolnej wymiany to Nozick, a nagradzanie zasług to merit-based justice.",
         },
       ],
       salon: {
@@ -8576,14 +8578,14 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "Mówiąc o starszej sąsiadce do koleżanki: „Usted está en casa\" (chcę powiedzieć „Ona jest w domu\").",
           options: [
-            "OK, usted bo starsza osoba",
-            "BŁĄD — usted znaczy „pan/pani\" i używa się go tylko gdy mówisz DO tej osoby. Mówiąc O niej trzeba „ella\" (albo po prostu „Está en casa\")",
-            "powinno być „tú está\"",
+            "Tú estás en casa",
+            "Ella está en casa",
+            "Ustedes están en casa",
             "wszystko OK",
           ],
           correctAnswer: 1,
           explanation:
-            "Częsta pomyłka: wiek nie decyduje. Usted to forma adresowania DO kogoś formalnie. Gdy mówisz O kimś, używasz ella/él. Pytanie zawsze brzmi: DO niej czy O niej?",
+            "Częsta pomyłka: wiek nie decyduje. Usted to forma adresowania DO kogoś formalnie. Gdy mówisz O kimś, używasz ella/él. Pytanie zawsze brzmi: DO niej czy O niej? Wystarczy też samo „Está en casa”.",
         },
       ],
       salon: null,
@@ -8697,9 +8699,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Narodziny Wenus namalowano farbą olejną na drewnianej desce.” Wskaż błąd:",
           options: [
-            "„farbą olejną”",
-            "„na drewnianej desce”",
-            "oba błędne — to tempera jajeczna na płótnie",
+            "farbą olejną",
+            "na drewnianej desce",
+            "oba fragmenty",
             "wszystko OK",
           ],
           correctAnswer: 2,
@@ -8817,9 +8819,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„¿Dónde están tus amigos? No les veo.\" — chcę powiedzieć „Nie widzę ich\" (tus amigos = koledzy).",
           options: [
-            "OK, „les\" bo mowa o ludziach",
-            "BŁĄD — to dopełnienie bliższe (widzę kogo? — ich), więc „los\", nie „les\". „Les\" to celownik (komu?)",
-            "powinno być „las\"",
+            "No las veo",
+            "No los veo",
+            "No lo veo",
             "wszystko OK",
           ],
           correctAnswer: 1,
@@ -8830,9 +8832,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Veo no la.\" — chcę powiedzieć „Nie widzę jej\". Wskaż błąd:",
           options: [
-            "OK, „veo no la\" jest poprawne",
-            "BŁĄD — kolejność jest sztywna: no + zaimek + czasownik → „No la veo\"",
-            "powinno być „la veo no\"",
+            "No veo la",
+            "No la veo",
+            "La no veo",
             "wszystko OK",
           ],
           correctAnswer: 1,
@@ -8877,9 +8879,9 @@ export const PRESETS: Preset[] = [
           text: "„Esta boda fue muy pequeño y bonito.\" — gdzie błąd?",
           options: [
             "wszystko OK",
-            "BŁĄD rodzaju — „la boda\" jest żeńska: „fue muy pequeña y bonita\"",
-            "powinno być „está pequeño\"",
-            "tylko „bonito\" jest źle",
+            "Esta boda fue muy pequeña y bonita",
+            "Este boda fue muy pequeño y bonito",
+            "Esta boda fue muy pequeña y bonito",
           ],
           correctAnswer: 1,
           explanation:
@@ -8996,9 +8998,9 @@ export const PRESETS: Preset[] = [
           text: "„En México lanzan al novio al cielo y el mole se hace con chocolate.\" — czy to prawda?",
           options: [
             "nie, oba zdania są zmyślone",
-            "tak — podrzucają pana młodego, a mole faktycznie zawiera czekoladę",
-            "tylko pierwsze jest prawdą",
-            "tylko drugie jest prawdą",
+            "tak, oba zdania są prawdziwe",
+            "tylko pierwsze zdanie jest prawdziwe",
+            "tylko drugie zdanie jest prawdziwe",
           ],
           correctAnswer: 1,
           explanation:
@@ -9102,10 +9104,10 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„En Corea la comida es ilimitada y no importa si llegas tarde.\" — wg tego, co opowiada influencerka:",
           options: [
-            "zgadza się",
-            "odwrotnie — la comida es limitada (por tickets) y hay que llegar puntual, bo inaczej zostajesz bez jedzenia",
-            "tylko o jedzeniu jest źle",
-            "tylko o spóźnieniu jest źle",
+            "zgadza się w obu sprawach",
+            "jest odwrotnie w obu sprawach",
+            "błąd jest tylko w sprawie jedzenia",
+            "błąd jest tylko w sprawie spóźnienia",
           ],
           correctAnswer: 1,
           explanation:
@@ -9173,10 +9175,10 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Estuve enferma para dos días y después fue más mejor.\" — dwa błędy:",
           options: [
-            "wszystko OK",
-            "„por/durante dos días\" (nie „para\") oraz „estuve mejor / me sentí mejor\" (nie „fue más mejor\")",
-            "tylko „para\" jest źle",
-            "tylko „más mejor\" jest źle",
+            "Estuve enferma para dos días y después estuve mejor",
+            "Estuve enferma por dos días y después estuve mejor",
+            "Estuve enferma por dos días y después fue más mejor",
+            "Fui enferma por dos días y después estuve mejor",
           ],
           correctAnswer: 1,
           explanation:
@@ -9273,14 +9275,14 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Ahora tengo 22 grados y esta sala está muy calor.\" — dwa błędy:",
           options: [
-            "wszystko OK",
-            "„hace 22 grados / están a 22 grados\" (nie „tengo\") oraz „hace mucho calor\" (nie „está calor\")",
-            "tylko „tengo\" jest źle",
-            "tylko „está calor\" jest źle",
+            "Ahora hace 22 grados y la sala está muy calor",
+            "Ahora hace 22 grados y en la sala hace mucho calor",
+            "Ahora tengo 22 grados y en la sala hace mucho calor",
+            "Ahora es 22 grados y en la sala es mucho calor",
           ],
           correctAnswer: 1,
           explanation:
-            "Temperaturę i upał wyraża HACER: „hace 22 grados\", „hace mucho calor\". Calor to rzeczownik, więc nie „está calor\"; a stopni się nie „ma\".",
+            "Temperaturę i upał wyraża HACER: „hace 22 grados\", „hace mucho calor\". Calor to rzeczownik, więc nie „está calor\"; a stopni się nie „ma\". Można też powiedzieć „están a 22 grados”.",
         },
         {
           type: "fill",
@@ -9314,10 +9316,10 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Veinticinco grados es muy bien.\" — co jest nie tak?",
           options: [
-            "nic, jest OK",
-            "„bien\" to przysłówek — powiedz „está muy bien\" albo „es muy agradable/bueno\"",
-            "powinno być „hace\" zamiast „es\"",
-            "trzeba dodać „más\"",
+            "wszystko OK",
+            "Veinticinco grados está muy bien",
+            "Veinticinco grados hace muy bien",
+            "Veinticinco grados son muy bien",
           ],
           correctAnswer: 1,
           explanation:
@@ -9365,10 +9367,10 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Hoy me pongo clases de aeróbic y voy a todos estos clases por mi cabeza.\" — dwa błędy:",
           options: [
-            "wszystko OK",
-            "„tomo clases / voy a clases\" (nie „me pongo clases\") oraz „todas estas clases\" (la clase jest żeńska)",
-            "tylko „me pongo\" jest źle",
-            "tylko „estos clases\" jest źle",
+            "Hoy tomo clases de aeróbic y voy a todos estos clases",
+            "Hoy tomo clases de aeróbic y voy a todas estas clases",
+            "Hoy me pongo clases de aeróbic y voy a todas estas clases",
+            "Hoy hago clases de aeróbic y voy a todos estas clases",
           ],
           correctAnswer: 1,
           explanation:
@@ -9465,10 +9467,10 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Voy a cambiar mi trabajo porque no puedo dejar de pensar sobre trabajo.\" — dwa błędy:",
           options: [
-            "wszystko OK",
-            "„cambiar de trabajo\" (nie „cambiar mi trabajo\") oraz „pensar en el trabajo\" (nie „pensar sobre trabajo\")",
-            "tylko „cambiar mi trabajo\" jest źle",
-            "tylko „pensar sobre\" jest źle",
+            "cambiar de trabajo, pensar de trabajo",
+            "cambiar de trabajo, pensar en el trabajo",
+            "cambiar mi trabajo, pensar en el trabajo",
+            "cambiar el trabajo, pensar al trabajo",
           ],
           correctAnswer: 1,
           explanation:
@@ -9605,9 +9607,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„He se lo dado.\" — chcę powiedzieć „Dałam mu to\". Wskaż błąd:",
           options: [
-            "OK, „he se lo dado\" jest poprawne",
-            "BŁĄD — przy czasach złożonych oba zaimki idą PRZED czasownikiem: „Se lo he dado\"",
-            "powinno być „He lo se dado\"",
+            "He dado se lo",
+            "Se lo he dado",
+            "Se he dado lo",
             "wszystko OK",
           ],
           correctAnswer: 1,
@@ -9618,9 +9620,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Le lo he prestado.\" — chcę powiedzieć „Pożyczyłam mu to\". Wskaż błąd:",
           options: [
-            "OK, „le lo\" jest poprawne",
-            "BŁĄD — le + lo nie istnieje; le zmienia się w se → „Se lo he prestado\"",
-            "powinno być „Lo le he prestado\"",
+            "Lo le he prestado",
+            "Se lo he prestado",
+            "Se le he prestado",
             "wszystko OK",
           ],
           correctAnswer: 1,
@@ -9669,9 +9671,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„¿Quién les ha enseñado el museo a ustedes?\" Odpowiedź: „Se lo ha enseñado un guía turístico.\"",
           options: [
-            "OK — „se lo\" jest poprawne",
-            "BŁĄD — pytają „a ustedes\" (was), więc odpowiadasz „Nos lo ha enseñado\" (nam); „se\" = jemu/im/Państwu",
-            "powinno być „os lo ha enseñado\"",
+            "Os lo ha enseñado un guía turístico",
+            "Nos lo ha enseñado un guía turístico",
+            "Nos la ha enseñado un guía turístico",
             "wszystko OK",
           ],
           correctAnswer: 1,
@@ -9682,9 +9684,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "Pytanie do Ciebie: „¿Le has cortado el pelo al perro?\" Odpowiedź: „Sí, se lo has cortado.\"",
           options: [
-            "OK — „se lo has cortado\" jest poprawne",
-            "BŁĄD — mówisz o SOBIE, więc czasownik z has → he: „Sí, se lo he cortado\"",
-            "powinno być „se lo ha cortado\"",
+            "Sí, se lo ha cortado",
+            "Sí, se lo he cortado",
+            "Sí, le lo he cortado",
             "wszystko OK",
           ],
           correctAnswer: 1,
@@ -9835,9 +9837,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "Chcę powiedzieć „Pożyczyłam OD Any książkę\" i mówię: „Le he prestado un libro a Ana.\"",
           options: [
-            "OK — „prestar\" pasuje",
-            "BŁĄD — „prestar\" to pożyczyć KOMUŚ; pożyczyć OD kogoś = „pedir prestado\": „Le he pedido prestado un libro a Ana\"",
-            "powinno być „se lo he prestado\"",
+            "Le he dado prestado un libro a Ana",
+            "Le he pedido prestado un libro a Ana",
+            "Le he prestado un libro desde Ana",
             "wszystko OK",
           ],
           correctAnswer: 1,
@@ -9906,8 +9908,8 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„If she would be more flexible, we would reach an agreement.\"",
           options: [
-            "would be — błąd, ma być „were\": „If she were more flexible...\"",
-            "would reach — błąd",
+            "would be",
+            "would reach",
             "wszystko OK",
           ],
           correctAnswer: 0,
@@ -9985,8 +9987,8 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Unless the client would agree to the new scope, I wouldn't sign.\"",
           options: [
-            "would agree — błąd, po „unless\" idzie sam czas: „Unless the client agreed...\"",
-            "wouldn't sign — błąd",
+            "would agree",
+            "wouldn't sign",
             "wszystko OK",
           ],
           correctAnswer: 0,
@@ -10041,10 +10043,10 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "Kasia po rozmowie kwalifikacyjnej: „Zacięłam się przy jednym pytaniu o budżet. Wypadłam fatalnie — totalna kompromitacja, cała rozmowa do kosza. Albo perfekcyjnie, albo w ogóle nie ma o czym mówić”. Które zniekształcenie działa tu najwyraźniej?",
           options: [
-            "Czytanie w myślach — Kasia zakłada, co myślą o niej rekruterzy",
-            "Myślenie czarno-białe — jedna potknięta odpowiedź zamienia całą rozmowę w „totalną kompromitację”, bez miejsca na „w większości poszło dobrze”",
-            "Katastrofizacja — Kasia wyolbrzymia rozmiar przyszłych konsekwencji potknięcia",
-            "Etykietowanie — Kasia przykleja sobie globalną łatkę „jestem do niczego”"
+            "Czytanie w myślach: pewność, co myślą inni",
+            "Myślenie czarno-białe: tylko dwie skrajności",
+            "Katastrofizacja: lawina czarnych prognoz",
+            "Etykietowanie: jeden błąd jako cała tożsamość",
           ],
           correctAnswer: 1,
           explanation: "To podręcznikowe myślenie czarno-białe: jeden moment („zacięłam się przy jednym pytaniu”) przeskakuje od razu do skrajnej kategorii („cała rozmowa do kosza”, „albo perfekcyjnie, albo w ogóle”), a słowa „totalna” i „albo… albo” zdradzają brak środka. Dystraktory chybiają: Kasia nie zgaduje cudzych myśli (czytanie w myślach), nie projektuje lawiny przyszłych skutków (katastrofizacja) ani nie nazywa siebie globalną etykietą — cały sąd dotyczy jednego wydarzenia ściśniętego do dwóch skrajności."
@@ -10077,10 +10079,10 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "Marta prowadzi prezentację na zespole. W połowie zauważa, że szef patrzy w laptopa i nie podnosi wzroku. Myśli: „Nudzę go. Uważa, że to, co mówię, jest bez sensu i że się nie nadaję do prowadzenia takich spotkań”. Które zniekształcenie tu działa?",
           options: [
-            "Katastrofizacja — Marta wyolbrzymia skutki i przewiduje najgorszy finał",
-            "Etykietowanie — Marta przykleja sobie trwałą łatkę „jestem do niczego”",
-            "Czytanie w myślach — z faktu „patrzy w laptopa” Marta wyciąga pewność, co szef o niej myśli, bez żadnego dowodu",
-            "Filtr mentalny — Marta skupia się tylko na jednym negatywnym szczególe"
+            "Katastrofizacja: lawina czarnych prognoz",
+            "Etykietowanie: jeden błąd jako cała tożsamość",
+            "Czytanie w myślach: pewność, co myślą inni",
+            "Filtr mentalny: uwaga przyklejona do minusa",
           ],
           correctAnswer: 2,
           explanation: "To czytanie w myślach: jedyny fakt to „szef patrzy w laptopa”, a Marta dokleja do niego gotową treść jego myśli („nudzę go”, „uważa, że się nie nadaję”) bez ani jednego słowa, które by padło. Sygnał: czasownik mentalny skierowany na nią plus zero dowodu. Szef może notować jej tezy albo czytać pilnego maila. Uwaga: gdyby myśl brzmiała „zaraz wszyscy zobaczą i stracę pracę”, to byłaby katastrofizacja."
@@ -10089,10 +10091,10 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "Ania czeka na wyniki badania krwi. Po południu łapie się na myśli: „Na pewno wyjdzie coś złego, lekarz powie, że to poważne, będę miesiącami w szpitalu, a wszystko w życiu się przez to rozsypie”. Które zniekształcenie najlepiej opisuje tę myśl?",
           options: [
-            "Przepowiadanie przyszłości i katastrofizacja — pewność najgorszego scenariusza bez dowodów plus lawina coraz gorszych skutków",
-            "Czytanie w myślach — zakładanie, co konkretna osoba TERAZ o niej sądzi",
-            "Etykietowanie — przyklejenie sobie globalnej łatki zamiast opisu sytuacji",
-            "Filtr mentalny — skupienie się wyłącznie na jednym negatywnym szczególe"
+            "Katastrofizacja: lawina czarnych prognoz",
+            "Czytanie w myślach: pewność, co myślą inni",
+            "Etykietowanie: jeden błąd jako cała tożsamość",
+            "Filtr mentalny: uwaga przyklejona do minusa",
           ],
           correctAnswer: 0,
           explanation: "To klasyczne przepowiadanie przyszłości z katastrofizacją: myśl jest w czasie przyszłym („wyjdzie coś złego”, „będę w szpitalu”), pełna pewności („na pewno”) bez dowodu i rozkręca się w lawinę („wszystko się rozsypie”). Czytanie w myślach dotyczyłoby tego, co ktoś myśli TERAZ; etykietowanie to łatka na sobie; filtr mentalny to wybiórcze widzenie teraźniejszości — tu rdzeniem jest prognoza katastrofy. Antidotum: trzy scenariusze plus przede wszystkim plan „a gdyby najgorsze — jak sobie poradzę?”."
@@ -10101,10 +10103,10 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "Kasia prowadzi warsztat dla 20 osób, ankiety wychodzą świetne. Myśli: „Grupa była po prostu wyjątkowo sympatyczna, każdy by ich poprowadził”. Wieczorem przypomina sobie, że zapomniała wspomnieć o jednym narzędziu: „Przez to cały warsztat był do niczego”. Które zniekształcenie działa NAJWYRAŹNIEJ?",
           options: [
-            "Czytanie w myślach — zakłada, co inni o niej sądzą",
-            "Personalizacja — bierze na siebie winę za cudzy nastrój",
-            "Nadmierne uogólnianie — z jednego zdarzenia wyciąga regułę na zawsze",
-            "Umniejszanie i wyolbrzymianie (lornetka) — sukces skurczony do „każdy by to zrobił”, drobne przeoczenie rozdęte do „cały warsztat do niczego”"
+            "Czytanie w myślach: pewność, co myślą inni",
+            "Personalizacja: cała wina po mojej stronie",
+            "Nadmierne uogólnianie: raz znaczy zawsze",
+            "Lornetka: sukces maleje, potknięcie rośnie",
           ],
           correctAnswer: 3,
           explanation: "Kluczem jest ten sam dzień, dwie różne wagi: realny sukces (świetne ankiety od 20 osób) zostaje zminimalizowany („każdy by to zrobił”), a jedno drobne przeoczenie wyolbrzymione do „cały warsztat do niczego”. To definicja lornetki — plus oglądany przez zły koniec, minus przez właściwy. Dystraktory chybiają: nie ma tu domysłu o cudzych myślach, brania winy za cudzy nastrój ani reguły „zawsze/nigdy”; sednem jest przekręcona WAGA plusu kontra minusu."
@@ -10113,10 +10115,10 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "Po wyjątkowo cichym wieczorze z partnerem Marta czuje narastający niepokój i mówi: „Czuję, że ten związek się rozpada — na pewno coś się psuje”. A przecież rano śmiali się razem przy kawie, wczoraj zaplanowali wspólny wyjazd, on właśnie zrobił jej herbatę. Które zniekształcenie jest TU najwyraźniejsze?",
           options: [
-            "Uzasadnienie emocjonalne — z samego niepokoju robi pewnik, że „związek się rozpada”, mimo że fakty (śmiech rano, wspólny wyjazd, herbata) mówią co innego",
-            "Czytanie w myślach — zakłada, co myśli partner, bez dowodów",
-            "Etykietowanie — przykleja sobie globalną łatkę na podstawie jednej sytuacji",
-            "Filtr mentalny — wyłapuje tylko negatywy i pomija pozytywne fakty"
+            "Uzasadnienie emocjonalne: uczucie jako dowód",
+            "Czytanie w myślach: pewność, co myślą inni",
+            "Etykietowanie: jeden błąd jako cała tożsamość",
+            "Filtr mentalny: uwaga przyklejona do minusa",
           ],
           correctAnswer: 0,
           explanation: "Rdzeń myśli to „CZUJĘ niepokój, WIĘC związek się rozpada” — emocja użyta jako dowód na to, jak się rzeczy mają, wbrew konkretnym faktom (śmiech rano, zaplanowany wyjazd, herbata). To definicja uzasadnienia emocjonalnego. Pojawiają się echa innych zniekształceń, ale MOTOREM jest zamiana uczucia w fakt — i po tym je rozpoznajesz: jedynym dowodem jest stan emocjonalny. Antidotum: dwie kolumny — „co czuję” kontra „co da się nagrać kamerą”."
@@ -10125,10 +10127,10 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "Marta prowadzi spotkanie zespołu, myli imię nowej osoby i czuje, jak płoną jej policzki. Wieczorem wraca do tej sceny i myśli: „Jestem żenującą, niezdarną osobą — kompletnie nie nadaję się do kontaktu z ludźmi”. Które zniekształcenie najtrafniej opisuje TĘ myśl?",
           options: [
-            "Czytanie w myślach — zakłada, co inni o niej pomyśleli",
-            "Katastrofizacja — wyolbrzymia rozmiar przyszłych skutków pomyłki",
-            "Etykietowanie — z jednej pomyłki robi globalny wyrok na tożsamość („jestem żenującą osobą”), zamiast opisać samo zachowanie",
-            "Filtr mentalny — skupia się tylko na jednym negatywnym szczególe spotkania"
+            "Czytanie w myślach: pewność, co myślą inni",
+            "Katastrofizacja: lawina czarnych prognoz",
+            "Etykietowanie: jeden błąd jako cała tożsamość",
+            "Filtr mentalny: uwaga przyklejona do minusa",
           ],
           correctAnswer: 2,
           explanation: "To etykietowanie: kluczem jest konstrukcja „JESTEM [rzeczownik]” doklejona do jednego zdarzenia — pomyłka w imieniu staje się trwałą cechą całej osoby. Czytanie w myślach dotyczyłoby domysłów o cudzych myślach; katastrofizacja rozdmuchiwałaby przyszłe skutki; filtr mentalny wybierałby jeden zły szczegół, ale nie zamieniałby go w globalne „jestem X”. Antidotum: wróć do zachowania — „pomyliłam imię raz, na początku spotkania”."
@@ -10149,10 +10151,10 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "Kasia nie dostała awansu, na który liczyła. Myśli: „Szefowa POWINNA była to docenić. Pracowałam tyle nadgodzin — NALEŻY mi się ten awans. Nie wolno tak traktować lojalnych ludzi”. Czuje narastającą złość i rozżalenie. Które zniekształcenie najtrafniej opisuje TEN sposób myślenia?",
           options: [
-            "Czytanie w myślach — Kasia zakłada, co szefowa o niej myśli",
-            "Katastrofizacja — Kasia wyolbrzymia skutki braku awansu do rozmiarów katastrofy",
-            "Personalizacja — Kasia bierze całą winę za brak awansu na siebie",
-            "Tyrania powinności — sztywne nakazy „powinna”, „należy mi się”, „nie wolno” narzucone światu jak prawo, stąd złość i rozżalenie"
+            "Czytanie w myślach: pewność, co myślą inni",
+            "Katastrofizacja: lawina czarnych prognoz",
+            "Personalizacja: cała wina po mojej stronie",
+            "Tyrania powinności: życzenie jako nakaz",
           ],
           correctAnswer: 3,
           explanation: "Sygnały są jednoznaczne: „powinna była”, „należy mi się”, „nie wolno” — to rozkazy wystawione rzeczywistości, nie opis faktów ani prognoza. Charakterystyczny jest kierunek emocji: powinności wobec INNYCH rodzą złość i rozżalenie (wobec siebie rodziłyby winę). To odróżnia tyranię powinności od czytania w myślach, katastrofizacji i personalizacji. Antidotum: przepisz nakaz na preferencję i zapytaj „kto to ustalił, gdzie jest ta ustawa?”."
@@ -10161,10 +10163,10 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "Kasia po rozstaniu mówi przyjaciółce: „Ten związek rozpadł się wyłącznie przez niego. Gdyby on nie był takim egoistą, dalej bylibyśmy razem. Ja dawałam z siebie wszystko, naprawdę nie mam sobie nic do zarzucenia”. Które zniekształcenie najlepiej pasuje do tej wypowiedzi?",
           options: [
-            "Personalizacja — bierze całą winę za rozpad na siebie",
-            "Czytanie w myślach — zakłada, co myśli druga osoba",
-            "Katastrofizacja — wyolbrzymia skutki rozstania",
-            "Obwinianie innych — cała wina spada na drugą osobę, a własny udział = zero"
+            "Personalizacja: cała wina po mojej stronie",
+            "Czytanie w myślach: pewność, co myślą inni",
+            "Katastrofizacja: lawina czarnych prognoz",
+            "Obwinianie innych: cała wina po ich stronie",
           ],
           correctAnswer: 3,
           explanation: "To podręcznikowe obwinianie innych. Sygnały: „wyłącznie przez niego”, „gdyby on nie był…”, „nie mam sobie nic do zarzucenia” — przyczyna w 100% po stronie partnera, własny udział zero. To dokładna ODWROTNOŚĆ personalizacji (tam byłoby: „to wszystko moja wina”). Antidotum: tort odpowiedzialności — jaki kawałek realnie należy do Kasi, jaki do niego, a jaki do okoliczności?"
@@ -10262,14 +10264,14 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Mój partner ma styl unikający, więc to się nie zmieni — przywiązanie to stała cecha charakteru, z którą się rodzimy.\"",
           options: [
-            "zgoda, styl jest wrodzony i stały",
-            "nie — styl kształtuje się we wczesnych relacjach i może się zmieniać; istnieje zdobyta bezpieczność",
-            "to znaczy, że unikający nie potrafią kochać",
+            "styl jest wrodzony, ale mija z wiekiem",
+            "styl powstaje w relacjach i może się zmieniać",
+            "styl powstaje w dzieciństwie i jest na zawsze",
             "wszystko OK",
           ],
           correctAnswer: 1,
           explanation:
-            "Styl nie jest genem ani wyrokiem. Powstaje w relacjach i w relacjach (oraz w terapii) może się przesuwać.",
+            "Styl nie jest genem ani wyrokiem. Powstaje w relacjach i w relacjach (oraz w terapii) może się przesuwać. Taką wypracowaną zmianę nazywa się zdobytą bezpiecznością.",
         },
         {
           type: "open",
@@ -10362,9 +10364,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Jak ktoś ma atak paniki albo zamrożenie, najlepiej powiedzieć »uspokój się i myśl racjonalnie« — to kwestia silnej woli.\"",
           options: [
-            "zgoda, to kwestia silnej woli",
-            "nie — poza oknem część myśląca mózgu jest offline; najpierw regulacja ciała, dopiero potem rozmowa",
-            "to znaczy, że trzeba zostawić osobę samą",
+            "najpierw fakty i argumenty, potem ciało",
+            "najpierw ciało, a dopiero potem rozmowa",
+            "najpierw zostawić tę osobę samą, aż przejdzie",
             "wszystko OK",
           ],
           correctAnswer: 1,
@@ -10442,9 +10444,9 @@ export const PRESETS: Preset[] = [
           text: "„Ayer México ganó con Ecuador 2 a 0.\" — co jest nie tak?",
           options: [
             "wszystko OK",
-            "„ganar A alguien\" = pokonać: „ganó A Ecuador\"; „ganar con\" jest błędne (przegrać to „perder con/contra\")",
-            "powinno być „perdió\"",
-            "powinno być „empató\"",
+            "Ayer México ganó a Ecuador 2 a 0",
+            "Ayer México ganó de Ecuador 2 a 0",
+            "Ayer México perdió a Ecuador 2 a 0",
           ],
           correctAnswer: 1,
           explanation:
@@ -10544,9 +10546,9 @@ export const PRESETS: Preset[] = [
           text: "„Con la victoria, México ganó a octavos de final.\" — co jest nie tak?",
           options: [
             "wszystko OK",
-            "do fazy się „pasa/avanza\": „pasó / avanzó A octavos\" (nie „ganó a octavos\")",
-            "powinno być „perdió\"",
-            "powinno być „los cuartos\"",
+            "México pasó a octavos de final",
+            "México pasó en octavos de final",
+            "México eliminó a octavos de final",
           ],
           correctAnswer: 1,
           explanation:
@@ -10646,9 +10648,9 @@ export const PRESETS: Preset[] = [
           text: "„Normalmente yo aposto por el equipo de casa.\" — co jest nie tak?",
           options: [
             "wszystko OK",
-            "apostar ma wymianę O→UE: „yo apuesto\" (nie „aposto\")",
-            "powinno być „por a\"",
-            "powinno być „apostamos\"",
+            "yo apuesto por el equipo de casa",
+            "yo apuesta por el equipo de casa",
+            "yo apostó por el equipo de casa",
           ],
           correctAnswer: 1,
           explanation:
@@ -10708,9 +10710,9 @@ export const PRESETS: Preset[] = [
           text: "„En Polonia no estamos buenos jugadores, estamos malos.\" — co jest nie tak?",
           options: [
             "wszystko OK",
-            "cecha/tożsamość → SER: „no SOMOS buenos jugadores… SOMOS malos\" (a „estar malo\" znaczy „być chorym\")",
-            "tylko „buenos\" jest źle",
-            "powinno być „hace malos\"",
+            "no somos buenos jugadores, somos malos",
+            "no somos buenos jugadores, estamos malos",
+            "no estamos bien jugadores, somos malos",
           ],
           correctAnswer: 1,
           explanation:
@@ -10757,9 +10759,9 @@ export const PRESETS: Preset[] = [
           text: "„El gimnasio está aburrido y repetitivo, por eso no voy.\" — co jest nie tak?",
           options: [
             "wszystko OK",
-            "cecha miejsca → „el gimnasio ES aburrido\"; „estar aburrido\" = być znudzonym (o osobie)",
-            "powinno być „hace aburrido\"",
-            "tylko „repetitivo\" jest źle",
+            "El gimnasio es aburrido y repetitivo",
+            "El gimnasio hace aburrido y repetitivo",
+            "El gimnasio está aburriendo y repetitivo",
           ],
           correctAnswer: 1,
           explanation:
@@ -10855,9 +10857,9 @@ export const PRESETS: Preset[] = [
           text: "„Ojalá México gana el domingo.\" — co jest nie tak?",
           options: [
             "wszystko OK",
-            "po „ojalá\" musi być subjuntivo: „Ojalá (que) México gane el domingo\"",
-            "powinno być „ojalá ganar\"",
-            "powinno być „quizás\"",
+            "Ojalá México gane el domingo",
+            "Ojalá México ganar el domingo",
+            "Ojalá México ganará el domingo",
           ],
           correctAnswer: 1,
           explanation:
@@ -10924,9 +10926,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„La he prestado 100 euros a Ivana.\" — chcę powiedzieć „Pożyczyłam Ivanie 100 euro\". Wskaż błąd:",
           options: [
-            "OK, „la\" bo Ivana to kobieta",
-            "BŁĄD — Ivana to odbiorca (komu? → OI), nie rzecz pożyczona; powinno być „Le he prestado 100 euros a Ivana\"",
-            "powinno być „lo he prestado\"",
+            "Lo he prestado 100 euros a Ivana",
+            "Le he prestado 100 euros a Ivana",
+            "Se he prestado 100 euros a Ivana",
             "wszystko OK",
           ],
           correctAnswer: 1,
@@ -10945,9 +10947,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„La dije a Juana que no tengo dinero.\" — chcę powiedzieć „Powiedziałam Juanie, że nie mam pieniędzy\". Wskaż błąd:",
           options: [
-            "OK, „la\" bo Juana to kobieta",
-            "BŁĄD — „decir algo a alguien\": Juana to odbiorca (komu? → OI) → „Le dije a Juana…\"",
-            "powinno być „lo dije a Juana\"",
+            "Lo dije a Juana que no tengo dinero",
+            "Le dije a Juana que no tengo dinero",
+            "Se dije a Juana que no tengo dinero",
             "wszystko OK",
           ],
           correctAnswer: 1,
@@ -11038,9 +11040,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Ángela es inteligente, pero no se parece.\" — chcę powiedzieć „…ale nie wygląda na taką\". Wskaż błąd:",
           options: [
-            "OK, „no se parece\" jest poprawne",
-            "BŁĄD — „no se parece\" znaczy „nie jest do nikogo podobna\"; „nie wygląda na taką\" to „no lo parece\"",
-            "powinno być „no la parece\"",
+            "pero no la parece",
+            "pero no lo parece",
+            "pero no le parece",
             "wszystko OK",
           ],
           correctAnswer: 1,
@@ -11051,9 +11053,9 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Juan y Lola se van a casar. Lo sabía, él se quiere mucho.\" — chcę powiedzieć „…on ją bardzo kocha\". Wskaż błąd:",
           options: [
-            "OK, „se quiere\" jest poprawne",
-            "BŁĄD — „él se quiere mucho\" = on kocha SAMEGO SIEBIE; „on ją kocha\" to „él la quiere mucho\"",
-            "powinno być „él le quiere mucho\"",
+            "él le quiere mucho",
+            "él la quiere mucho",
+            "él lo quiere mucho",
             "wszystko OK",
           ],
           correctAnswer: 1,
@@ -11111,9 +11113,9 @@ export const PRESETS: Preset[] = [
           text: "„No me gusta cuando el agua es muy calor.\" — co jest nie tak?",
           options: [
             "wszystko OK",
-            "temperatura wody → ESTAR + przymiotnik: „el agua está muy caliente\" (calor to rzeczownik, nie przymiotnik)",
-            "tylko „muy\" jest zbędne",
-            "powinno być „hace calor\"",
+            "cuando el agua está muy caliente",
+            "cuando el agua hace mucho calor",
+            "cuando el agua está muy calor",
           ],
           correctAnswer: 1,
           explanation:
@@ -11180,9 +11182,9 @@ export const PRESETS: Preset[] = [
           text: "„En Polonia es popular para ir al mar en invierno.\" — co jest nie tak?",
           options: [
             "wszystko OK",
-            "bez „para\": „es popular / es común IR al mar\" (po „es popular\" idzie sam bezokolicznik)",
-            "powinno być „es popular de ir\"",
-            "tylko „en invierno\" jest źle",
+            "es popular ir al mar en invierno",
+            "es popular de ir al mar en invierno",
+            "es popular a ir al mar en invierno",
           ],
           correctAnswer: 1,
           explanation:
@@ -11230,10 +11232,10 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Tengo seis habitaciones pequeños y siempre hay muchos pelo.\" — dwa błędy:",
           options: [
-            "wszystko OK",
-            "„habitaciones pequeÑAS\" (la habitación jest żeńska) oraz „MUCHO pelo\" (pelo niepoliczalne, l. poj.)",
-            "tylko „pequeños\" jest źle",
-            "powinno być „los habitaciones\"",
+            "habitaciones pequeñas y muchos pelo",
+            "habitaciones pequeñas y mucho pelo",
+            "habitaciones pequeños y mucho pelo",
+            "habitaciones pequeñas y mucha pelo",
           ],
           correctAnswer: 1,
           explanation:
@@ -11276,9 +11278,9 @@ export const PRESETS: Preset[] = [
           text: "„El pan dulce es mi guilty pleasure.\" — co poprawić?",
           options: [
             "wszystko OK",
-            "po hiszpańsku: „es mi placer culpable\" / „mi debilidad\" (nie angielskie „guilty pleasure\")",
-            "powinno być „es mi placer culpado\"",
-            "powinno być „tengo guilty pleasure\"",
+            "El pan dulce es mi placer culpable",
+            "El pan dulce es mi placer culpado",
+            "El pan dulce es mi culpa de placer",
           ],
           correctAnswer: 1,
           explanation:
@@ -11347,9 +11349,9 @@ export const PRESETS: Preset[] = [
           text: "„En las montañas cerca de mi casa hace nieve en invierno.\" — co jest nie tak?",
           options: [
             "wszystko OK",
-            "śnieg to „HAY nieve\" albo „NIEVA\" — nie „hace nieve\" (choć „hace frío\" jest OK)",
-            "powinno być „tiene nieve\"",
-            "powinno być „es nieve\"",
+            "cerca de mi casa hay nieve en invierno",
+            "cerca de mi casa es nieve en invierno",
+            "cerca de mi casa está nieve en invierno",
           ],
           correctAnswer: 1,
           explanation:
@@ -11388,9 +11390,9 @@ export const PRESETS: Preset[] = [
           text: "„Cuando cumples un año, tienes derecho de siete días de vacaciones.\" — co jest nie tak?",
           options: [
             "wszystko OK",
-            "„tener derecho A\": „tienes derecho A siete días\" (nie „derecho de\")",
-            "powinno być „cumples de un año\"",
-            "powinno być „tienes derecho por\"",
+            "tienes derecho a siete días de vacaciones",
+            "tienes derecho por siete días de vacaciones",
+            "tienes derecho en siete días de vacaciones",
           ],
           correctAnswer: 1,
           explanation:
@@ -11491,8 +11493,8 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„The outage was happened during last night's migration.\"",
           options: [
-            "was happened — błąd: happen jest nieprzechodni i nie ma strony biernej → „The outage happened / occurred\"",
-            "during last night's migration — błąd gramatyczny",
+            "was happened",
+            "during last night's migration",
             "wszystko OK",
           ],
           correctAnswer: 0,
@@ -11574,8 +11576,8 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„I was said that the meeting had been moved to Friday.\"",
           options: [
-            "was said — błąd: say nie bierze osoby jako dopełnienia → „I was TOLD that...\" albo „It was said that...\"",
-            "had been moved — błąd",
+            "I was said",
+            "had been moved",
             "wszystko OK",
           ],
           correctAnswer: 0,
@@ -11629,10 +11631,10 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "Napisałaś: „¿Por qué no te quieres a tu hermano?\"",
           options: [
-            "OK — „quererse\" jest tu potrzebne",
-            "BŁĄD — querer a alguien NIE jest zwrotne: „¿Por qué no quieres a tu hermano?\" (bez „te\")",
-            "powinno być „no se quiere a\"",
-            "wszystko dobrze",
+            "¿Por qué no se quieres a tu hermano?",
+            "¿Por qué no quieres a tu hermano?",
+            "¿Por qué no te quieres tu hermano?",
+            "wszystko OK",
           ],
           correctAnswer: 1,
           explanation:
@@ -11658,10 +11660,10 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Cuando duchan los niños, hay agua por todo el baño.\" (chodzi o to, że dzieci się kąpią)",
           options: [
-            "OK — „duchan\" jest poprawne",
-            "BŁĄD — brakuje „se\": „Cuando se duchan los niños\" (ducharse = kąpać się)",
-            "powinno być „se duchen\"",
-            "wszystko dobrze",
+            "Cuando duchan a los niños",
+            "Cuando se duchan los niños",
+            "Cuando se ducha los niños",
+            "wszystko OK",
           ],
           correctAnswer: 1,
           explanation:
@@ -11735,9 +11737,9 @@ export const PRESETS: Preset[] = [
           text: "„El árbitro no expulsó el jugador que golpeó a Bellingham.\" — co jest nie tak?",
           options: [
             "wszystko OK",
-            "dopełnienie osobowe wymaga „a\": „no expulsó AL jugador\" (a + el = al)",
-            "powinno być „no expulsó del jugador\"",
-            "powinno być „no lo expulsó el jugador\"",
+            "El árbitro no expulsó al jugador",
+            "El árbitro no expulsó del jugador",
+            "El árbitro no expulsó a el jugador",
           ],
           correctAnswer: 1,
           explanation:
@@ -11760,9 +11762,9 @@ export const PRESETS: Preset[] = [
           text: "„En el minuto tres el árbitro hizo una tarjeta amarilla a Inglaterra.\" — co jest nie tak?",
           options: [
             "wszystko OK",
-            "kartkę się „saca\" (albo „muestra / da\"), nie „hace\": „sacó una tarjeta amarilla\"",
-            "powinno być „hizo una amarilla tarjeta\"",
-            "powinno być „tuvo una tarjeta amarilla\"",
+            "el árbitro sacó una tarjeta amarilla",
+            "el árbitro tuvo una tarjeta amarilla",
+            "el árbitro jugó una tarjeta amarilla",
           ],
           correctAnswer: 1,
           explanation:
@@ -11851,9 +11853,9 @@ export const PRESETS: Preset[] = [
           text: "„Las islas están del Reino Unido desde hace muchos años.\" (chodzi o to, że NALEŻĄ do UK) — co jest nie tak?",
           options: [
             "wszystko OK",
-            "przynależność wyraża „ser\", nie „estar\": „son del Reino Unido\" (albo „pertenecen al Reino Unido\")",
-            "powinno być „las islas tienen del Reino Unido\"",
-            "powinno być „las islas son al Reino Unido\"",
+            "Las islas son del Reino Unido",
+            "Las islas tienen del Reino Unido",
+            "Las islas son al Reino Unido",
           ],
           correctAnswer: 1,
           explanation:
@@ -11864,9 +11866,9 @@ export const PRESETS: Preset[] = [
           text: "„Las Malvinas están cerca la costa de Argentina.\" — co jest nie tak?",
           options: [
             "wszystko OK",
-            "brakuje „de\": „cerca DE la costa\" (a samo „están\" jest tu poprawne — to położenie)",
-            "powinno być „son cerca de la costa\"",
-            "powinno być „están cerca a la costa\"",
+            "Las Malvinas están cerca de la costa",
+            "Las Malvinas son cerca de la costa",
+            "Las Malvinas están cerca por la costa",
           ],
           correctAnswer: 1,
           explanation:
@@ -11977,9 +11979,9 @@ export const PRESETS: Preset[] = [
           text: "„No me gustan los mosquitos también.\" (chcesz powiedzieć „mnie też nie podobają się / też nie lubię komarów\") — co jest nie tak?",
           options: [
             "wszystko OK",
-            "przy przeczeniu „też\" to „tampoco\", nie „también\": „A mí tampoco me gustan los mosquitos\"",
-            "powinno być „yo no gusto los mosquitos también\"",
-            "powinno być „no me gusto los mosquitos tampoco\"",
+            "A mí tampoco me gustan los mosquitos",
+            "A mí también no me gustan los mosquitos",
+            "A mí tampoco me gusta los mosquitos",
           ],
           correctAnswer: 1,
           explanation:
@@ -11990,9 +11992,9 @@ export const PRESETS: Preset[] = [
           text: "„Los mosquitos me muerden mucho por la noche.\" — co jest nie tak?",
           options: [
             "wszystko OK",
-            "owady „pican\", nie „muerden\": „me pican mucho por la noche\"",
-            "powinno być „los mosquitos me pico\"",
-            "powinno być „me muerdo los mosquitos\"",
+            "Los mosquitos me pican mucho",
+            "Los mosquitos me pico mucho",
+            "Los mosquitos me cortan mucho",
           ],
           correctAnswer: 1,
           explanation:
@@ -12137,8 +12139,8 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„When I called the client, she already signed the contract, so it was too late to renegotiate.\"",
           options: [
-            "already signed — ma być „had already signed\" (podpisała ZANIM zadzwoniłam)",
-            "I called — błąd",
+            "she already signed",
+            "When I called",
             "wszystko OK",
           ],
           correctAnswer: 0,
@@ -12149,8 +12151,8 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Yesterday I had gone to the gym, had had a shower and had cooked dinner.\"",
           options: [
-            "had gone / had had / had cooked — nadużycie; prosta sekwencja to past simple: went / had / cooked",
-            "had had — jedyny błąd",
+            "I went to the gym, had a shower and cooked dinner",
+            "I had gone to the gym, had a shower and had cooked dinner",
             "wszystko OK",
           ],
           correctAnswer: 0,
@@ -12201,10 +12203,10 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Antes de trabajo tienes que ir a médico.\" (= przed pracą / przed rozpoczęciem pracy trzeba iść do lekarza) — dwa błędy:",
           options: [
-            "wszystko OK",
-            "„Antes de\" + bezokolicznik i „al médico\" z rodzajnikiem: „Antes de empezar a trabajar tienes que ir AL médico\"",
-            "powinno być „Antes que trabajas tienes que ir en el médico\"",
-            "powinno być „Antes del trabajar tienes que ir a el médico\"",
+            "Antes del trabajo tienes que ir a médico",
+            "Antes del trabajo tienes que ir al médico",
+            "Antes de trabajo tienes que ir al médico",
+            "Antes que trabajo tienes que ir al médico",
           ],
           correctAnswer: 1,
           explanation:
@@ -12215,9 +12217,9 @@ export const PRESETS: Preset[] = [
           text: "„El gobierno quitó el servicio público los trabajadores independientes.\" — co jest nie tak?",
           options: [
             "wszystko OK",
-            "brakuje „a\" przy osobie (komu zabrali): „les quitó el servicio público A los trabajadores independientes\"",
-            "powinno być „quitó del servicio público de los trabajadores independientes\"",
-            "powinno być „quitó a el servicio público los trabajadores\"",
+            "les quitó el servicio a los trabajadores",
+            "los quitó el servicio a los trabajadores",
+            "les quitó el servicio los trabajadores",
           ],
           correctAnswer: 1,
           explanation:
@@ -12333,22 +12335,22 @@ export const PRESETS: Preset[] = [
           text: "„Si yo tuve mucho dinero, estaba muy importante hacer algo bueno para la gente.\" (= gdybym miała dużo pieniędzy...) — co jest nie tak?",
           options: [
             "wszystko OK",
-            "hipoteza wymaga „si\" + imperfecto de subjuntivo + condicional: „Si yo tuviera mucho dinero, sería muy importante hacer algo bueno por la gente\"",
-            "powinno być „Si yo tendría mucho dinero, sería importante...\"",
-            "powinno być „Si yo tengo mucho dinero, estaría muy importante...\"",
+            "Si yo tuviera mucho dinero, sería importante…",
+            "Si yo tendría mucho dinero, sería importante…",
+            "Si yo tuviera mucho dinero, estaría importante…",
           ],
           correctAnswer: 1,
           explanation:
-            "Nierealne „gdyby\": si + tuviera (imperfecto de subjuntivo) + condicional (sería / haría). Wariant „si tendría\" to najczęstszy błąd — po „si\" NIGDY nie ma condicional.",
+            "Nierealne „gdyby\": si + tuviera (imperfecto de subjuntivo) + condicional (sería / haría). Wariant „si tendría\" to najczęstszy błąd — po „si\" NIGDY nie ma condicional. Całe zdanie: „Si yo tuviera mucho dinero, sería muy importante hacer algo bueno por la gente”.",
         },
         {
           type: "spot_error",
           text: "„En Polonia ahora son activistas también.\" (= w Polsce też są teraz aktywiści) — co jest nie tak?",
           options: [
             "wszystko OK",
-            "istnienie wyraża „hay\": „En Polonia también hay activistas ahora\"",
-            "powinno być „En Polonia están activistas también\"",
-            "powinno być „En Polonia hay unos activistas son también\"",
+            "En Polonia también hay activistas ahora",
+            "En Polonia también están activistas ahora",
+            "En Polonia también son unos activistas ahora",
           ],
           correctAnswer: 1,
           explanation:
@@ -12465,10 +12467,10 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "Miało być „Ta prezentacja jest zrobiona przez NAS\", a napisałaś: „Esta presentación está hecha por ti.\"",
           options: [
-            "OK — „por ti\" jest poprawne",
-            "BŁĄD — „przez nas\" to „por nosotros\": „Esta presentación está hecha por nosotros\"",
-            "powinno być „por nos\"",
-            "powinno być „para nosotros\"",
+            "Esta presentación está hecha por nos",
+            "Esta presentación está hecha por nosotros",
+            "Esta presentación está hecho por nosotros",
+            "Esta presentación está hecha para nosotros",
           ],
           correctAnswer: 1,
           explanation:
@@ -12478,10 +12480,10 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "Mówisz do koleżanki, pytając o pana Carmonę: „¿Has visto al señor Carmona? Tengo algo para usted.\"",
           options: [
-            "OK — do pana Carmony mówi się „usted\"",
-            "BŁĄD — mówisz o nim, nie do niego, więc jest osobą trzecią: „Tengo algo para él\"",
-            "powinno być „Tengo algo para le\"",
-            "powinno być „Tengo algo para se\"",
+            "wszystko OK",
+            "Tengo algo para él",
+            "Tengo algo para le",
+            "Tengo algo para se",
           ],
           correctAnswer: 1,
           explanation:
@@ -12604,7 +12606,7 @@ export const PRESETS: Preset[] = [
           ],
           correctAnswer: 1,
           explanation:
-            "Rezultat i liczba → past perfect simple: „had written three reports\". Continuous („had been writing\") mówi o procesie i czasie trwania („all morning\"), a nie o tym, ile sztuk zostało domkniętych. Trzecia opcja miesza jedno z drugim.",
+            "Rezultat i liczba → past perfect simple: „had written three reports\". Continuous („had been writing\") mówi o procesie i czasie trwania („all morning\"), a nie o tym, ile sztuk zostało domkniętych. „Had been writing three reports” miesza jedno z drugim.",
         },
         {
           type: "abc",
@@ -12634,8 +12636,8 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„I was working on the report for three hours when my laptop crashed and I lost everything.\"",
           options: [
-            "was working — ma być „had been working\" (trzy godziny liczone DO momentu awarii)",
-            "for three hours — ma być „since three hours\"",
+            "I was working",
+            "for three hours",
             "wszystko OK",
           ],
           correctAnswer: 0,
@@ -12646,8 +12648,8 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„When I joined the board, I had been knowing the CFO for years, so she had been trusting me from day one.\"",
           options: [
-            "had been knowing / had been trusting — czasowniki stanu nie mają form ciągłych: „had known\" i „trusted\"",
-            "for years — ma być „since years\"",
+            "had been knowing + had been trusting",
+            "joined the board + for years",
             "wszystko OK",
           ],
           correctAnswer: 0,
@@ -12700,9 +12702,9 @@ export const PRESETS: Preset[] = [
           text: "„Mañana yo voy a las vacaciones con mi madre.\" (= jutro jadę na wakacje z mamą) — co jest nie tak?",
           options: [
             "wszystko OK",
-            "na wakacje jedzie się „de vacaciones\", a „yo\" jest zbędne: „Mañana me voy de vacaciones con mi madre\"",
-            "powinno być „Mañana voy en las vacaciones con mi madre\"",
-            "powinno być „Mañana yo voy a vacación con mi madre\"",
+            "Mañana me voy de vacaciones con mi madre",
+            "Mañana me voy en las vacaciones con mi madre",
+            "Mañana me voy a vacación con mi madre",
           ],
           correctAnswer: 1,
           explanation:
@@ -12713,9 +12715,9 @@ export const PRESETS: Preset[] = [
           text: "„Tengo vuelo a las 26, pero voy a estar en Polonia 27.\" (= mam lot 26, ale w Polsce będę 27) — co jest nie tak?",
           options: [
             "wszystko OK",
-            "przy dacie dnia zawsze „el\", a „a las\" jest tylko o godzinie: „Tengo vuelo el 26, pero llego a Polonia el 27\"",
-            "powinno być „Tengo vuelo en el 26... en el 27\"",
-            "powinno być „Tengo vuelo a 26... a 27\"",
+            "Tengo vuelo el 26, pero llego a Polonia el 27",
+            "Tengo vuelo en 26, pero llego a Polonia en 27",
+            "Tengo vuelo a las 26, pero llego a Polonia el 27",
           ],
           correctAnswer: 1,
           explanation:
@@ -12832,9 +12834,9 @@ export const PRESETS: Preset[] = [
           text: "„En Polonia para estar vacinar estaba muy fácil.\" (= w Polsce zaszczepić się było bardzo łatwo) — co jest nie tak?",
           options: [
             "wszystko OK",
-            "czasownik to „vacunarse\", bez „para\", a ocena wyrażona przez ser: „En Polonia vacunarse era muy fácil\"",
-            "powinno być „En Polonia para vacunar estaba muy fácil\"",
-            "powinno być „En Polonia estar vacinado fue muy fácil\"",
+            "En Polonia vacunarse era muy fácil",
+            "En Polonia vacinarse era muy fácil",
+            "En Polonia vacunarse estaba muy fácil",
           ],
           correctAnswer: 1,
           explanation:
@@ -12845,13 +12847,13 @@ export const PRESETS: Preset[] = [
           text: "„Después del vuelo ellos hacen otro testo en el aeropuerto.\" (= po locie robili nam jeszcze jeden test) — co jest nie tak?",
           options: [
             "wszystko OK",
-            "„el testo\" nie istnieje i lepiej bez „ellos\": „Al llegar te hacían otra prueba (otro test) en el aeropuerto\"",
-            "powinno być „ellos hacen otro testo del COVID en el aeropuerto\"",
-            "powinno być „después el vuelo te hacen otra proba\"",
+            "Después del vuelo nos hacían otra prueba",
+            "Después del vuelo nos hacían otro pruebo",
+            "Después el vuelo nos hacían otra proba",
           ],
           correctAnswer: 1,
           explanation:
-            "Test to „la prueba\" albo „el test\" — nigdy „el testo\". Bezosobowe „te hacen\" wystarczy, „ellos\" brzmi ciężko. O powtarzalnej sytuacji w przeszłości: imperfecto („te hacían\").",
+            "Test to „la prueba\" albo „el test\" — nigdy „el testo\". Bezosobowe „te hacen\" wystarczy, „ellos\" brzmi ciężko. O powtarzalnej sytuacji w przeszłości: imperfecto („te hacían\"). „Nos hacían” (robili nam) i bezosobowe „te hacían” są tu równie dobre.",
         },
         {
           type: "abc",
@@ -12967,9 +12969,9 @@ export const PRESETS: Preset[] = [
           text: "„No tengo el cedé que me lo regaló Antonio.\" (= nie mam płyty, którą dał mi Antonio) — co jest nie tak?",
           options: [
             "wszystko OK",
-            "„que\" już zastępuje płytę, więc drugie „lo\" wypada: „No tengo el cedé que me regaló Antonio\"",
-            "powinno być „No tengo el cedé que me lo regaló a mí Antonio\"",
-            "powinno być „No tengo el cedé el que me lo regaló Antonio\"",
+            "No tengo el cedé que me regaló Antonio",
+            "No tengo el cedé que lo regaló Antonio",
+            "No tengo el cedé donde me regaló Antonio",
           ],
           correctAnswer: 1,
           explanation:
@@ -12980,9 +12982,9 @@ export const PRESETS: Preset[] = [
           text: "„Ese es el hotel donde recomienda la guía.\" (= to ten hotel, który poleca przewodnik) — co jest nie tak?",
           options: [
             "wszystko OK",
-            "przewodnik poleca HOTEL, a nie coś „w hotelu\" — więc „Ese es el hotel QUE recomienda la guía\"",
-            "powinno być „Ese es el hotel en donde recomienda la guía\"",
-            "powinno być „Ese es el hotel donde la recomienda la guía\"",
+            "Ese es el hotel que recomienda la guía",
+            "Ese es el hotel que lo recomienda la guía",
+            "Ese es el hotel en donde recomienda la guía",
           ],
           correctAnswer: 1,
           explanation:
@@ -13131,14 +13133,14 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Podwoiliśmy przychody, więc firma powinna być teraz warta dwa razy więcej.\"",
           options: [
-            "trzeba poczekać na audyt, wtedy wycena się podwoi",
-            "wycena zależy od przyszłej gotówki: wzrost bez marży, za drogi kapitał albo wyższe ryzyko mogą nie podnieść wartości wcale",
+            "wycena podwoi się dopiero po audycie",
+            "liczy się przyszła gotówka, a nie sam przychód",
             "przychody nigdy nie wpływają na wycenę",
             "wszystko OK",
           ],
           correctAnswer: 1,
           explanation:
-            "„Większa firma jest więcej warta\" działa tylko przy zysku — duża firma bez zysku robi po prostu większą stratę. Podwojenie przychodów kupione rabatami albo ciężkim kapitałem potrafi obniżyć wycenę.",
+            "„Większa firma jest więcej warta\" działa tylko przy zysku — duża firma bez zysku robi po prostu większą stratę. Podwojenie przychodów kupione rabatami albo ciężkim kapitałem potrafi obniżyć wycenę. Wzrost bez marży, za drogi kapitał albo wyższe ryzyko mogą nie podnieść wartości wcale.",
         },
         {
           type: "abc",
@@ -13235,14 +13237,14 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Marża operacyjna tej firmy jest niższa niż u konkurenta, bo firma ma więcej długu i płaci wysokie odsetki.\"",
           options: [
-            "odsetki są poniżej zysku operacyjnego — marży operacyjnej nie tłumaczy dług; szukaj w amortyzacji, SG&A albo marży brutto",
-            "odsetki zawsze obniżają marżę brutto",
-            "dług nie ma wpływu na żadną marżę",
+            "odsetki są poniżej zysku operacyjnego",
+            "odsetki obniżają marżę brutto, nie operacyjną",
+            "dług podnosi marżę operacyjną, nie obniża",
             "wszystko OK",
           ],
           correctAnswer: 0,
           explanation:
-            "Dokładnie ten błąd padł na sali przy firmach A i B. Koszty finansowania siedzą poniżej EBIT. Niższą marżę operacyjną tłumaczy zwykle wyższa amortyzacja po dużych inwestycjach albo cięższe SG&A.",
+            "Dokładnie ten błąd padł na sali przy firmach A i B. Koszty finansowania siedzą poniżej EBIT. Niższą marżę operacyjną tłumaczy zwykle wyższa amortyzacja po dużych inwestycjach albo cięższe SG&A. Przyczyną bywa też niższa marża brutto.",
         },
         {
           type: "abc",
@@ -13355,14 +13357,14 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Kontrakt z zewnętrznym producentem jest zawsze mniej rentowny niż własna fabryka, bo ma wyższy koszt zmienny.\"",
           options: [
-            "poniżej punktu przecięcia wysoki koszt stały własnej fabryki zjada zysk — przy małym lub niepewnym wolumenie wygrywa kontrakt",
-            "kontrakt jest zawsze rentowniejszy, bo nie wymaga inwestycji",
-            "koszt zmienny nie ma znaczenia dla rentowności",
+            "przy małym wolumenie wygrywa kontrakt",
+            "kontrakt jest zawsze rentowniejszy od fabryki",
+            "przy dużym wolumenie wygrywa kontrakt",
             "wszystko OK",
           ],
           correctAnswer: 0,
           explanation:
-            "Porównujesz dwie struktury kosztów, nie dwie „lepsze i gorsze\" opcje. Kontrakt kupuje szybkość i elastyczność za niższą marżę jednostkową — i przy małym wolumenie po prostu wygrywa.",
+            "Porównujesz dwie struktury kosztów, nie dwie „lepsze i gorsze\" opcje. Kontrakt kupuje szybkość i elastyczność za niższą marżę jednostkową — i przy małym wolumenie po prostu wygrywa. Poniżej punktu przecięcia wysoki koszt stały własnej fabryki zjada zysk.",
         },
         {
           type: "fill",
@@ -13479,14 +13481,14 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Wzięliśmy kredyt 5 mln, więc w tym roku wynik będzie lepszy.\"",
           options: [
-            "kredyt to wpływ gotówki, ale nie przychód — w wyniku widać tylko odsetki, a spłata kapitału to wypływ bez kosztu",
-            "kredyt podnosi przychody, ale obniża marżę brutto",
-            "kredyt w całości trafia do zysku netto w roku otrzymania",
+            "kredyt to gotówka, ale nie przychód",
+            "kredyt to przychód, ale dopiero po spłacie",
+            "kredyt to koszt, więc wynik spadnie o 5 mln",
             "wszystko OK",
           ],
           correctAnswer: 0,
           explanation:
-            "Jedna z czterech przyczyn, dla których zysk to nie gotówka. Kredyt idzie do przepływów finansowych i do bilansu (gotówka + dług), nie do wyniku.",
+            "Jedna z czterech przyczyn, dla których zysk to nie gotówka. Kredyt idzie do przepływów finansowych i do bilansu (gotówka + dług), nie do wyniku. W wyniku widać tylko odsetki, a spłata kapitału to wypływ gotówki, który nie jest kosztem.",
         },
         {
           type: "fill",
@@ -13524,14 +13526,14 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Oprocentowanie naszego długu spadło z 3,75% do 2,75%, czyli dług jest tańszy o 1%.\"",
           options: [
-            "to spadek o 1 punkt procentowy, ale koszt długu spada o ok. 27%",
-            "to spadek o 1%, wszystko się zgadza",
-            "to spadek o 100%, bo różnica wynosi jeden punkt",
+            "koszt długu spadł o ok. 27%",
+            "koszt długu spadł o ok. 36%",
+            "koszt długu spadł o ok. 10%",
             "wszystko OK",
           ],
           correctAnswer: 0,
           explanation:
-            "1 / 3,75 ≈ 26,7%. Mieszanie punktów procentowych z procentami zmiany to klasyczny błąd w rozmowie o finansowaniu — i potrafi zmienić wnioski o rzędy wielkości.",
+            "1 / 3,75 ≈ 26,7%. Mieszanie punktów procentowych z procentami zmiany to klasyczny błąd w rozmowie o finansowaniu — i potrafi zmienić wnioski o rzędy wielkości. Spadek wyniósł 1 punkt procentowy. Wynik 36% wychodzi, gdy dzieli się przez nową stawkę zamiast przez starą.",
         },
         {
           type: "open",
@@ -13600,14 +13602,14 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Firma A ma ROIC 56,8%, firma B 49,2%. Inwestujemy w A.\"",
           options: [
-            "sam ROIC nie wystarcza: potrzebna branża, ryzyko (koszt kapitału), skala i wzrost, struktura kapitału oraz horyzont zwrotu",
-            "trzeba wybrać B, bo niższy ROIC oznacza większy potencjał poprawy",
-            "różnica 7 punktów procentowych jest nieistotna statystycznie",
+            "za mało danych, sam ROIC nie wystarcza",
+            "lepsza jest B, bo niższy ROIC może urosnąć",
+            "lepsza jest ta firma, która ma mniej długu",
             "wszystko OK",
           ],
           correctAnswer: 0,
           explanation:
-            "Dobra odpowiedź to „potrzebuję więcej danych\". Niższy ROIC na dużej, szybko rosnącej bazie może dać więcej wartości w złotówkach niż wysoki ROIC na małej, stojącej firmie. ROIC to miara sprawności operacyjnej, nie narzędzie wyboru inwestycji.",
+            "Dobra odpowiedź to „potrzebuję więcej danych\". Niższy ROIC na dużej, szybko rosnącej bazie może dać więcej wartości w złotówkach niż wysoki ROIC na małej, stojącej firmie. ROIC to miara sprawności operacyjnej, nie narzędzie wyboru inwestycji. Brakuje informacji o branży, ryzyku (koszcie kapitału), skali i wzroście, strukturze kapitału oraz horyzoncie zwrotu.",
         },
         {
           type: "abc",
@@ -13752,8 +13754,8 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„I'll pick up you at seven and then we can drop off the keys at Anna's.\"",
           options: [
-            "pick up you — ma być „pick you up\" (zaimek wchodzi do środka; „drop off the keys\" jest OK, bo to rzeczownik)",
-            "drop off the keys — ma być „drop the keys off\", bo ten czasownik zawsze się rozdziela",
+            "pick up you",
+            "drop off the keys",
             "wszystko OK",
           ],
           correctAnswer: 0,
@@ -13764,8 +13766,8 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„She's very good with clients, so I'm sure she can deal it with, but I can't put up with this deadline.\"",
           options: [
-            "deal it with — „deal with\" jest nierozdzielny: „she can deal with it\"",
-            "put up with this deadline — ma być „put this deadline up with\"",
+            "deal it with",
+            "put up with this deadline",
             "wszystko OK",
           ],
           correctAnswer: 0,
@@ -13874,8 +13876,8 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„Can you open the light? And please don't forget to make a photo of the whiteboard before we leave.\"",
           options: [
-            "open the light / make a photo — ma być „turn the light on\" i „take a photo\"",
-            "don't forget to make — ma być „don't forget making\"",
+            "open the light + make a photo",
+            "don't forget to + before we leave",
             "wszystko OK",
           ],
           correctAnswer: 0,
@@ -13886,13 +13888,13 @@ export const PRESETS: Preset[] = [
           type: "spot_error",
           text: "„The client turned down our offer, so we had to put off the kick-off and lay some people off — but we'll get over it.\"",
           options: [
-            "wszystko OK — turn down (odrzucić), put off (przełożyć), lay off (zwolnić przy redukcji) i get over (otrząsnąć się) są użyte poprawnie",
-            "turned down — ma być „turned off our offer\"",
-            "lay some people off — nie wolno rozdzielać tego czasownika",
+            "wszystko OK",
+            "turned down our offer",
+            "lay some people off",
           ],
           correctAnswer: 0,
           explanation:
-            "Wszystkie cztery są na swoim miejscu. „Lay off\" jest rozdzielny, więc „lay some people off\" i „lay off some people\" są równie dobre — a z zaimkiem obowiązkowo „lay them off\". „Turn off\" znaczyłoby wyłączyć urządzenie.",
+            "Wszystkie cztery są na swoim miejscu. „Lay off\" jest rozdzielny, więc „lay some people off\" i „lay off some people\" są równie dobre — a z zaimkiem obowiązkowo „lay them off\". „Turn off\" znaczyłoby wyłączyć urządzenie. Turn down to odrzucić, put off przełożyć, lay off zwolnić przy redukcji, a get over otrząsnąć się.",
         },
         {
           type: "open",
