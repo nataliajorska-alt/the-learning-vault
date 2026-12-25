@@ -137,8 +137,8 @@ async function compose(
       effort: "low",
       format: { type: "json_schema", schema: TOPIC_SCHEMA },
     },
-    // Filtr bezpieczeństwa potrafi zatrzymać niewinne notatki. Wtedy odpowiada
-    // model zapasowy, w tym samym zapytaniu.
+    // Filtr bezpieczeństwa potrafi zatrzymać niewinne notatki. Przy części blokad
+    // odpowiada wtedy model zapasowy, w tym samym zapytaniu.
     betas: ["server-side-fallback-2026-07-01"],
     fallbacks: "default",
     system: [

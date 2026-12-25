@@ -19,7 +19,7 @@ function brokenRule({ body, beta }: Call): string | null {
   if (body.thinking?.type === "enabled") return "budżet myślenia";
   if (body.model === MODEL_GENERATE) {
     if (["any", "tool"].includes(body.tool_choice?.type)) return "wymuszone narzędzie";
-    if (body.thinking?.type === "disabled") return "wyłączone myślenie";
+    if (body.thinking && body.thinking.type !== "adaptive") return "ustawienie myślenia";
     if (body.fallbacks && !beta?.includes("server-side-fallback-2026-07-01")) return "nagłówek";
     return null;
   }

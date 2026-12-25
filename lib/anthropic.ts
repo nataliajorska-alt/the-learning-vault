@@ -5,7 +5,7 @@ import { NextResponse } from "next/server";
 import type { AiErrorCode } from "./ai-error";
 
 /** Układa temat z notatek. */
-export const MODEL_GENERATE = "claude-opus-5-6";
+export const MODEL_GENERATE = "claude-sonnet-5-6";
 /** Ocenia odpowiedzi, tłumaczy błędy, pisze uwagi i niedzielny list. */
 export const MODEL_GRADE = "claude-haiku-5-5";
 
