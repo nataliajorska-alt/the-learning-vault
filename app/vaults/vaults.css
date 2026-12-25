@@ -57,40 +57,48 @@
   }
 }
 
-/* --- Karta sekcji ----------------------------------------------------------- */
+/* --- Karta sekcji: frontyspis z ryciną i strona tytułowa --------------------- */
 
-.vault-head {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 22px 20px;
+.vault-frontispiece {
+  display: none;
 }
-.vault-cover {
-  display: flex;
-  align-items: center;
+.vault-title-page {
+  text-align: center;
+}
+.vault-title-page > .page-lead {
+  margin-inline: auto;
+}
+.vault-title-page > .page-lead > span {
+  display: block;
+  text-wrap: balance;
+}
+.vault-title-page > .actions {
   justify-content: center;
-  width: 62px;
-  height: 86px;
-  color: var(--c-gold-200);
-  border-radius: 2px 4px 4px 2px;
-  outline: 1px solid rgba(217, 184, 120, 0.55);
-  outline-offset: -7px;
-  box-shadow: 0 12px 22px -12px rgba(0, 0, 0, 0.9);
+  margin-top: 24px;
 }
-.vault-head > .actions {
-  grid-column: 1 / -1;
+/* Telefon nie ma drugiej strony, więc rycina staje się winietą nad tytułem. */
+.vault-title-page > .vignette {
+  --strip: 2.3;
 }
-@media (min-width: 900px) {
-  .vault-head {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: 28px;
+.vault-emblem {
+  display: none;
+  color: var(--p-bronze);
+}
+@media (min-width: 1024px) {
+  .vault-frontispiece {
+    --print-h: 330px;
+    display: flex;
+    justify-content: center;
   }
-  .vault-cover {
-    width: 84px;
-    height: 116px;
+  .vault-title-page {
+    align-items: center;
+    justify-content: center;
   }
-  .vault-head > .actions {
-    grid-column: auto;
+  .vault-emblem {
+    display: block;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 18px;
   }
 }
 

@@ -88,7 +88,31 @@ Długości w „Wskaż błąd” i liczenia opcji pilnuje `__tests__/presets.tes
 
 ## Bez internetu
 
-Aplikację można zainstalować: w Chrome z menu przeglądarki, na iPhonie przez Udostępnij → Do ekranu początkowego. Najbliższe tematy zapisują się na urządzeniu kilka sekund po otwarciu, a wyniki z metra wysyłają się po powrocie zasięgu. Odpowiadają za to `public/sw.js`, `lib/offline-pack.ts` i pamięć Firestore w przeglądarce.
+Aplikację można zainstalować: w Chrome z menu przeglądarki, na iPhonie przez Udostępnij → Do ekranu początkowego. Najbliższe tematy, razem z ryciną ich sekcji, zapisują się na urządzeniu kilka sekund po otwarciu, a wyniki z metra wysyłają się po powrocie zasięgu. Odpowiadają za to `public/sw.js`, `lib/offline-pack.ts` i pamięć Firestore w przeglądarce.
+
+## Ryciny
+
+Pochodzą z otwartych zbiorów The Metropolitan Museum of Art (Open Access, CC0). Pliki są w `public/prints`, opisy w `lib/prints.ts`, a zasady użycia w `DESIGN.md`.
+
+| Gdzie | Dzieło | Numer w Met |
+|---|---|---|
+| Hiszpański | Francisco Goya, „¡Qué pico de oro!”, 1799 | [380701](https://www.metmuseum.org/art/collection/search/380701) |
+| Filozofia | Albrecht Dürer, „Melencolia I”, 1514 | [336228](https://www.metmuseum.org/art/collection/search/336228) |
+| Sztuka | Albrecht Dürer, „Rysownik lutni”, 1525 | [387741](https://www.metmuseum.org/art/collection/search/387741) |
+| Historia | Giovanni Battista Piranesi, „Koloseum z lotu ptaka”, 1776 | [360270](https://www.metmuseum.org/art/collection/search/360270) |
+| Ekonomia | Pieter van der Heyden według Pietera Bruegla starszego, „Bitwa o pieniądze”, po 1570 | [338702](https://www.metmuseum.org/art/collection/search/338702) |
+| Angielski | William Hogarth, „Uczeni na wykładzie”, 1736 | [392598](https://www.metmuseum.org/art/collection/search/392598) |
+| Savoir-vivre | Robert de Launay według Jeana-Michela Moreau młodszego, „Pożegnanie”, 1777 | [364281](https://www.metmuseum.org/art/collection/search/364281) |
+| Lotnictwo | Francisco Goya, „Sposób latania”, około 1815 | [384325](https://www.metmuseum.org/art/collection/search/384325) |
+| Sport | Frans Huys według Pietera Bruegla starszego, „Łyżwiarze przed bramą św. Jerzego w Antwerpii”, około 1558 | [338697](https://www.metmuseum.org/art/collection/search/338697) |
+| Psychologia | Francisco Goya, „Gdy rozum śpi, budzą się potwory”, 1799 | [338473](https://www.metmuseum.org/art/collection/search/338473) |
+| Muzyka klasyczna | William Hogarth, „Rozwścieczony muzyk”, 1741 | [403227](https://www.metmuseum.org/art/collection/search/403227) |
+| Excel | Jost Amman według Wenzla Jamnitzera, „Perspectiva Corporum Regularium”, 1568 | [339008](https://www.metmuseum.org/art/collection/search/339008) |
+| Wino | Philippe Louis Parizeau według François Bouchera, „Winobranie”, XVIII wiek | [394646](https://www.metmuseum.org/art/collection/search/394646) |
+| Blackjack | William Hogarth, „Kariera rozpustnika, plansza 6”, 1735 | [403225](https://www.metmuseum.org/art/collection/search/403225) |
+| Literatura | Rembrandt, „Jan Six”, 1647 | [373085](https://www.metmuseum.org/art/collection/search/373085) |
+| własne sekcje | Albrecht Dürer, „Święty Hieronim w pracowni”, 1514 | [336229](https://www.metmuseum.org/art/collection/search/336229) |
+| koniec powtórek na dziś | James McNeill Whistler, „Czytanie przy lampie”, około 1859 | [372692](https://www.metmuseum.org/art/collection/search/372692) |
 
 ## Kod
 

@@ -15,13 +15,16 @@ import {
   vaultTarget,
   type VaultChoice,
 } from "@/components/editor/VaultField";
+import { PageMessage } from "@/components/ui/PageMessage";
 import { PageSkeleton } from "@/components/ui/PageSkeleton";
+import { spineFor } from "@/components/ui/spine";
 import { generateFailureText, generateTopic } from "@/lib/ai-client";
 import { MAX_NOTES, MIN_NOTES } from "@/lib/ai-error";
 import { useUser } from "@/lib/auth-context";
 import { clearBackup, loadBackup, useBackup } from "@/lib/draft-backup";
 import { useVaults } from "@/lib/firestore-data";
 import { plPlural } from "@/lib/plural";
+import { printFor } from "@/lib/prints";
 import { topicRoute } from "@/lib/today";
 import {
   draftProblem,
@@ -428,26 +431,28 @@ function Done({ added, onNext }: { added: Added; onNext: () => void }) {
   const headRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => headRef.current?.focus(), []);
   return (
-    <div className="page-message">
-      <h1 ref={headRef} tabIndex={-1}>
-        „{added.title}” jest w sekcji {added.vaultName}
-      </h1>
-      <p>
-        {added.queued
-          ? "Na razie tylko na tym urządzeniu. Do bazy trafi, gdy wróci internet."
-          : "Temat czeka jako nowy. Możesz zacząć od razu albo poczekać na miks dnia."}
-      </p>
-      <div className="page-message-actions">
-        <Link href={topicRoute(added.topicId)} className="btn-primary">
-          Zacznij sesję
-        </Link>
-        <button type="button" className="btn-ghost" onClick={onNext}>
-          Dodaj kolejny temat
-        </button>
-        <Link href={`/vaults/${added.vaultSlug}`} className="text-link">
-          Zobacz sekcję
-        </Link>
-      </div>
-    </div>
+    <PageMessage
+      title={`„${added.title}” jest w sekcji ${added.vaultName}`}
+      titleRef={headRef}
+      print={printFor(added.vaultSlug)}
+      cover={spineFor(added.vaultSlug)}
+      actions={
+        <>
+          <Link href={topicRoute(added.topicId)} className="btn-primary">
+            Zacznij sesję
+          </Link>
+          <button type="button" className="btn-paper" onClick={onNext}>
+            Dodaj kolejny temat
+          </button>
+          <Link href={`/vaults/${added.vaultSlug}`} className="text-link">
+            Zobacz sekcję
+          </Link>
+        </>
+      }
+    >
+      {added.queued
+        ? "Na razie tylko na tym urządzeniu. Do bazy trafi, gdy wróci internet."
+        : "Temat czeka jako nowy. Możesz zacząć od razu albo poczekać na miks dnia."}
+    </PageMessage>
   );
 }

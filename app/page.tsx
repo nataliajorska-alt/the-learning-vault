@@ -63,7 +63,7 @@ export default function TodayPage() {
 
   return (
     <>
-      <header className="page-head">
+      <header className="page-head today-head">
         <h1 className="page-title">
           {firstRun ? "Dzień dobry w bibliotece" : "Witaj znów, Natalio"}
         </h1>

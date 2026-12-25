@@ -258,7 +258,7 @@ function Shelf({
       }}
     >
       <summary>
-        <VaultIcon name={group.icon} className="row-icon w-5 h-5" />
+        <VaultIcon name={group.icon} className="row-icon w-6 h-6" />
         <h3>{group.name}</h3>
         <span className="meta num">
           {done.length === total

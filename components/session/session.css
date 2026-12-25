@@ -1,7 +1,8 @@
 /* ============================================================
    Sesja nauki i powtórka Erraty.
-   Komputer: rozkładówka w drewnianej ramie, po lewej pytanie,
-   po prawej notatka. Telefon: jedna kartka od krawędzi do krawędzi.
+   Komputer: rozkładówka w skórzanej oprawie, po lewej pytanie,
+   po prawej rycina, a po odpowiedzi notatka. Telefon: jedna kartka
+   od krawędzi do krawędzi.
    ============================================================ */
 
 .ses {
@@ -143,17 +144,9 @@
   flex-direction: column;
   color: var(--p-ink);
   background-color: var(--c-paper-200);
-  background-image:
-    radial-gradient(ellipse 80% 420px at 18% 0, rgba(255, 248, 228, 0.6), transparent 70%),
-    linear-gradient(180deg, #e7dcc2 0%, #e2d6ba 40%, #dccfb0 100%);
-}
-.ses-spread::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='1.6' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.45  0 0 0 0 0.32  0 0 0 0 0.18  0 0 0 0.14 0'/></filter><rect width='100%25' height='100%25' filter='url(%23p)'/></svg>");
+  background-image: var(--paper-grain), var(--paper-light);
+  background-size: 256px, auto, auto;
+  background-blend-mode: multiply, normal, normal;
 }
 
 .ses-page {
@@ -180,42 +173,56 @@
   .ses-stage {
     padding: 28px 24px 40px;
   }
+  /* Oprawa, blok kartek i rozkładówka. Przeczytane kartki przechodzą na lewo:
+     --done rośnie od 0 do 1, a szerokość papieru się przy tym nie zmienia. */
   .ses-book {
-    padding: 11px;
-    border: 1px solid var(--d-frame);
-    background-color: #2a190f;
-    background-image: linear-gradient(180deg, #3b2413 0%, #2a190f 45%, #1c0f07 100%);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 214, 160, 0.14),
-      0 26px 50px -24px rgba(0, 0, 0, 0.85);
+    --left: calc(2px + var(--done, 0.5) * 9px);
+    --right: calc(11px - var(--done, 0.5) * 9px);
+    position: relative;
+    padding: 9px calc(8px + var(--right)) 17px calc(8px + var(--left));
+    border-radius: 5px;
+    background-color: var(--hide);
+    background-image: linear-gradient(180deg, rgba(255, 220, 170, 0.1), rgba(0, 0, 0, 0.38)),
+      var(--leather);
+    background-size: auto, 170px;
+    background-blend-mode: normal, soft-light;
+    box-shadow: var(--book-shadow);
+  }
+  .ses-book::before {
+    content: "";
+    position: absolute;
+    inset: 11px 8px 9px;
+    border-radius: 1px 1px 3px 3px;
+    background:
+      linear-gradient(180deg, transparent 0, rgba(40, 24, 8, 0.6)) 0 100% / 100% 8px no-repeat,
+      linear-gradient(90deg, rgba(40, 24, 8, 0.5), transparent 6px calc(100% - 6px), rgba(40, 24, 8, 0.6)),
+      var(--edge-foot) 0 100% / 100% 8px no-repeat,
+      var(--edge-side);
   }
   .ses-spread {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     min-height: 520px;
+    box-shadow: 0 1px 2px rgba(40, 22, 6, 0.6);
   }
   .ses-spread.is-single {
     grid-template-columns: minmax(0, 1fr);
   }
-  /* cień grzbietu */
-  .ses-spread:not(.is-single)::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 50%;
-    width: 72px;
-    transform: translateX(-50%);
-    z-index: -1;
-    pointer-events: none;
-    background: linear-gradient(
-      90deg,
-      transparent 0%,
-      rgba(70, 45, 20, 0.1) 30%,
-      rgba(40, 24, 10, 0.42) 50%,
-      rgba(70, 45, 20, 0.1) 70%,
-      transparent 100%
-    );
+  /* Każda strona ma własny papier, żeby dało się ją przewrócić. Przy grzbiecie
+     kartka opada w cień, obok ma jaśniejszy garb. */
+  .ses-spread:not(.is-single) > .ses-page {
+    --fold: rgba(36, 20, 6, 0.5) 0, rgba(70, 45, 18, 0.22) 15px, rgba(96, 66, 30, 0.08) 46px,
+      rgba(255, 250, 232, 0.28) 108px, transparent 190px;
+    background-color: var(--c-paper-200);
+    background-image: linear-gradient(270deg, var(--fold)), var(--paper-grain), var(--paper-light);
+    background-size: auto, 256px, auto, auto;
+    background-blend-mode: normal, multiply, normal, normal;
+  }
+  .ses-spread:not(.is-single) > .ses-page:last-child {
+    background-image: linear-gradient(90deg, var(--fold)), var(--paper-grain),
+      linear-gradient(180deg, #e5dac0 0%, #e0d4b8 40%, #d9cbab 100%);
+    background-size: auto, 256px, auto;
+    background-blend-mode: normal, multiply, normal;
   }
   .ses-page {
     padding: 44px 48px 36px;
@@ -502,31 +509,31 @@ textarea.ses-input {
   transform: rotate(90deg);
 }
 
-/* Pusta prawa strona przed odpowiedzią: ekslibris sekcji. Tylko na rozkładówce. */
+/* Prawa strona przed odpowiedzią: rycina sekcji. Na telefonie trafia pod
+   odpowiedzi, o ile zostało na nią miejsce. */
 .ses-idle {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.ses-idle-foot {
   display: none;
 }
 @media (min-width: 900px) {
-  .ses-idle {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
+  .ses-idle-foot {
+    display: grid;
+    gap: 6px;
+    justify-items: center;
+    padding-top: 18px;
     text-align: center;
   }
 }
+/* Gdy ryciny nie da się wczytać: sam znak sekcji. */
 .ses-plate {
-  display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
-  width: 210px;
-  padding: 26px 20px 22px;
+  gap: 14px;
   color: var(--p-bronze);
-  border: 1px solid rgba(107, 74, 38, 0.45);
-  outline: 1px solid rgba(107, 74, 38, 0.24);
-  outline-offset: 4px;
 }
 .ses-plate-name {
   font-family: var(--serif);
@@ -537,14 +544,11 @@ textarea.ses-input {
   color: var(--p-soft);
 }
 .ses-idle-hint {
-  max-width: 30ch;
-  margin-top: 34px;
+  max-width: 52ch;
   font-size: 14px;
   line-height: 1.6;
+  text-wrap: balance;
   color: var(--p-soft);
-}
-.ses-idle-hint + .ses-idle-hint {
-  margin-top: 12px;
 }
 .ses-idle-hint kbd {
   padding: 1px 6px;
@@ -599,6 +603,11 @@ textarea.ses-input {
   .ses-actions.is-pinned {
     margin-top: 0;
   }
+  /* Wynik bywa długi, więc rycina trzyma się przycisków, a nie środka strony. */
+  .has-pinned .tailpiece > * {
+    justify-content: flex-start;
+    padding-top: 40px;
+  }
   .ses-actions .btn-primary {
     flex: 0 0 auto;
   }
@@ -628,6 +637,80 @@ textarea.ses-input {
 .ses-enter {
   animation: ses-ink 240ms var(--ses-ease) both;
 }
+/* Przewracanie kartki (lib/page-turn.ts): stara prawa strona staje dęba na
+   grzbiecie, nowa lewa opada na jej miejsce. Reszta ekranu się nie rusza. */
+@media (min-width: 900px) {
+  .is-turning {
+    view-transition-name: none;
+  }
+  .is-turning .ses-spread > .ses-page:not(:last-child) {
+    view-transition-name: page-left;
+  }
+  .is-turning .ses-spread > .ses-page:last-child {
+    view-transition-name: page-right;
+  }
+}
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(page-left),
+::view-transition-group(page-right) {
+  animation: none;
+}
+::view-transition-image-pair(page-left),
+::view-transition-image-pair(page-right) {
+  isolation: auto;
+  perspective: 2400px;
+}
+::view-transition-image-pair(page-left) {
+  perspective-origin: 100% 50%;
+}
+::view-transition-image-pair(page-right) {
+  perspective-origin: 0 50%;
+}
+/* Strony miewają różną wysokość, a kartki w księdze nie: stara dostaje wymiar nowej. */
+::view-transition-old(page-left),
+::view-transition-old(page-right) {
+  height: 100%;
+  object-fit: none;
+  object-position: 0 0;
+  background-color: #d5c9ab;
+}
+/* Pod uniesioną kartką jest ciemniej, a ta, na którą opada, gaśnie. */
+::view-transition-new(page-right) {
+  animation: page-shade 230ms ease-in reverse both;
+}
+::view-transition-old(page-left) {
+  animation: page-shade 280ms ease-out 230ms both;
+}
+::view-transition-old(page-right) {
+  z-index: 1;
+  transform-origin: 0 50%;
+  animation: page-lift 230ms cubic-bezier(0.55, 0.05, 0.9, 0.5) both;
+}
+::view-transition-new(page-left) {
+  z-index: 1;
+  transform-origin: 100% 50%;
+  animation: page-land 280ms cubic-bezier(0.12, 0.6, 0.25, 1) 230ms both;
+}
+@keyframes page-lift {
+  to {
+    transform: rotateY(-90deg);
+    filter: brightness(0.72);
+  }
+}
+@keyframes page-shade {
+  to {
+    filter: brightness(0.8);
+  }
+}
+@keyframes page-land {
+  from {
+    transform: rotateY(90deg);
+    filter: brightness(0.72);
+  }
+}
+
 @keyframes ses-wait {
   50% {
     opacity: 0.5;
@@ -880,7 +963,7 @@ textarea.ses-input {
   }
 }
 
-/* --- Wąska kartka: wstęp do powtórki, komunikaty ------------------------------ */
+/* --- Wąska kartka: komunikaty -------------------------------------------------- */
 
 @media (min-width: 900px) {
   .ses-book.is-narrow {

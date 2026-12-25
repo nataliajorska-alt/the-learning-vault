@@ -1,6 +1,7 @@
 /** Co „Dziś" ma do powiedzenia: skład sesji, przycisk startu i zdanie o passie. */
 
 import { plPlural } from "./plural";
+import { printFor, type Print } from "./prints";
 import { buildQueue, toMillis } from "./queue";
 import { estimateMinutes, pickMixTopics, questionsPerTopic } from "./study-plan";
 import { dayGap, effectiveStreakWithGrace, nextMilestone } from "./streak";
@@ -118,6 +119,18 @@ export function streakLine(user: StreakSource | null, now = Date.now()): string 
   return `Passa: ${days(streak)}. Wczoraj wypadło, ale jedno wolne w tygodniu jej nie przerywa. Dziś ją przedłuż.`;
 }
 
+/** Numer dnia w lokalnym kalendarzu: ten sam od rana do nocy, jutro o jeden większy. */
+function localDay(now: number): number {
+  const d = new Date(now);
+  return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000);
+}
+
+/** Rycina na dziś. Jutro przyjdzie następna z sekcji, które stoją na półce. */
+export function printOfDay(slugs: readonly string[], now = Date.now()): Print {
+  const prints = [...new Set(slugs.map(printFor))];
+  return prints[localDay(now) % prints.length] ?? printFor(undefined);
+}
+
 /** Temat rozmowy na dziś. Ten sam od rana do nocy, a w kolejnych dniach
  *  przychodzą po kolei wszystkie, które mają zdania do Salonu. */
 export function salonTopicOfDay(
@@ -132,7 +145,5 @@ export function salonTopicOfDay(
     })
     .sort((a, b) => a.phrase.id.localeCompare(b.phrase.id));
   if (pairs.length === 0) return null;
-  const d = new Date(now);
-  const day = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000);
-  return pairs[day % pairs.length]!;
+  return pairs[localDay(now) % pairs.length]!;
 }

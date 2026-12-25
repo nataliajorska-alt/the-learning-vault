@@ -6,7 +6,9 @@ import Link from "next/link";
 import { SessionFrame } from "@/components/session/SessionFrame";
 import { TheoryReader } from "@/components/session/TheoryReader";
 import { PageSkeleton } from "@/components/ui/PageSkeleton";
+import { spineFor } from "@/components/ui/spine";
 import { useTopics, useVaults } from "@/lib/firestore-data";
+import { printFor } from "@/lib/prints";
 import { topicRoute } from "@/lib/today";
 import { usePageTitle } from "@/lib/use-page-title";
 
@@ -52,9 +54,11 @@ export default function ReadingRoomPage({ params }: { params: { topicId: string 
       subtitle="Sama teoria, bez pytań"
       closeHref={backHref}
       closeLabel={vault ? `Wróć do sekcji ${vault.name}` : "Wróć do sekcji"}
+      cover={vault ? spineFor(vault.slug) : undefined}
     >
       <TheoryReader
         topic={topic}
+        print={printFor(vault?.slug)}
         footer={
           <div className="ses-actions">
             <Link href={topicRoute(topic.id)} className="btn-primary">

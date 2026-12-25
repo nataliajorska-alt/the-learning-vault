@@ -4,41 +4,16 @@ import "./shelf.css";
 
 import type { CSSProperties } from "react";
 import Link from "next/link";
+import { spineFor } from "@/components/ui/spine";
 import { VaultIcon } from "@/components/ui/VaultIcon";
 import { plPlural } from "@/lib/plural";
-
-/** Kolor grzbietu sekcji: ten sam na półce, w regale i na okładce. */
-const SPINE_BY_SLUG: Record<string, string> = {
-  es: "spine-terracotta",
-  psy: "spine-slate",
-  wine: "spine-wine",
-  en: "spine-oxford",
-  art: "spine-lapis",
-  music: "spine-aubergine",
-  savoir: "spine-buff",
-  phil: "spine-steel",
-  hist: "spine-forest-v2",
-  econ: "spine-oxford",
-  blackjack: "spine-racing-v2",
-  avia: "spine-lapis",
-  excel: "spine-moss",
-  sport: "spine-maroon",
-  lit: "spine-forest-v2",
-};
-const SPARE_SPINES = [...new Set(Object.values(SPINE_BY_SLUG))];
-
-/** Nowa sekcja też ma swój stały kolor, a nie wieczną szarość. */
-export function spineFor(slug: string): string {
-  let hash = 0;
-  for (const c of slug) hash = (hash * 31 + c.charCodeAt(0)) >>> 0;
-  return SPINE_BY_SLUG[slug] ?? SPARE_SPINES[hash % SPARE_SPINES.length]!;
-}
 
 export interface BookcaseBook {
   id: string;
   slug: string;
   name: string;
   icon: string;
+  topics: number;
   /** powtórki na dziś */
   due: number;
 }
@@ -47,6 +22,9 @@ export interface BookcaseShelf {
   title: string;
   books: BookcaseBook[];
 }
+
+/** Im więcej tematów, tym grubszy tom: od zeszytu po cegłę. */
+const thickness = (topics: number) => Math.round(Math.min(130, 68 + 18 * Math.sqrt(topics)));
 
 /** Różnice wysokości: stałe, żeby regał nie tasował się przy każdym wejściu. */
 const HEIGHTS = [0, -14, 6, -4, -20, -8, 4, -12, -24];
@@ -59,7 +37,13 @@ export function Bookcase({ shelves }: { shelves: BookcaseShelf[] }) {
           <h2 className="bookcase-plate">{shelf.title}</h2>
           <ul
             className="bookcase-books"
-            style={{ "--n": shelf.books.length } as CSSProperties}
+            style={
+              {
+                "--spines": shelf.books
+                  .map((b) => `minmax(0, ${thickness(b.topics)}px)`)
+                  .join(" "),
+              } as CSSProperties
+            }
           >
             {shelf.books.map((b, i) => (
               <li key={b.id} className={i > 3 && i === shelf.books.length - 1 ? "leans" : ""}>
@@ -77,7 +61,7 @@ export function Bookcase({ shelves }: { shelves: BookcaseShelf[] }) {
                   )}
                   <span className="shelf-band" aria-hidden />
                   <span className="bookcase-icon" aria-hidden>
-                    <VaultIcon name={b.icon} className="w-[22px] h-[22px]" />
+                    <VaultIcon name={b.icon} className="w-7 h-7" />
                   </span>
                   <span className="shelf-title">{b.name}</span>
                   <span className="shelf-band" aria-hidden />

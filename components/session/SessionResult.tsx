@@ -6,15 +6,18 @@ import {
   ArrowRight,
   BookMarked,
   CalendarClock,
+  ChevronRight,
   CloudOff,
   Coins,
   Hourglass,
 } from "lucide-react";
 import { VerdictIcon } from "./QuestionCard";
 import { TheoryInline } from "./TheoryReader";
+import { Tailpiece } from "@/components/ui/Print";
 import { WaxSeal } from "@/components/ui/WaxSeal";
 import { reviewDateLabel } from "@/lib/learning-copy";
 import { plPlural } from "@/lib/plural";
+import { wholePlate, type Print } from "@/lib/prints";
 import { correctAnswerText, givenAnswerText } from "@/lib/question-format";
 import { sessionVerdict, type Verdict } from "@/lib/spaced-repetition";
 import type { SessionAnswer, TopicOutcome } from "@/lib/session-outcome";
@@ -80,6 +83,7 @@ function Fact({ icon, children }: { icon: ReactNode; children: ReactNode }) {
 }
 
 export function SessionResult({
+  print,
   outcomes,
   questions,
   answers,
@@ -93,6 +97,7 @@ export function SessionResult({
   onPractice,
   onAgain,
 }: {
+  print: Print;
   outcomes: TopicOutcome[];
   questions: Question[];
   answers: SessionAnswer[];
@@ -252,6 +257,7 @@ export function SessionResult({
             Zakończ
           </Link>
         </div>
+        <Tailpiece plate={wholePlate(print)} />
       </section>
 
       <section className="ses-page">
@@ -283,7 +289,10 @@ export function SessionResult({
 
         {!mixed && outcomes[0] && verdict !== "correct" && (
           <details className="ses-disclosure">
-            <summary>Przeczytaj teorię jeszcze raz</summary>
+            <summary>
+              <ChevronRight className="w-4 h-4" aria-hidden />
+              Przeczytaj teorię jeszcze raz
+            </summary>
             <div className="pb-4">
               <TheoryInline topic={outcomes[0].topic} />
             </div>

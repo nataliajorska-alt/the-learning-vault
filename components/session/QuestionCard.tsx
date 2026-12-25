@@ -16,6 +16,7 @@ import {
 } from "react";
 import { Check, ChevronRight, CircleSlash2, X } from "lucide-react";
 import { SpeakButton } from "@/components/ui/SpeakButton";
+import { Tailpiece } from "@/components/ui/Print";
 import { VaultIcon } from "@/components/ui/VaultIcon";
 import { checkClosed, checkTyped, type Closeness } from "@/lib/answer-check";
 import {
@@ -33,6 +34,8 @@ import {
   questionTask,
   SPOT_ERROR_HEADING,
 } from "@/lib/question-format";
+import { isTurning, turnPage } from "@/lib/page-turn";
+import type { Plate } from "@/lib/prints";
 import { optionOrder } from "@/lib/study-plan";
 import { tidy } from "@/lib/typography";
 import type { Verdict } from "@/lib/spaced-repetition";
@@ -53,6 +56,8 @@ interface Props {
   seed: string;
   vaultName: string;
   vaultIcon: string;
+  /** rycina na stronie obok, dopóki nie ma na niej notatki */
+  plate: Plate;
   /** kod języka wymowy w sekcjach językowych */
   speakLang: string | null;
   /** odpowiedź przywrócona po odświeżeniu strony */
@@ -97,6 +102,7 @@ export function QuestionCard({
   seed,
   vaultName,
   vaultIcon,
+  plate,
   speakLang,
   initial,
   locked = false,
@@ -120,8 +126,10 @@ export function QuestionCard({
   /** werdykt sprzed „Zalicz mimo to", żeby dało się to cofnąć */
   const [overruled, setOverruled] = useState<Resolution | null>(null);
 
+  const [cameWithPage] = useState(isTurning);
   const shownAt = useRef(Date.now());
   const answeredAt = useRef(0);
+  const leaving = useRef(false);
   const request = useRef<AbortController | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const field = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
@@ -287,13 +295,19 @@ export function QuestionCard({
 
   const next = useCallback(() => {
     // przytrzymany Enter z pola odpowiedzi nie może przeskoczyć werdyktu
-    if (Date.now() - answeredAt.current < 350) return;
-    onNext();
+    if (leaving.current || Date.now() - answeredAt.current < 350) return;
+    leaving.current = true;
+    turnPage(() => {
+      leaving.current = false;
+      onNext();
+    });
   }, [onNext]);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+      // Pod powiększoną ryciną pytanie czeka: klawisze należą do okna na wierzchu.
+      if (document.querySelector("dialog[open]")) return;
       const el = e.target as HTMLElement | null;
       const onControl = !!el?.closest("input, textarea, button, a, summary, select");
       if (stage === "answered") {
@@ -348,7 +362,7 @@ export function QuestionCard({
       </p>
 
       <section className="ses-page" aria-labelledby={headingId}>
-        <div className="ses-enter">
+        <div className={cameWithPage ? undefined : "ses-enter"}>
           <h1
             id={headingId}
             ref={heading}
@@ -471,27 +485,34 @@ export function QuestionCard({
       <section className="ses-page" aria-label="Notatka do pytania">
         {(stage === "asking" || stage === "grading") && (
           <div className="ses-idle">
-            <div className="ses-plate">
-              <VaultIcon name={vaultIcon} className="w-9 h-9 stroke-[1.25]" />
-              <span className="ses-plate-name">{vaultName}</span>
+            <Tailpiece
+              plate={plate}
+              fallback={
+                <div className="ses-plate">
+                  <VaultIcon name={vaultIcon} className="w-16 h-16" />
+                  <span className="ses-plate-name">{vaultName}</span>
+                </div>
+              }
+            />
+            <div className="ses-idle-foot">
+              {hint && <p className="ses-idle-hint">{hint}</p>}
+              <p className="ses-idle-hint">
+                {isClosed(question) ? (
+                  <>
+                    Klawisze <kbd>1</kbd> do <kbd>{order.length}</kbd> wybierają
+                    odpowiedź, <kbd>Enter</kbd> przechodzi dalej.
+                  </>
+                ) : question.type === "open" ? (
+                  <>
+                    <kbd>Ctrl</kbd> + <kbd>Enter</kbd> oddaje odpowiedź.
+                  </>
+                ) : (
+                  <>
+                    <kbd>Enter</kbd> sprawdza odpowiedź.
+                  </>
+                )}
+              </p>
             </div>
-            {hint && <p className="ses-idle-hint">{hint}</p>}
-            <p className="ses-idle-hint">
-              {isClosed(question) ? (
-                <>
-                  Klawisze <kbd>1</kbd> do <kbd>{order.length}</kbd> wybierają
-                  odpowiedź, <kbd>Enter</kbd> przechodzi dalej.
-                </>
-              ) : question.type === "open" ? (
-                <>
-                  <kbd>Ctrl</kbd> + <kbd>Enter</kbd> oddaje odpowiedź.
-                </>
-              ) : (
-                <>
-                  <kbd>Enter</kbd> sprawdza odpowiedź.
-                </>
-              )}
-            </p>
           </div>
         )}
 

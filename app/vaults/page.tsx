@@ -61,11 +61,12 @@ export default function VaultsPage() {
     [vaults, topics]
   );
   const shelves = useMemo<BookcaseShelf[]>(() => {
-    const books = (rows ?? []).map(({ vault: v, reviews }) => ({
+    const books = (rows ?? []).map(({ vault: v, topics: count, reviews }) => ({
       id: v.id,
       slug: v.slug,
       name: v.name,
       icon: v.icon,
+      topics: count,
       due: reviews,
     }));
     return [
@@ -139,7 +140,7 @@ function CatalogRow({ row }: { row: Row }) {
   return (
     <li>
       <Link href={`/vaults/${vault.slug}`} className="row-link tome-row">
-        <VaultIcon name={vault.icon} className="row-icon w-5 h-5" />
+        <VaultIcon name={vault.icon} className="row-icon w-6 h-6" />
         <span className="row-main">
           <span className="row-title tome-row-name">{vault.name}</span>
           <span className="row-sub">{vault.level}</span>

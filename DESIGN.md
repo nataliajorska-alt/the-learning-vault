@@ -1,6 +1,6 @@
 ---
 name: The Learning Vault
-description: Stara biblioteka na jeden wieczór. Ciemny pulpit, papier do pracy, aksamit do rozmowy.
+description: Stara biblioteka na jeden wieczór. Ciemny pulpit, papier do pracy, dawne ryciny, aksamit do rozmowy.
 colors:
   desk: "#1b1108"
   desk-bar: "#140b04"
@@ -123,10 +123,11 @@ components:
 
 Ciemny pulpit, jedna lampa i otwarta księga. Wszystko, co się czyta albo wypełnia, leży na papierze. Wszystko, co tylko prowadzi dalej, zostaje na ciemnym blacie. Aksamit pojawia się wyłącznie w Salonie, bo tam się już nie uczy, tylko rozmawia.
 
-Klimat niosą materiał i krój pisma, nie ozdoby. Zamiast stempli, wstążek i sygnatur jest jedna mocna rzecz na ekran: księga na „Dziś”, regał w „Sekcjach”, zdanie na aksamicie w Salonie, dziennik w Statystykach.
+Klimat niosą materiał, dawna rycina i krój pisma, nie ozdoby. Zamiast stempli, wstążek i sygnatur jest jedna mocna rzecz na ekran: księga na „Dziś”, regał w „Sekcjach”, rycina na stronie sekcji i w sesji, zdanie na aksamicie w Salonie, dziennik w Statystykach.
 
 **Key Characteristics:**
-- trzy materiały z ustalonym znaczeniem: pulpit, papier, aksamit
+- trzy materiały z ustalonym znaczeniem: pulpit, papier, aksamit, a skóra tylko jako oprawa
+- prawdziwe ryciny z XVI do XIX wieku, odbite tym samym atramentem co tekst
 - kursywa szeryfowa tylko w tytułach, reszta spokojnym krojem bezszeryfowym
 - odpowiedzi zakryte paskiem okładki, dopóki się ich nie odkryje
 - jeden czerwony przycisk na sprawę, ten najważniejszy
@@ -151,7 +152,7 @@ Ciepłe brązy i pergamin, złoto jako światło, czerwień lakowa jako decyzja.
 **Zasada trzech linii.** `rule` rozdziela wiersze, `frame` obejmuje księgę i regał, `line` obrysowuje to, co się klika albo wypełnia. Tylko `line` musi mieć kontrast 3:1, i ma.
 **Zasada dwóch znaków.** Kolor nigdy nie jest jedyną informacją. Wynik odpowiedzi to słowo i kształt: ptaszek i „Tak. To samo.”, przekreślone kółko i „Częściowo”, krzyżyk i „Nie”.
 **Zasada natężenia.** W wykresach jedna barwa od jasnej do ciemnej (#b98d3f, #8f6424, #653f12, #3a2108 na papierze). Tekst zostaje w kolorach tekstu.
-**Wyjątek.** Oprawy książek, światło na papierze i cienie mają własne odcienie, zapisane przy swoim elemencie. To rysunek, nie paleta.
+**Wyjątek.** Oprawy książek, światło na papierze i cienie mają własne odcienie, zapisane przy swoim elemencie. To rysunek, nie paleta. Skóra pod złotym napisem jest na tyle ciemna, żeby napis miał kontrast 4,5:1 także w najjaśniejszym miejscu grzbietu.
 
 ## Typography
 
@@ -179,6 +180,25 @@ Kolumna do 1184 px, marginesy 32 px, na telefonie 20 px. Od 1024 px menu jest u 
 
 Głębię dają materiały. Papier rzuca jeden miękki cień na blat, przyciski krótki cień pod spodem, listy na pulpicie są płaskie. Fokus to obwódka 2 px: złota na pulpicie, ciemnoczerwona na papierze.
 
+Blat, półka, skóra, papier i aksamit to pięć małych tekstur w `components/ui/textures/` (razem około 32 KB). Skóra i papier są szare, a kolor dostają w CSS, więc nowa oprawa to jedna zmienna `--hide`. Światło pada zawsze z góry, od lampy.
+
+Od 1024 px księga ma oprawę, blok kartek i grzbiet. W sesji lewy blok rośnie, a prawy maleje z każdym pytaniem, tak jak w czytanej książce.
+
+## Motion
+
+Duży ruch jest jeden: przewracana kartka między stronami sesji (`lib/page-turn.ts`). Trwa pół sekundy, działa tylko na rozkładówce od 900 px i kończy się od razu, gdy ktoś naciśnie klawisz albo dotknie ekranu. Na telefonie, przy ograniczonym ruchu i w przeglądarce bez View Transitions strona po prostu się zmienia.
+
+## Imagery
+
+Każda sekcja ma jedną planszę i dwa zbliżenia, opisane w `lib/prints.ts`. To prawdziwe dzieła z otwartych zbiorów, zawsze z autorem, tytułem i rokiem. Własne sekcje dostają „Świętego Hieronima w pracowni”, a pusty dzień „Czytanie przy lampie”.
+
+- **Druk.** Plik to jeden kolor atramentu (38, 21, 13) z rysunkiem w kanale przezroczystości. Papier prześwituje sam, bez trybów mieszania. Ślad płyty dookoła robi `components/ui/print.css`.
+- **Kolejność.** Na wstępie tematu cała plansza, przy pytaniach zbliżenia, przy wyniku znów całość.
+- **Finalik** (`Tailpiece`): rycina na końcu strony, tylko gdy zostało na nią co najmniej 230 px. Nigdy nie odsuwa treści ani przycisku.
+- **Pas** (`PrintStrip`): szeroki kadr w proporcji od 2,3 do 3, z własnym polem `band`, żeby nikomu nie uciąć głowy. Dotknięcie otwiera całą planszę. Na telefonie to winieta od krawędzi do krawędzi kartki.
+- **Rycina dnia** (`printOfDay`): na „Dziś” codziennie pas z następnej sekcji na półce. Na komputerze to luźna karta wsunięta pod księgę, na telefonie winieta pod przyciskami.
+- **Podmiana.** Nowy obraz dostaje nową nazwę pliku, bo stary siedzi w pamięci telefonu. Wymiary i komplet plików sprawdza `__tests__/prints.test.ts`.
+
 ## Shapes
 
 Kartki mają ostre rogi, przyciski, pola i okna 3 px. Koło tylko dla pieczęci, awatara, liter przy odpowiedziach i kropek postępu. Końce słupków i grzbiety książek mają własne zaokrąglenia.
@@ -191,7 +211,9 @@ Kartki mają ostre rogi, przyciski, pola i okna 3 px. Koło tylko dla pieczęci,
 - **Zakryte zdanie** (`.cover`): brązowy pasek „Odkryj” w miejscu odpowiedzi.
 - **Pola** (`.field`, `.input`, `.pick`): etykieta zawsze nad polem, błąd nad polem i słowami.
 - **Stany** (`.empty`, `.alert`, `.skeleton`, `.page-status`): pusta lista mówi, skąd biorą się wpisy, błąd mówi, co zrobić, szkielet pojawia się dopiero, gdy czekanie trwa.
-- **Regał** (`components/ui/Bookcase.tsx`): grzbiety z liczbą powtórek na zakładce.
+- **Komunikat na całą stronę** (`components/ui/PageMessage.tsx`): otwarta księga, po lewej słowa i przyciski, po prawej rycina. Tak wyglądają strona 404, błąd aplikacji i potwierdzenie dodanego tematu.
+- **Regał** (`components/ui/Bookcase.tsx`): grzbiety z liczbą powtórek na zakładce. Tom jest tym grubszy, im więcej ma tematów, a kolor skóry i tłoczony znak są zawsze te same.
+- **Znaki sekcji** (`components/ui/vault-signs.ts`): piętnaście własnych rysunków z pełnych kształtów, czytelnych od 20 px. Rysowane na siatce 32 px, jednym kolorem.
 
 ## Do's and Don'ts
 
@@ -203,6 +225,7 @@ Kartki mają ostre rogi, przyciski, pola i okna 3 px. Koło tylko dla pieczęci,
 
 ### Don't:
 - **Don't** dodawać etykiet kapitalikami nad nagłówkami, stempli, dat rzymskich ani numerów porządkowych bez potrzeby.
-- **Don't** używać kroju maszynowego ani znaków typu ✦ w roli ikon. Ikony są z Lucide.
+- **Don't** używać kroju maszynowego ani znaków typu ✦ w roli ikon. Ikony w przyciskach i menu są z Lucide, znaki sekcji są własne.
 - **Don't** wprowadzać aksamitu poza Salonem ani papieru pod samą nawigację.
+- **Don't** wstawiać obrazu bez podpisu, bez pewnych praw albo udającego dawną rycinę.
 - **Don't** pisać „Error Vault”, „streak”, „mastered”. Są polskie słowa: Errata, passa, opanowany.

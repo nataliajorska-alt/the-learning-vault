@@ -18,18 +18,18 @@ export interface VaultChoice {
 export const NO_VAULT: VaultChoice = { id: "", name: "", level: "", icon: "BookOpen" };
 
 const ICONS: Array<[icon: string, label: string]> = [
-  ["BookOpen", "Książka"],
+  ["BookOpen", "Księga"],
   ["Globe", "Globus"],
-  ["Languages", "Języki"],
-  ["Brain", "Mózg"],
-  ["Compass", "Kompas"],
+  ["Languages", "Pióro"],
+  ["Brain", "Sowa"],
+  ["Compass", "Róża wiatrów"],
   ["Palette", "Paleta"],
-  ["Music", "Nuta"],
-  ["Landmark", "Kolumny"],
+  ["Music", "Lira"],
+  ["Landmark", "Świątynia"],
   ["Crown", "Korona"],
-  ["Wine", "Kieliszek"],
-  ["TrendingUp", "Wykres"],
-  ["FileSpreadsheet", "Arkusz"],
+  ["Wine", "Winogrona"],
+  ["TrendingUp", "Monety"],
+  ["FileSpreadsheet", "Liczydło"],
   ["Trophy", "Puchar"],
   ["Plane", "Samolot"],
   ["Spade", "Pik"],
@@ -128,7 +128,7 @@ export function VaultField({
                     checked={value.icon === icon}
                     onChange={() => onChange({ ...value, icon })}
                   />
-                  <VaultIcon name={icon} className="w-5 h-5" />
+                  <VaultIcon name={icon} className="w-6 h-6" />
                   <span className="sr-only">{label}</span>
                 </label>
               ))}

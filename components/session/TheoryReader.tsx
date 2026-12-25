@@ -13,6 +13,8 @@ import {
 } from "react";
 import { Square, Volume2 } from "lucide-react";
 import { ZoomTrigger } from "@/components/ui/Lightbox";
+import { Tailpiece } from "@/components/ui/Print";
+import type { Print } from "@/lib/prints";
 import {
   parseTheory,
   splitForSpread,
@@ -151,10 +153,13 @@ const SPREAD_LIMIT = 3400;
 
 export function TheoryReader({
   topic,
+  print,
   titleRef,
   footer,
 }: {
   topic: Topic;
+  /** rycina sekcji: zbliżenie na finalik pod tekstem */
+  print: Print;
   titleRef?: RefObject<HTMLHeadingElement>;
   footer: ReactNode;
 }) {
@@ -215,6 +220,11 @@ export function TheoryReader({
     <p className="ses-prose">Ten temat nie ma jeszcze spisanej teorii.</p>
   );
 
+  // Temat z własną ilustracją nie potrzebuje drugiej.
+  const tail = !topic.imageUrl && (
+    <Tailpiece plate={{ print, frame: print.frames[print.frames.length - 1]! }} />
+  );
+
   if (single) {
     return (
       <div className="ses-spread is-single">
@@ -227,6 +237,7 @@ export function TheoryReader({
               {empty}
             </div>
           </div>
+          {tail}
           {footer}
         </article>
       </div>
@@ -251,6 +262,7 @@ export function TheoryReader({
           <TheoryBlocks blocks={right} />
           {empty}
         </div>
+        {tail}
         {footer}
       </div>
     </article>

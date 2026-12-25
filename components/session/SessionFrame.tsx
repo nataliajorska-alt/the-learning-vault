@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useState, type MutableRefObject, type ReactNode } from "react";
+import {
+  useEffect,
+  useState,
+  type CSSProperties,
+  type MutableRefObject,
+  type ReactNode,
+} from "react";
 import Link from "next/link";
 import { X } from "lucide-react";
 import type { Verdict } from "@/lib/spaced-repetition";
@@ -41,6 +47,7 @@ export function SessionFrame({
   closeHref = "/",
   closeLabel = "Zamknij sesję",
   narrow = false,
+  cover = "",
   children,
 }: {
   title: string;
@@ -52,6 +59,8 @@ export function SessionFrame({
   closeLabel?: string;
   /** jedna wąska kartka zamiast rozkładówki */
   narrow?: boolean;
+  /** klasa koloru oprawy (`spineFor`), gdy cała sesja jest z jednej sekcji */
+  cover?: string;
   children: ReactNode;
 }) {
   const done = segments?.filter((s) => s !== "current" && s !== "pending").length ?? 0;
@@ -87,7 +96,13 @@ export function SessionFrame({
         )}
       </header>
       <main id="main" tabIndex={-1} className="ses-stage focus:outline-none">
-        <div className={`ses-book ${narrow ? "is-narrow" : ""}`}>{children}</div>
+        <div
+          className={`ses-book ${cover} ${narrow ? "is-narrow" : ""}`}
+          // ile kartek leży już po lewej
+          style={segments ? ({ "--done": done / segments.length } as CSSProperties) : undefined}
+        >
+          {children}
+        </div>
       </main>
     </div>
   );

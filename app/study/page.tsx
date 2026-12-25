@@ -170,7 +170,7 @@ function Sections({ vaults, topics }: { vaults: Vault[]; topics: Topic[] }) {
               }
               className="row-link"
             >
-              <VaultIcon name={vault.icon} className="row-icon w-5 h-5" />
+              <VaultIcon name={vault.icon} className="row-icon w-6 h-6" />
               <span className="row-main">
                 <span className="row-title">{vault.name}</span>
                 <span className="row-sub">
