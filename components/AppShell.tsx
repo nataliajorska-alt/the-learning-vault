@@ -6,6 +6,7 @@ import { useEffect, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { LibraryProvider } from "@/lib/library-context";
 import { isFocusRoute } from "@/lib/nav";
+import { usePageTop } from "@/lib/use-page-top";
 import { AuthGate } from "./AuthGate";
 import { TopNav } from "./TopNav";
 import { BottomNav } from "./BottomNav";
@@ -15,7 +16,9 @@ import { LibraryNotice } from "./LibraryNotice";
 import { OfflinePack } from "./OfflinePack";
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const focus = isFocusRoute(usePathname());
+  const pathname = usePathname();
+  const focus = isFocusRoute(pathname);
+  usePageTop(pathname);
 
   useEffect(() => {
     if (!("serviceWorker" in navigator) || process.env.NODE_ENV !== "production") return;

@@ -27,6 +27,8 @@ export interface Topic {
   interval: number;
   ease: number;
   nextReview: Timestamp | Date;
+  /** dzień ostatniej sesji; tematy sprzed tego pola wyliczają go z terminu */
+  lastStudiedAt?: Timestamp | Date | null;
   correctStreak: number;
   totalAttempts: number;
   totalCorrect: number;

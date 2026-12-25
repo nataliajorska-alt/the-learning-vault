@@ -21,7 +21,7 @@ import {
 } from "firebase/firestore";
 import { getFirebase } from "./firebase";
 import { useUser } from "./auth-context";
-import { effectiveStreakWithGrace, REHAB_THRESHOLD } from "./streak";
+import { REHAB_THRESHOLD } from "./streak";
 import type {
   SalonPhrase,
   StudySession,
@@ -63,6 +63,8 @@ export interface UserDoc {
   longestStreak: number;
   /** kiedy ostatnio zużyto „urlop dziekański" (1 dzień ochrony / 7 dni) */
   lastGraceAt?: Timestamp | Date | null;
+  /** kiedy sprawdzono terminy policzone starym algorytmem (albo odłożono to pytanie) */
+  calendarCheckedAt?: Timestamp | Date | null;
   timezone: string;
 }
 
@@ -169,29 +171,6 @@ export async function restoreError({ id, ...entry }: VaultError): Promise<void> 
 
 // --- EXPORT / BACKUP -------------------------------------------------------
 
-/** Jednorazowy zrzut całego, ręcznie kurowanego zbioru użytkowniczki do
- *  backupu (JSON): sekcje, tematy, pytania, frazy Salonu i Errata. */
-export async function exportAllData(
-  uid: string
-): Promise<Record<string, unknown>> {
-  const { db } = getFirebase();
-  const collections = [
-    "vaults",
-    "topics",
-    "questions",
-    "salon_phrases",
-    "errors",
-  ] as const;
-  const out: Record<string, unknown[]> = {};
-  for (const c of collections) {
-    const snap = await getDocs(
-      query(collection(db, c), where("userId", "==", uid))
-    );
-    out[c] = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-  }
-  return { app: "the-learning-vault", uid, ...out };
-}
-
 /** Liczba sesji użytkowniczki — jednorazowy count zamiast 10-letniego realtime
  *  listenera, który służył tylko do ponumerowania lakowej pieczęci. Filtruje
  *  wyłącznie po userId, więc wystarcza indeks pojedynczego pola. */
@@ -265,22 +244,4 @@ export function useAttempts(daysBack: number) {
   }, [user, daysBack]);
 
   return data;
-}
-
-export function effectiveStreak(userDoc: UserDoc | null): number {
-  if (!userDoc) return 0;
-  // lastStudyAt to podstawa passy; fallback na lastActiveAt dla kont sprzed migracji
-  const src = userDoc.lastStudyAt ?? userDoc.lastActiveAt;
-  const last = src instanceof Timestamp
-    ? src.toDate()
-    : src instanceof Date
-    ? src
-    : null;
-  const lastGrace = userDoc.lastGraceAt ? toDate(userDoc.lastGraceAt) : null;
-  return effectiveStreakWithGrace(
-    last,
-    userDoc.streak ?? 0,
-    lastGrace,
-    new Date()
-  );
 }

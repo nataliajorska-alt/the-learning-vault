@@ -23,6 +23,10 @@ export function markTopicOnDevice(uid: string, topicId: string): void {
   }
 }
 
+export function topicsOnDevice(uid: string): number {
+  return read(uid).length;
+}
+
 export function isTopicOnDevice(uid: string, topicId: string): boolean {
   return read(uid).includes(topicId);
 }

@@ -21,7 +21,7 @@ export type SrsState = Pick<
   Topic,
   "interval" | "ease" | "correctStreak" | "totalAttempts" | "totalCorrect"
 > &
-  Partial<Pick<Topic, "status" | "nextReview">>;
+  Partial<Pick<Topic, "status" | "nextReview" | "lastStudiedAt">>;
 
 /** Tyle udanych powtórek z rzędu potrzebuje temat, żeby zostać opanowany… */
 export const MASTERY_STREAK = 4;
@@ -64,11 +64,15 @@ function asDate(value: unknown): Date | null {
   return null;
 }
 
-/** Czy to powtórka przed terminem (termin wypada najwcześniej jutro). */
+/** Czy to powtórka przed terminem (termin wypada najwcześniej jutro). Termin
+ *  przesunięty przy rozkładaniu zaległości się nie liczy: odstęp dawno minął. */
 export function isEarlyReview(state: SrsState, now: Date): boolean {
   if (!state.interval || state.status === "fresh") return false;
+  const today = startOfDay(now).getTime();
+  const last = asDate(state.lastStudiedAt);
+  if (last && addDays(last, state.interval).getTime() <= today) return false;
   const due = asDate(state.nextReview);
-  return due !== null && startOfDay(due).getTime() > startOfDay(now).getTime();
+  return due !== null && startOfDay(due).getTime() > today;
 }
 
 /** Nowy termin tematu po jednej sesji. */

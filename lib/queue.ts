@@ -74,9 +74,11 @@ export function buildQueue(topics: readonly Topic[], now = Date.now()): Queue {
   };
 }
 
-/** Kiedy ostatnio odbyła się sesja z tym tematem (0 = nigdy). Każda sesja ustawia
- *  termin na „dziś + odstęp", więc cofnięcie o odstęp daje jej dzień. */
+/** Kiedy ostatnio odbyła się sesja z tym tematem (0 = nigdy). Starsze tematy nie
+ *  mają tej daty zapisanej, ale każda sesja ustawiała termin na „dziś + odstęp",
+ *  więc cofnięcie o odstęp daje jej dzień. */
 export function lastStudied(topic: Topic, now = Date.now()): number {
+  if (topic.lastStudiedAt) return toMillis(topic.lastStudiedAt);
   const due = toMillis(topic.nextReview);
   if (isNew(topic) || !topic.interval || !due) return 0;
   const d = new Date(due);

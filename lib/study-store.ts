@@ -336,7 +336,11 @@ export function commitSessionEnd(opts: {
   const batch = writeBatch(db);
 
   for (const o of outcomes) {
-    batch.update(doc(db, "topics", o.topic.id), { ...o.after, updatedAt: now });
+    batch.update(doc(db, "topics", o.topic.id), {
+      ...o.after,
+      lastStudiedAt: now,
+      updatedAt: now,
+    });
   }
   batch.set(doc(db, "sessions", session.id), sessionDoc(session, answers, activeSec, now), {
     merge: true,

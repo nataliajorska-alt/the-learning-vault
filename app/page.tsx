@@ -6,6 +6,7 @@ import { useEffect, useMemo } from "react";
 import Link from "next/link";
 import { FirstRunSeed } from "@/components/FirstRunSeed";
 import { ErrataSlips } from "@/components/home/ErrataSlips";
+import { OldDatesNotice } from "@/components/home/OldDatesNotice";
 import { QuestionOfDay } from "@/components/home/QuestionOfDay";
 import { TodayBook } from "@/components/home/TodayBook";
 import { StreakMilestone } from "@/components/StreakMilestone";
@@ -79,6 +80,7 @@ export default function TodayPage() {
         <>
           <StreakMilestone streak={currentStreak(userDoc)} />
           <TodayBook topics={topics} vaults={vaults} />
+          <OldDatesNotice topics={topics} userDoc={userDoc} />
           {now.getDay() === 0 && <WeeklyLetter />}
 
           <section className="section">

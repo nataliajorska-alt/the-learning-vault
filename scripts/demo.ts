@@ -199,24 +199,30 @@ async function seed() {
     if (day > 13 && random() < 0.35) continue;
     const count = random() < 0.3 ? 2 : 1;
     for (let j = 0; j < count; j++) {
-      const t = topics[Math.floor(random() * topics.length)]!;
+      // Połowa wieczorów to miks z kilku tematów, reszta jeden temat od deski do deski.
+      const mix = random() < 0.5;
+      const chosen = [...topics].sort(() => random() - 0.5).slice(0, mix ? 5 : 1);
+      const asked = chosen.flatMap((t) =>
+        t.questions.map((q, i) => ({ t, q, id: `${t.id}_q${i + 1}` })).slice(0, mix ? 5 : 99)
+      );
       const startedAt = daysAgo(day, 19 + j, Math.floor(random() * 50));
       const sid = `s_${++sessions}`;
       let correct = 0;
-      t.questions.forEach((q, i) => {
-        const good = random() < 0.76;
+      asked.forEach(({ t, q, id }, i) => {
+        const good = random() < 0.68 + (60 - day) / 400;
         if (good) correct++;
         w.set(db.doc(`attempts/${sid}_a${i}`), {
-          userId: uid, sessionId: sid, questionId: `${t.id}_q${i + 1}`, topicId: t.id,
+          userId: uid, sessionId: sid, questionId: id, topicId: t.id,
           skill: q.skill ?? null, answer: "", isCorrect: good, verdict: good ? "correct" : "wrong",
           timeTaken: 10 + Math.floor(random() * 50), createdAt: new Date(startedAt.getTime() + i * 45_000),
         });
       });
-      const duration = t.questions.length * 50;
+      const duration = asked.length * (30 + Math.floor(random() * 20));
       w.set(db.doc(`sessions/${sid}`), {
-        userId: uid, mode: "topic", vaultId: t.vaultId, topicIds: [t.id],
+        userId: uid, mode: mix ? "mix" : "topic", vaultId: mix ? null : chosen[0]!.vaultId,
+        topicIds: chosen.map((t) => t.id),
         startedAt, endedAt: new Date(startedAt.getTime() + duration * 1000),
-        questionsAttempted: t.questions.length, questionsCorrect: correct, duration,
+        questionsAttempted: asked.length, questionsCorrect: correct, duration,
       });
     }
   }

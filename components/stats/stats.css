@@ -1,0 +1,300 @@
+/* Statystyki. Sepia to ilość nauki, czerwień atramentu to jej wynik. */
+
+.ledger-spread {
+  display: grid;
+  gap: 34px;
+  margin-top: 14px;
+}
+@media (max-width: 767px) {
+  .ledger {
+    margin-inline: -20px;
+    padding: 26px 18px 30px;
+  }
+}
+@media (min-width: 1024px) {
+  .ledger-spread {
+    grid-template-columns: minmax(0, 1fr) 290px;
+    gap: 56px;
+  }
+}
+
+/* --- Dziennik --------------------------------------------------------------- */
+
+/* Zdanie o wybranym dniu stoi nad tabelą: palec go nie zasłania. */
+.readout {
+  min-height: 3.1em;
+  margin-bottom: 18px;
+  font-size: 16px;
+  line-height: 1.55;
+}
+.readout > span {
+  color: var(--p-soft);
+}
+
+.register {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 13px;
+  line-height: 1.2;
+  color: var(--p-soft);
+}
+.register td,
+.register th {
+  padding: 0;
+  font-weight: 500;
+  text-align: center;
+}
+.register tr > :first-child {
+  width: 36px;
+  padding-right: 8px;
+  text-align: right;
+}
+.register thead th {
+  height: 24px;
+  font-weight: 600;
+  white-space: nowrap;
+  vertical-align: top;
+}
+.day {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 26px;
+}
+.day::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 3px;
+}
+.day.is-0::before {
+  border: 1px solid rgba(60, 40, 20, 0.22);
+}
+.day.is-1::before {
+  background: #b98d3f;
+}
+.day.is-2::before {
+  background: #8f6424;
+}
+.day.is-3::before {
+  background: #653f12;
+}
+.day.is-4::before {
+  background: #3a2108;
+}
+.day.is-at::before {
+  box-shadow: 0 0 0 1.5px #e7dcc2, 0 0 0 3px var(--p-accent);
+}
+.register .day:focus-visible {
+  outline-offset: 1px;
+}
+@media (min-width: 768px) {
+  .day {
+    height: 30px;
+  }
+}
+
+.register tfoot td[colspan] {
+  padding: 22px 0 10px;
+}
+.register tfoot tr:last-child > * {
+  height: 24px;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--p-ink);
+}
+.register tfoot .is-at {
+  color: var(--p-accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.trend {
+  position: relative;
+  height: 84px;
+  border-block: 1px solid var(--p-rule);
+  touch-action: pan-y;
+}
+.trend svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.trend path {
+  fill: none;
+  stroke: #8b2e1f;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.trend-tick {
+  position: absolute;
+  top: 0;
+  right: calc(100% + 8px);
+  font-size: 12px;
+  line-height: 1;
+  transform: translateY(-50%);
+}
+.trend-tick.is-low {
+  top: 100%;
+}
+.trend-hair {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(60, 40, 20, 0.35);
+}
+.trend-dot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  background: #8b2e1f;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #e2d6ba;
+}
+.trend-dot.is-at {
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+}
+
+.register-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 16px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--p-soft);
+}
+.register-key > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.register-key .day {
+  width: 18px;
+  height: 18px;
+}
+
+.ledger-facts > div {
+  padding: 13px 0;
+  border-top: 1px solid var(--p-rule);
+}
+.ledger-facts > div:last-child {
+  border-bottom: 1px solid var(--p-rule);
+}
+.ledger-facts > div,
+.ledger-facts dd {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 16px;
+}
+.ledger-facts dt {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--p-ink);
+}
+.ledger-facts dd {
+  display: contents;
+}
+.ledger-facts b {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.ledger-facts dd > span {
+  flex: 1 1 100%;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--p-soft);
+}
+
+/* --- Słabe punkty i sekcje ------------------------------------------------------- */
+
+.stats-pair {
+  display: grid;
+  gap: 48px;
+  margin-top: 60px;
+}
+@media (min-width: 1024px) {
+  .stats-pair {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 64px;
+  }
+}
+.meters > li {
+  display: grid;
+  grid-template-columns: 138px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 14px;
+  min-height: 38px;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.meters > li > i {
+  height: 8px;
+  overflow: hidden;
+  background: rgba(189, 146, 63, 0.2);
+  border-radius: 4px;
+}
+.meters > li > i > i {
+  display: block;
+  height: 100%;
+  background: #bd923f;
+  border-radius: 0 4px 4px 0;
+}
+.meters b {
+  font-weight: 700;
+  text-align: right;
+}
+
+/* --- Ostatnie sesje ---------------------------------------------------------------- */
+
+.sessions {
+  width: 100%;
+  max-width: 760px;
+  font-size: 15px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+.sessions th,
+.sessions td {
+  padding: 12px 0 12px 16px;
+  text-align: right;
+  vertical-align: top;
+  white-space: nowrap;
+  border-top: 1px solid var(--d-rule);
+}
+.sessions th:first-child {
+  width: 100%;
+  padding-left: 0;
+  text-align: left;
+  white-space: normal;
+}
+.sessions thead th {
+  padding-block: 0 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--d-muted);
+  border: 0;
+}
+.sessions tbody th {
+  font-size: 16px;
+  font-weight: 600;
+}
+.sessions tbody th span {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--d-muted);
+}
+.sessions tbody tr:last-child > * {
+  border-bottom: 1px solid var(--d-rule);
+}

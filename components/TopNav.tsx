@@ -4,10 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Search } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
-import { effectiveStreak, useTopics, useUserDoc } from "@/lib/firestore-data";
+import { useTopics, useUserDoc } from "@/lib/firestore-data";
 import { isActive, NAV_TOP } from "@/lib/nav";
 import { plPlural } from "@/lib/plural";
 import { buildQueue } from "@/lib/queue";
+import { currentStreak } from "@/lib/today";
 import { openCommandPalette } from "./CommandPalette";
 
 export function TopNav() {
@@ -15,7 +16,7 @@ export function TopNav() {
   const { user } = useAuth();
   const userDoc = useUserDoc();
   const topics = useTopics();
-  const streak = effectiveStreak(userDoc);
+  const streak = currentStreak(userDoc);
   const waiting = topics ? buildQueue(topics).reviews.length : 0;
   const name = user?.displayName ?? user?.email ?? "";
 
