@@ -63,19 +63,8 @@
   gap: 10px;
   flex: none;
 }
-.wordmark-seal {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  font-family: var(--serif);
-  font-style: italic;
-  font-weight: 600;
-  font-size: 15px;
-  color: #1b1108;
-  background: radial-gradient(circle at 35% 30%, #e0c083, #8f6c30 70%, #4c3514);
+.wordmark-sign {
+  height: 42px;
 }
 .wordmark-text {
   font-family: var(--serif);

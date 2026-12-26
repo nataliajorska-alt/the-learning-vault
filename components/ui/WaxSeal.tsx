@@ -1,6 +1,7 @@
 "use client";
 
 import { useId } from "react";
+import { KEYHOLE } from "./VaultMark";
 
 type WaxTone = "oxblood" | "gold";
 
@@ -27,6 +28,7 @@ const PALETTES: Record<
 
 interface Props {
   size?: number;
+  /** Liczba na laku. Bez niej odciska się znak aplikacji. */
   label?: string;
   tone?: WaxTone;
   rotate?: number;
@@ -34,13 +36,12 @@ interface Props {
 
 export function WaxSeal({
   size = 56,
-  label = "LV",
+  label,
   tone = "oxblood",
   rotate = -4,
 }: Props) {
   const p = PALETTES[tone];
   const seedId = useId().replace(/[^a-zA-Z0-9]/g, "");
-  const monoSize = size * 0.42;
 
   return (
     <div
@@ -134,24 +135,38 @@ export function WaxSeal({
               "radial-gradient(ellipse 55% 40% at 30% 18%, rgba(255,210,180,0.35), transparent 60%)",
           }}
         />
-        {/* wciśnięty monogram */}
-        <span
-          className="relative"
-          style={{
-            color: p.shadow,
-            fontFamily: "var(--font-cormorant), Georgia, serif",
-            fontStyle: "italic",
-            fontWeight: 600,
-            fontSize: monoSize,
-            letterSpacing: "-0.03em",
-            lineHeight: 1,
-            textShadow:
-              "0 -1px 1.5px rgba(0,0,0,0.85), 0 0.5px 0 rgba(255,200,170,0.35), 0 1px 2px rgba(0,0,0,0.4)",
-            transform: "translateY(-1px)",
-          }}
-        >
-          {label}
-        </span>
+        {/* wciśnięta liczba albo znak aplikacji */}
+        {label ? (
+          <span
+            className="relative"
+            style={{
+              color: p.shadow,
+              fontFamily: "var(--font-cormorant), Georgia, serif",
+              fontStyle: "italic",
+              fontWeight: 600,
+              fontSize: size * 0.42,
+              letterSpacing: "-0.03em",
+              lineHeight: 1,
+              textShadow:
+                "0 -1px 1.5px rgba(0,0,0,0.85), 0 0.5px 0 rgba(255,200,170,0.35), 0 1px 2px rgba(0,0,0,0.4)",
+              transform: "translateY(-1px)",
+            }}
+          >
+            {label}
+          </span>
+        ) : (
+          <svg
+            viewBox="2 2 68 98"
+            className="relative"
+            style={{
+              height: size * 0.5,
+              filter:
+                "drop-shadow(0 -1px 1px rgba(0,0,0,0.7)) drop-shadow(0 1px 0 rgba(255,200,170,0.4))",
+            }}
+          >
+            <path d={KEYHOLE} fill={p.shadow} />
+          </svg>
+        )}
       </div>
     </div>
   );
