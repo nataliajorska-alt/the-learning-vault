@@ -1,18 +1,25 @@
 import Link from "next/link";
+import { PageMessage } from "@/components/ui/PageMessage";
+import { PRINTS } from "@/lib/prints";
 
 export default function NotFound() {
   return (
-    <section className="page-message">
-      <h1>Karta wypadła z szuflady</h1>
-      <p>Pod tym adresem nic nie ma. Mogło zostać usunięte albo wkradła się literówka.</p>
-      <div className="page-message-actions">
-        <Link href="/" className="btn-primary">
-          Wróć na Dziś
-        </Link>
-        <Link href="/vaults" className="btn-ghost">
-          Przejdź do sekcji
-        </Link>
-      </div>
-    </section>
+    <PageMessage
+      title="Ta kartka odfrunęła"
+      print={PRINTS.avia}
+      actions={
+        <>
+          <Link href="/" className="btn-primary">
+            Wróć na Dziś
+          </Link>
+          <Link href="/vaults" className="btn-paper">
+            Przejdź do sekcji
+          </Link>
+        </>
+      }
+    >
+      Pod tym adresem nic nie ma. Strona mogła zostać usunięta albo w adres wkradła się
+      literówka.
+    </PageMessage>
   );
 }

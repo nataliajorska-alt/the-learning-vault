@@ -2,13 +2,15 @@
 //
 // Dokumenty stron: najpierw sieć, kopia dopiero bez internetu.
 // Pliki z /_next/static: mają skrót treści w nazwie i nigdy się nie zmieniają,
-// więc idą prosto z kopii. Obrazy z /art trzymamy osobno, żeby nie wypychały
+// więc idą prosto z kopii. Tak samo obrazy z /art i ryciny z /prints, dlatego
+// podmieniony obraz musi dostać nową nazwę. Mają osobne schowki, żeby nie wypychały
 // plików aplikacji. Firebase i /api przechodzą bez naszego udziału.
 
 const VERSION = "v3";
 const SHELL = `tlv-shell-${VERSION}`;
 const ART = `tlv-art-${VERSION}`;
-const LIMITS = { [SHELL]: 160, [ART]: 40 };
+const PRINTS = `tlv-prints-${VERSION}`;
+const LIMITS = { [SHELL]: 160, [ART]: 40, [PRINTS]: 60 };
 
 // Strony, które mają działać w metrze nawet wtedy, gdy nikt ich dziś nie otwierał.
 const OFFLINE_PAGES = ["/", "/study", "/study/session/new", "/errors/quiz"];
@@ -100,6 +102,8 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(fromCacheFirst(SHELL, request));
   } else if (url.pathname.startsWith("/art/")) {
     event.respondWith(fromCacheFirst(ART, request));
+  } else if (url.pathname.startsWith("/prints/")) {
+    event.respondWith(fromCacheFirst(PRINTS, request));
   } else {
     event.respondWith(fromNetworkFirst(event));
   }

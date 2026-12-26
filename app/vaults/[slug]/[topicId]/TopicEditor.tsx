@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Trash2 } from "lucide-react";
 import { TopicForm } from "@/components/editor/TopicForm";
+import { PageMessage } from "@/components/ui/PageMessage";
 import { PageSkeleton } from "@/components/ui/PageSkeleton";
 import { useUser } from "@/lib/auth-context";
 import { clearBackup, loadBackup, useBackup } from "@/lib/draft-backup";
@@ -15,6 +16,7 @@ import {
   useVaultBySlug,
 } from "@/lib/firestore-data";
 import { plPlural } from "@/lib/plural";
+import { PRINTS } from "@/lib/prints";
 import { loadQuestions } from "@/lib/study-store";
 import { topicRoute } from "@/lib/today";
 import {
@@ -68,28 +70,32 @@ export function TopicEditor({ slug, topicId }: { slug: string; topicId: string }
 
   if (topics && !topic && !removing) {
     return (
-      <div className="page-message">
-        <h1>Nie ma takiego tematu</h1>
-        <p>Mógł zostać usunięty albo adres jest nieaktualny.</p>
-        <div className="page-message-actions">
+      <PageMessage
+        title="Nie ma takiego tematu"
+        print={PRINTS.avia}
+        actions={
           <Link href={`/vaults/${slug}`} className="btn-primary">
             Wróć do sekcji
           </Link>
-        </div>
-      </div>
+        }
+      >
+        Mógł zostać usunięty albo adres jest nieaktualny.
+      </PageMessage>
     );
   }
   if (failed) {
     return (
-      <div className="page-message">
-        <h1>Pytania się nie wczytały</h1>
-        <p>Temat jest bezpieczny w bazie. Zwykle pomaga ponowna próba.</p>
-        <div className="page-message-actions">
+      <PageMessage
+        title="Pytania się nie wczytały"
+        print={PRINTS.psy}
+        actions={
           <button type="button" className="btn-primary" onClick={() => setRound((n) => n + 1)}>
             Spróbuj ponownie
           </button>
-        </div>
-      </div>
+        }
+      >
+        Temat jest bezpieczny w bazie. Zwykle pomaga ponowna próba.
+      </PageMessage>
     );
   }
   if (removing || !uid || !topic || !questions || !phrases || !errata) {

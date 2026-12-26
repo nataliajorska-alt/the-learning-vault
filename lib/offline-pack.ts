@@ -2,9 +2,10 @@
  *  telefonu, zanim ktokolwiek ich potrzebuje. */
 
 import { pickErrata } from "./errata";
+import { printFor, printSrc } from "./prints";
 import { buildQueue, daysFromToday, isTopicDue } from "./queue";
 import { loadQuestionsById, loadTopicMaterial } from "./study-store";
-import type { Topic, VaultError } from "./types";
+import type { Topic, Vault, VaultError } from "./types";
 
 const TODAY_MAX = 20;
 const TOMORROW_MAX = 4;
@@ -41,6 +42,7 @@ function readPacked(key: string, day: string): Set<string> {
 export async function packForOffline(
   uid: string,
   topics: readonly Topic[],
+  vaults: readonly Vault[],
   errors: readonly VaultError[],
   signal: AbortSignal
 ): Promise<void> {
@@ -58,10 +60,16 @@ export async function packForOffline(
 
   for (const t of topicsToPack(topics)) {
     if (signal.aborted) return;
+    // Obraz do lektury i jedna plansza na sekcję: bez zasięgu zastępuje też zbliżenia.
+    // Trzyma je service worker, więc gdy go jeszcze nie ma, czekają do następnego razu.
+    const plate = printFor(vaults.find((v) => v.id === t.vaultId)?.slug).frames[0]!;
+    for (const src of [t.imageUrl, printSrc(plate)]) {
+      if (!src?.startsWith("/") || packed.has(src)) continue;
+      if (!navigator.serviceWorker?.controller) continue;
+      if (await fetch(src).then((r) => r.ok, () => false)) remember(src);
+    }
     if (packed.has(t.id)) continue;
     await loadTopicMaterial(uid, t.id);
-    // obraz do lektury zostaje w pamięci service workera
-    if (t.imageUrl?.startsWith("/")) await fetch(t.imageUrl).catch(() => {});
     remember(t.id);
   }
 

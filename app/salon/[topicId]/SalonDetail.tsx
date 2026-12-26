@@ -6,7 +6,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { ZoomTrigger } from "@/components/ui/Lightbox";
+import { PageMessage } from "@/components/ui/PageMessage";
 import { PageSkeleton } from "@/components/ui/PageSkeleton";
+import { spineFor } from "@/components/ui/spine";
 import { aiFailureText, reviewSalonAttempt } from "@/lib/ai-client";
 import {
   markTopicShownInSalon,
@@ -15,6 +17,7 @@ import {
   useVaults,
 } from "@/lib/firestore-data";
 import { reviewDateLabel } from "@/lib/learning-copy";
+import { PRINTS } from "@/lib/prints";
 import { awardP30Xp, pillarForVaultSlug } from "@/lib/projekt30-xp";
 import { toMillis } from "@/lib/queue";
 import { practicedToday, salonEntries, speakingTime, type SalonEntry } from "@/lib/salon";
@@ -57,24 +60,27 @@ export function SalonDetail({ topicId }: { topicId: string }) {
   if (!entry) {
     const vault = topic && vaults?.find((v) => v.id === topic.vaultId);
     return (
-      <div className="page-message">
-        <h1>{topic ? "Ten temat milczy" : "Nie ma takiego tematu"}</h1>
-        <p>
-          {topic
-            ? `„${topic.title}” nie ma jeszcze zdań do rozmowy. Wystarczą dwa, żeby pojawił się w Salonie.`
-            : "Mógł zostać usunięty albo adres jest nieaktualny."}
-        </p>
-        <div className="page-message-actions">
-          {vault && (
-            <Link href={`/vaults/${vault.slug}/${topicId}#salon`} className="btn-primary">
-              Dopisz zdania
+      <PageMessage
+        title={topic ? "Ten temat milczy" : "Nie ma takiego tematu"}
+        print={topic ? PRINTS.es : PRINTS.avia}
+        cover={vault ? spineFor(vault.slug) : undefined}
+        actions={
+          <>
+            {vault && (
+              <Link href={`/vaults/${vault.slug}/${topicId}#salon`} className="btn-primary">
+                Dopisz zdania
+              </Link>
+            )}
+            <Link href="/salon" className={vault ? "btn-paper" : "btn-primary"}>
+              Wróć do Salonu
             </Link>
-          )}
-          <Link href="/salon" className={vault ? "btn-ghost" : "btn-primary"}>
-            Wróć do Salonu
-          </Link>
-        </div>
-      </div>
+          </>
+        }
+      >
+        {topic
+          ? `„${topic.title}” nie ma jeszcze zdań do rozmowy. Wystarczą dwa, żeby pojawił się w Salonie.`
+          : "Mógł zostać usunięty albo adres jest nieaktualny."}
+      </PageMessage>
     );
   }
 

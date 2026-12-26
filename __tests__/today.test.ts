@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { currentStreak, salonTopicOfDay, streakLine, todayPlan } from "@/lib/today";
+import {
+  currentStreak,
+  printOfDay,
+  salonTopicOfDay,
+  streakLine,
+  todayPlan,
+} from "@/lib/today";
+import { PRINTS } from "@/lib/prints";
 import { choosePlan } from "@/lib/study-plan";
 import { tidy } from "@/lib/typography";
 import type { SalonPhrase, Topic } from "@/lib/types";
@@ -109,6 +116,26 @@ describe("temat dnia w Salonie", () => {
 
   it("pomija zdania po usuniętym temacie", () => {
     expect(salonTopicOfDay([], phrases, NOW)).toBeNull();
+  });
+});
+
+describe("rycina dnia", () => {
+  const shelf = ["es", "phil", "art"];
+
+  it("jest ta sama od rana do nocy, a jutro inna", () => {
+    const night = new Date(2026, 2, 10, 23, 50).getTime();
+    expect(printOfDay(shelf, night)).toBe(printOfDay(shelf, NOW));
+    const week = [0, 1, 2].map((d) => printOfDay(shelf, at(d).getTime()));
+    expect(new Set(week)).toEqual(new Set([PRINTS.es, PRINTS.phil, PRINTS.art]));
+  });
+
+  it("nie powtarza się, gdy kilka własnych sekcji ma tę samą planszę", () => {
+    const own = ["ceramika", "es", "taniec"];
+    expect(printOfDay(own, at(0).getTime())).not.toBe(printOfDay(own, at(1).getTime()));
+  });
+
+  it("ma co pokazać także przy pustej półce", () => {
+    expect(printOfDay([], NOW)).toBe(PRINTS.studio);
   });
 });
 

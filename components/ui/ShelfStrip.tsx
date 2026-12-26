@@ -3,7 +3,7 @@
 import "./shelf.css";
 
 import Link from "next/link";
-import { spineFor } from "@/components/ui/Bookcase";
+import { spineFor } from "@/components/ui/spine";
 import { plPlural } from "@/lib/plural";
 
 export interface ShelfStripVault {

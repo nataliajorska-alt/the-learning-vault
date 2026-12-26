@@ -8,10 +8,19 @@ import { X } from "lucide-react";
 export function ZoomTrigger({
   src,
   caption,
+  label,
+  alt,
+  print = false,
   children,
 }: {
   src: string;
   caption?: string;
+  /** nazwa przycisku, gdy sam podpis nie mówi, co widać */
+  label?: string;
+  /** opis powiększonego obrazu */
+  alt?: string;
+  /** rycina to sam atrament, więc w powiększeniu potrzebuje kartki pod spodem */
+  print?: boolean;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -19,13 +28,21 @@ export function ZoomTrigger({
     <>
       <button
         type="button"
-        aria-label={caption ? `Powiększ: ${caption}` : "Powiększ ilustrację"}
+        aria-label={label ?? (caption ? `Powiększ: ${caption}` : "Powiększ ilustrację")}
         onClick={() => setOpen(true)}
         className="block w-full cursor-zoom-in"
       >
         {children}
       </button>
-      {open && <Lightbox src={src} caption={caption} onClose={() => setOpen(false)} />}
+      {open && (
+        <Lightbox
+          src={src}
+          caption={caption}
+          alt={alt}
+          print={print}
+          onClose={() => setOpen(false)}
+        />
+      )}
     </>
   );
 }
@@ -33,10 +50,14 @@ export function ZoomTrigger({
 function Lightbox({
   src,
   caption,
+  alt,
+  print,
   onClose,
 }: {
   src: string;
   caption?: string;
+  alt?: string;
+  print: boolean;
   onClose: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -51,9 +72,12 @@ function Lightbox({
   return (
     <dialog
       ref={dialog}
-      className="lightbox"
+      className={`lightbox ${print ? "is-print" : ""}`}
       aria-label={caption ?? "Powiększona ilustracja"}
-      onClose={onClose}
+      onClose={() => {
+        // Zdarzenie przychodzi z opóźnieniem, czasem gdy okno jest już znów otwarte.
+        if (!dialog.current?.open) onClose();
+      }}
       onClick={(e) => {
         // Zawężone do okna, bo sama strona też trzyma ten obraz w <figure>.
         const onArtwork = (e.target as Element).closest(".lightbox img, .lightbox figcaption");
@@ -70,7 +94,7 @@ function Lightbox({
       </button>
       <figure>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={src} alt={caption ?? "Ilustracja"} />
+        <img src={src} alt={alt ?? caption ?? "Ilustracja"} />
         {caption && <figcaption>{caption}</figcaption>}
       </figure>
     </dialog>

@@ -18,24 +18,30 @@
 }
 
 @layer base {
-  html,
-  body {
+  html {
     background-color: #1b1108;
+  }
+  body {
+    min-height: 100vh;
     color: var(--c-paper-100);
     font-family: var(--font-manrope), system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Światło świecy z góry i ciemniejszy dół, nieruchome przy przewijaniu. */
-  body {
-    min-height: 100vh;
-    background-image:
-      radial-gradient(ellipse 70% 45% at 50% -5%, rgba(255, 210, 160, 0.055), transparent 70%),
-      radial-gradient(ellipse 130% 60% at 50% 115%, rgba(0, 0, 0, 0.35), transparent 65%),
-      radial-gradient(circle at 1px 1px, rgba(232, 223, 204, 0.025) 1px, transparent 0);
-    background-size: 100% 100%, 100% 100%, 24px 24px;
-    background-attachment: fixed, fixed, scroll;
+  /* Blat z orzecha pod jedną lampą. Osobna, nieruchoma warstwa, bo telefony nie
+     umieją przypiąć samego tła; wysokość nie zależy od chowanego paska adresu. */
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100vh;
+    height: 100lvh;
+    pointer-events: none;
+    background: url("../components/ui/textures/desk.avif") 50% 0 / cover no-repeat;
   }
 
   h1,

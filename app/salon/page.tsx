@@ -130,7 +130,7 @@ function Topics({ entries }: { entries: SalonEntry[] }) {
         {shown.map(({ topic, vault }) => (
           <li key={topic.id}>
             <Link href={`/salon/${topic.id}`} className="row-link">
-              <VaultIcon name={vault.icon} className="row-icon w-5 h-5" />
+              <VaultIcon name={vault.icon} className="row-icon w-6 h-6" />
               <span className="row-main">
                 <span className="row-title">{tidy(topic.title)}</span>
                 <span className="row-sub">

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Check, X } from "lucide-react";
 import { useUser } from "@/lib/auth-context";
+import { VaultIcon } from "@/components/ui/VaultIcon";
 import { errataEffectText } from "@/lib/errata";
 import { OPTION_LETTERS, SPOT_ERROR_HEADING } from "@/lib/question-format";
 import { optionOrder, pickQuestions } from "@/lib/study-plan";
@@ -124,7 +125,8 @@ export function QuestionOfDay({ topics, vaults }: { topics: Topic[]; vaults: Vau
   );
   if (!uid || !question || !saved || !topic) return null;
 
-  const vaultName = vaults.find((v) => v.id === topic.vaultId)?.name ?? "";
+  const vault = vaults.find((v) => v.id === topic.vaultId);
+  const vaultName = vault?.name ?? "";
   const right = Number(question.correctAnswer);
   const picked = saved.picked;
   const answered = picked !== null;
@@ -159,9 +161,12 @@ export function QuestionOfDay({ topics, vaults }: { topics: Topic[]; vaults: Vau
       <div className="section-head">
         <h2 className="section-title">Pytanie dnia</h2>
       </div>
-      <div className="board">
-        <p className="meta">
-          {vaultName}, {tidy(topic.title)}
+      <div className="slip">
+        <p className="meta qod-topic">
+          <VaultIcon name={vault?.icon ?? ""} className="row-icon w-6 h-6" />
+          <span>
+            {vaultName}, {tidy(topic.title)}
+          </span>
         </p>
         <h3 className="qod-text">
           {isSpotError ? SPOT_ERROR_HEADING : tidy(question.text)}

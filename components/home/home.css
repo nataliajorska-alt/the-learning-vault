@@ -1,5 +1,51 @@
 /* Dziś: księga z planem, półka, pytanie dnia, fiszki Erraty. */
 
+/* Rycina dnia. Na komputerze luźna karta wsunięta pod księgę: izolacja trzyma ją pod
+   oprawą, ale nad blatem. Na telefonie winieta pod przyciskami, żeby ich nie odsuwać. */
+.today {
+  position: relative;
+  isolation: isolate;
+}
+.today .vignette {
+  margin-block: 28px 0;
+}
+.today .vignette .print-mark {
+  border-top: 1px solid var(--p-rule);
+}
+.slip.loose-leaf {
+  display: none;
+}
+@media (min-width: 1024px) {
+  /* Zawsze dość miejsca na kartę, także gdy zdanie o passie mieści się w jednej linii. */
+  .today-head {
+    min-height: 140px;
+  }
+  .slip.loose-leaf {
+    display: block;
+    position: absolute;
+    z-index: -1;
+    right: clamp(24px, 3.4vw, 46px);
+    bottom: calc(100% - 20px);
+    width: clamp(300px, 29.5vw, 400px);
+    padding: 12px 14px 30px;
+    transform: rotate(1.4deg);
+    transform-origin: 50% 100%;
+    transition: transform 200ms cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  .slip.loose-leaf:hover {
+    transform: rotate(0.6deg) translateY(-8px);
+  }
+  .loose-leaf figcaption {
+    margin-top: 8px;
+  }
+  /* Bez ryciny (brak sieci) nie ma karty. A karta z gratulacjami stoi dokładnie tam,
+     gdzie wystawałaby rycina. */
+  .slip.loose-leaf:empty,
+  .milestone + .today .slip.loose-leaf {
+    display: none;
+  }
+}
+
 .today-sum {
   max-width: 11em;
   font-family: var(--serif);
@@ -16,6 +62,9 @@
   font-size: 16px;
   line-height: 1.6;
   color: var(--p-soft);
+}
+.tome-page > .print {
+  --print-h: 260px;
 }
 .section-title.today-lineup-title {
   margin-bottom: 14px;
@@ -109,6 +158,7 @@
     display: flex;
     flex-direction: column;
   }
+  .home-pair > section > .slip,
   .home-pair > section > .velvet {
     flex: 1;
   }
@@ -119,21 +169,24 @@
   }
 }
 
+.qod-topic {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
 .qod-text {
   max-width: 30em;
-  margin-top: 8px;
+  margin-top: 12px;
   font-family: var(--serif);
   font-weight: 600;
   font-size: var(--title-m);
   line-height: 1.25;
-  color: var(--c-paper-50);
   text-wrap: pretty;
 }
 .qod-quote {
   margin-top: 12px;
   font-size: 17px;
   line-height: 1.6;
-  color: var(--d-text);
 }
 .qod-options {
   display: grid;
@@ -151,15 +204,15 @@
   text-align: left;
   font-size: 16px;
   line-height: 1.45;
-  color: var(--d-text);
-  background: #170d05;
-  border: 1px solid var(--d-line);
+  color: var(--p-ink);
+  background: var(--p-slip);
+  border: 1px solid var(--p-line);
   border-radius: 3px;
   transition: border-color 140ms ease-out, background-color 140ms ease-out;
 }
 .qod-option:hover:not(:disabled) {
-  background: #2b1b0c;
-  border-color: var(--c-gold-300);
+  background: #fffaf0;
+  border-color: var(--p-bronze);
 }
 .qod-letter {
   display: inline-flex;
@@ -167,31 +220,37 @@
   justify-content: center;
   width: 28px;
   height: 28px;
-  border: 1px solid var(--d-line);
+  border: 1px solid var(--p-line);
   border-radius: 50%;
   font-size: 14px;
   font-weight: 700;
-  color: var(--c-gold-300);
+  color: var(--p-soft);
 }
 .qod-option.is-right {
-  border-color: var(--d-good);
-  background: #16271a;
-  color: #dcebd2;
+  border-color: var(--p-good);
+  background: rgba(31, 74, 44, 0.12);
+  box-shadow: inset 0 0 0 1px var(--p-good);
+}
+.qod-option.is-right > svg {
+  color: var(--p-good);
 }
 .qod-option.is-wrong {
-  border-color: var(--d-bad);
-  background: #34150f;
+  border-color: var(--p-bad);
+  background: rgba(139, 46, 31, 0.1);
+}
+.qod-option.is-wrong > svg {
+  color: var(--p-bad);
 }
 .qod-option.is-idle {
-  color: var(--d-muted);
-  border-color: var(--d-rule);
+  color: var(--p-soft);
+  background: transparent;
+  border-color: var(--p-rule);
 }
 .qod-note {
   margin-top: 20px;
   max-width: var(--measure);
   font-size: 16px;
   line-height: 1.65;
-  color: var(--d-text);
 }
 
 .salon-teaser-title {

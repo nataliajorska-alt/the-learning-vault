@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { PageMessage } from "@/components/ui/PageMessage";
+import { PRINTS } from "@/lib/prints";
 import { usePageTitle } from "@/lib/use-page-title";
 
 const RELOADED_KEY = "lv:reloaded-at";
@@ -49,26 +51,28 @@ export default function ErrorPage({
   }
 
   return (
-    <section className="page-message">
-      <h1>{stale ? "Jest nowsza wersja" : "Kartoteka się zacięła"}</h1>
-      <p>
-        {stale
-          ? "Ta karta była otwarta przed aktualizacją. Odśwież stronę, a wszystko wróci na miejsce."
-          : "To błąd aplikacji, nie twoich danych. Spróbuj jeszcze raz, a jeśli wróci, odśwież stronę."}
-      </p>
-      <div className="page-message-actions">
-        <button
-          type="button"
-          onClick={stale ? () => window.location.reload() : reset}
-          className="btn-primary"
-        >
-          {stale ? "Odśwież stronę" : "Spróbuj ponownie"}
-        </button>
-        <Link href="/" className="btn-ghost">
-          Wróć na Dziś
-        </Link>
-      </div>
-      {error.digest && <p className="page-message-code">Kod błędu: {error.digest}</p>}
-    </section>
+    <PageMessage
+      title={stale ? "Jest nowsza wersja" : "Kartoteka się zacięła"}
+      print={stale ? PRINTS.studio : PRINTS.psy}
+      code={error.digest}
+      actions={
+        <>
+          <button
+            type="button"
+            onClick={stale ? () => window.location.reload() : reset}
+            className="btn-primary"
+          >
+            {stale ? "Odśwież stronę" : "Spróbuj ponownie"}
+          </button>
+          <Link href="/" className="btn-paper">
+            Wróć na Dziś
+          </Link>
+        </>
+      }
+    >
+      {stale
+        ? "Ta karta była otwarta przed aktualizacją. Odśwież stronę, a wszystko wróci na miejsce."
+        : "To błąd aplikacji, nie twoich danych. Spróbuj jeszcze raz, a jeśli wróci, odśwież stronę."}
+    </PageMessage>
   );
 }

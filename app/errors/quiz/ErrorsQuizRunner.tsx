@@ -21,6 +21,7 @@ import {
   restsToday,
 } from "@/lib/errata";
 import { plPlural } from "@/lib/plural";
+import { plateSequence, preloadPlate } from "@/lib/prints";
 import { correctAnswerText, givenAnswerText } from "@/lib/question-format";
 import { shuffled } from "@/lib/study-plan";
 import type { SessionAnswer } from "@/lib/session-outcome";
@@ -134,6 +135,19 @@ function Quiz({
     [errors]
   );
 
+  const plates = useMemo(() => {
+    const slugOf = ({ entry }: Item) => {
+      const topic = entry.topicId ? topics?.find((t) => t.id === entry.topicId) : undefined;
+      return vaults?.find((v) => (topic ? v.id === topic.vaultId : v.name === entry.vaultName))
+        ?.slug;
+    };
+    return plateSequence((items ?? []).map(slugOf));
+  }, [items, topics, vaults]);
+  useEffect(() => {
+    preloadPlate(plates[index]);
+    preloadPlate(plates[index + 1]);
+  }, [plates, index]);
+
   function next() {
     if (!items || !current || !user) return;
     const item = items[index]!;
@@ -216,13 +230,14 @@ function Quiz({
 
   if (!items) {
     return (
-      <SessionFrame title="Errata" closeHref="/errors" closeLabel="Wróć do Erraty" narrow>
-        <div className="ses-spread is-single">
-          <div className="ses-page items-center justify-center text-center">
+      <SessionFrame title="Errata" closeHref="/errors" closeLabel="Wróć do Erraty">
+        <div className="ses-spread">
+          <div className="ses-page">
             <p className="ses-waiting ses-title" role="status">
               Szukam potknięć…
             </p>
           </div>
+          <div className="ses-page" />
         </div>
       </SessionFrame>
     );
@@ -356,6 +371,7 @@ function Quiz({
           seed={sessionId.current}
           vaultName={vault?.name ?? entry.vaultName}
           vaultIcon={vault?.icon ?? "BookOpen"}
+          plate={plates[index]!}
           speakLang={langForVaultSlug(vault?.slug)}
           initial={null}
           nextLabel={index + 1 >= items.length ? "Zobacz wynik" : "Następne pytanie"}

@@ -26,6 +26,15 @@ import {
 import { useUser } from "@/lib/auth-context";
 import { reviewDateLabel, topicQueueReason } from "@/lib/learning-copy";
 import { plPlural } from "@/lib/plural";
+import { turnPage } from "@/lib/page-turn";
+import {
+  plateSequence,
+  preloadPlate,
+  printFor,
+  PRINTS,
+  wholePlate,
+  type Print,
+} from "@/lib/prints";
 import { buildQueue, isNew, toMillis } from "@/lib/queue";
 import {
   rewindTotals,
@@ -64,7 +73,9 @@ import {
 } from "@/lib/study-store";
 import { tidy } from "@/lib/typography";
 import { usePageTitle } from "@/lib/use-page-title";
+import { Tailpiece } from "@/components/ui/Print";
 import { langForVaultSlug } from "@/components/ui/SpeakButton";
+import { spineFor } from "@/components/ui/spine";
 import { QuestionCard, type Resolution } from "@/components/session/QuestionCard";
 import { SectionPicker } from "@/components/session/SectionPicker";
 import {
@@ -257,6 +268,22 @@ function Session({
     [plan]
   );
 
+  const plates = useMemo(
+    () =>
+      plateSequence(
+        (plan?.questions ?? []).map(
+          (q) => vaultById.get(topicById.get(q.topicId)?.vaultId ?? "")?.slug
+        ),
+        // cała plansza była już na stronie wstępnej
+        plan && openingPhase(plan, compact) === "intro" ? 1 : 0
+      ),
+    [plan, vaultById, topicById, compact]
+  );
+  useEffect(() => {
+    preloadPlate(plates[index]);
+    preloadPlate(plates[index + 1]);
+  }, [plates, index]);
+
   const guard = useCallback((write: Promise<void>) => {
     write.catch((e) => {
       console.error("Zapis sesji odrzucony", e);
@@ -358,7 +385,7 @@ function Session({
   }, [plan, user, index, answers, topicById, vaultById, guard, finish]);
 
   function openTest() {
-    setPhase("test");
+    turnPage(() => setPhase("test"));
   }
   function openTheory() {
     setPhase("theory");
@@ -387,13 +414,14 @@ function Session({
   }
   if (!plan) {
     return (
-      <SessionFrame title="Sesja" narrow>
-        <div className="ses-spread is-single">
-          <div className="ses-page items-center justify-center text-center">
+      <SessionFrame title="Sesja">
+        <div className="ses-spread">
+          <div className="ses-page">
             <p className="ses-waiting ses-title" role="status">
               Szukam kart…
             </p>
           </div>
+          <div className="ses-page" />
         </div>
       </SessionFrame>
     );
@@ -404,6 +432,8 @@ function Session({
   const countText = `${count} ${plPlural(count, "pytanie", "pytania", "pytań")}, około ${minutes} min`;
   const only = plan.kind === "topic" ? plan.topics[0]! : null;
   const onlyVault = only ? vaultById.get(only.vaultId) : undefined;
+  const oneVault = plan.header.vaultId ? vaultById.get(plan.header.vaultId) : undefined;
+  const cover = oneVault && spineFor(oneVault.slug);
 
   if (practice) {
     return (
@@ -411,6 +441,7 @@ function Session({
         questions={practice}
         seed={`${plan.header.id}:practice`}
         title={plan.title}
+        cover={cover}
         topicById={topicById}
         vaultOf={(t) => (t ? vaultById.get(t.vaultId) : undefined)}
         onDone={(tally) => {
@@ -431,8 +462,9 @@ function Session({
     // „Następny miks" powtarza ten sam adres, więc ma sens tylko po miksie dnia
     const canRepeat = route === sessionRoute({ topicId: null, mode: "mix", vaultSlug: null, limit: null });
     return (
-      <SessionFrame title={plan.title} subtitle="Wynik sesji">
+      <SessionFrame title={plan.title} subtitle="Wynik sesji" cover={cover}>
         <SessionResult
+          print={printFor(oneVault?.slug)}
           outcomes={finished.outcomes}
           questions={plan.questions}
           answers={answers}
@@ -462,8 +494,8 @@ function Session({
 
   if (phase === "intro" && only) {
     return (
-      <SessionFrame title={onlyVault?.name ?? "Powtórka"} narrow>
-        <div className="ses-spread is-single">
+      <SessionFrame title={onlyVault?.name ?? "Powtórka"} cover={cover}>
+        <div className="ses-spread">
           <section className="ses-page">
             <h1 className="ses-title">{tidy(only.title)}</h1>
             <p className="ses-lead">{topicQueueReason(only)}</p>
@@ -487,6 +519,9 @@ function Session({
             </div>
             <p className="ses-actions-note mt-4">{countText}</p>
           </section>
+          <div className="ses-page">
+            <Tailpiece plate={wholePlate(printFor(onlyVault?.slug))} />
+          </div>
         </div>
       </SessionFrame>
     );
@@ -498,9 +533,11 @@ function Session({
         title={onlyVault?.name ?? "Teoria"}
         subtitle={isNew(only) ? "Nowy temat, najpierw teoria" : "Teoria przed powtórką"}
         clock={<SessionClock activeSec={activeSec} />}
+        cover={cover}
       >
         <TheoryReader
           topic={only}
+          print={printFor(onlyVault?.slug)}
           titleRef={titleRef}
           footer={
             <div className="ses-actions">
@@ -533,6 +570,7 @@ function Session({
       count={`${index + 1} z ${count}`}
       clock={<SessionClock activeSec={activeSec} />}
       segments={segments}
+      cover={cover}
     >
       <div className="ses-spread">
         <QuestionCard
@@ -541,6 +579,7 @@ function Session({
           seed={plan.header.id}
           vaultName={vault?.name ?? ""}
           vaultIcon={vault?.icon ?? "BookOpen"}
+          plate={plates[index]!}
           speakLang={langForVaultSlug(vault?.slug)}
           initial={given}
           locked={given?.committed}
@@ -672,6 +711,7 @@ function PracticeRound({
   questions,
   seed,
   title,
+  cover,
   topicById,
   vaultOf,
   onDone,
@@ -679,6 +719,7 @@ function PracticeRound({
   questions: Question[];
   seed: string;
   title: string;
+  cover: string | undefined;
   topicById: Map<string, Topic>;
   vaultOf: (t: Topic | undefined) => { name: string; icon: string; slug: string } | undefined;
   onDone: (tally: PracticeTally) => void;
@@ -688,11 +729,13 @@ function PracticeRound({
   const question = questions[index]!;
   const topic = topicById.get(question.topicId);
   const vault = vaultOf(topic);
+  const plates = plateSequence(questions.map((q) => vaultOf(topicById.get(q.topicId))?.slug));
 
   return (
     <SessionFrame
       title="Powtórka chybionych"
       subtitle={title}
+      cover={cover}
       count={`${index + 1} z ${questions.length}`}
       segments={questions.map((q, i) => {
         const r = results.find((x) => x.questionId === q.id);
@@ -706,6 +749,7 @@ function PracticeRound({
           seed={seed}
           vaultName={vault?.name ?? ""}
           vaultIcon={vault?.icon ?? "BookOpen"}
+          plate={plates[index]!}
           speakLang={langForVaultSlug(vault?.slug)}
           initial={null}
           nextLabel={index + 1 >= questions.length ? "Wróć do wyniku" : "Następne pytanie"}
@@ -734,14 +778,19 @@ function PracticeRound({
 // --- gdy nie ma czego otworzyć ---------------------------------------------------
 
 function ProblemCard({ problem, onRetry }: { problem: Problem; onRetry: () => void }) {
-  const card = (title: string, text: string, actions: ReactNode) => (
-    <SessionFrame title="Sesja" narrow>
-      <div className="ses-spread is-single">
+  const card = (title: string, text: string, actions: ReactNode, print?: Print) => (
+    <SessionFrame title="Sesja" narrow={!print}>
+      <div className={`ses-spread ${print ? "" : "is-single"}`}>
         <section className="ses-page">
           <h1 className="ses-title">{title}</h1>
           <p className="ses-lead">{text}</p>
           <div className="ses-choice">{actions}</div>
         </section>
+        {print && (
+          <div className="ses-page">
+            <Tailpiece plate={wholePlate(print)} />
+          </div>
+        )}
       </div>
     </SessionFrame>
   );
@@ -762,7 +811,8 @@ function ProblemCard({ problem, onRetry }: { problem: Problem; onRetry: () => vo
               Powtórz mimo to
             </Link>
           )}
-        </>
+        </>,
+        PRINTS.lamp
       );
     case "empty":
       return card(
@@ -775,7 +825,8 @@ function ProblemCard({ problem, onRetry }: { problem: Problem; onRetry: () => vo
           <Link href="/admin" className="btn-paper">
             Wklej notatki
           </Link>
-        </>
+        </>,
+        PRINTS.studio
       );
     case "missing":
       return card(

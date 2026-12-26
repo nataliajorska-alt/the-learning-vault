@@ -7,12 +7,15 @@ import { useMemo } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { TopicCard } from "@/components/TopicCard";
-import { spineFor } from "@/components/ui/Bookcase";
+import { PageMessage } from "@/components/ui/PageMessage";
 import { PageSkeleton } from "@/components/ui/PageSkeleton";
+import { PrintPlate, PrintStrip } from "@/components/ui/Print";
+import { spineFor } from "@/components/ui/spine";
 import { VaultIcon } from "@/components/ui/VaultIcon";
 import { useTopics, useVaultBySlug } from "@/lib/firestore-data";
 import { queueSummary } from "@/lib/learning-copy";
 import { plPlural } from "@/lib/plural";
+import { printFor, PRINTS, wholePlate } from "@/lib/prints";
 import { buildQueue, isTopicDue, toMillis } from "@/lib/queue";
 import { usePageTitle } from "@/lib/use-page-title";
 import type { Topic, Vault } from "@/lib/types";
@@ -24,15 +27,17 @@ export default function VaultDetailPage({ params }: { params: { slug: string } }
 
   if (vault === null) {
     return (
-      <div className="page-message">
-        <h1>Nie ma takiej sekcji</h1>
-        <p>Adres jest nieaktualny albo sekcja należy do innego konta.</p>
-        <div className="page-message-actions">
+      <PageMessage
+        title="Nie ma takiej sekcji"
+        print={PRINTS.avia}
+        actions={
           <Link href="/vaults" className="btn-primary">
             Zobacz wszystkie sekcje
           </Link>
-        </div>
-      </div>
+        }
+      >
+        Adres jest nieaktualny albo sekcja należy do innego konta.
+      </PageMessage>
     );
   }
   return (
@@ -62,39 +67,55 @@ function VaultView({ vault, topics }: { vault: Vault; topics: Topic[] }) {
   }, [topics]);
   const waiting = queueSummary(reviews.length, fresh.length);
   const addHref = `/admin?sekcja=${vault.slug}`;
+  const print = printFor(vault.slug);
 
   return (
     <>
-      <header className="vault-head">
-        <div className={`vault-cover ${spineFor(vault.slug)}`} aria-hidden>
-          <VaultIcon name={vault.icon} className="w-7 h-7" />
-        </div>
-        <div className="vault-head-main">
-          <h1 className="page-title">{vault.name}</h1>
-          <p className="page-lead">
-            {topics.length === 0
-              ? "Ta sekcja nie ma jeszcze tematów."
-              : `${topics.length} ${plPlural(topics.length, "temat", "tematy", "tematów")}${
-                  mastered > 0
-                    ? `, ${mastered} ${plPlural(mastered, "opanowany", "opanowane", "opanowanych")}`
-                    : ""
-                }. ${waiting ? `Na dziś ${waiting}.` : "Na dziś wszystko zrobione."}`}
-          </p>
-        </div>
-        <div className="actions">
-          {waiting && (
-            <Link href={`/study/session/new?mode=vault&vault=${vault.slug}`} className="btn-primary">
-              Zacznij sesję
-            </Link>
-          )}
-          <Link href={addHref} className={topics.length === 0 ? "btn-primary" : "btn-ghost"}>
-            Dodaj temat
-          </Link>
-          {topics.length === 0 && (
-            <Link href="/admin/preset" className="btn-ghost">
-              Wybierz gotową lekcję
-            </Link>
-          )}
+      <header className={`tome vault-tome ${spineFor(vault.slug)}`}>
+        <div className="tome-spread">
+          <div className="tome-page vault-frontispiece">
+            <PrintPlate plate={wholePlate(print)} />
+          </div>
+          <div className="tome-page vault-title-page">
+            <div className="vignette">
+              <PrintStrip print={print} />
+            </div>
+            <VaultIcon name={vault.icon} className="vault-emblem" />
+            <h1 className="page-title">{vault.name}</h1>
+            <p className="page-lead">
+              {topics.length === 0 ? (
+                "Ta sekcja nie ma jeszcze tematów."
+              ) : (
+                <>
+                  <span>
+                    {topics.length} {plPlural(topics.length, "temat", "tematy", "tematów")}
+                    {mastered > 0 &&
+                      `, ${mastered} ${plPlural(mastered, "opanowany", "opanowane", "opanowanych")}`}
+                    .
+                  </span>{" "}
+                  <span>{waiting ? `Na dziś ${waiting}.` : "Na dziś wszystko zrobione."}</span>
+                </>
+              )}
+            </p>
+            <div className="actions">
+              {waiting && (
+                <Link
+                  href={`/study/session/new?mode=vault&vault=${vault.slug}`}
+                  className="btn-primary"
+                >
+                  Zacznij sesję
+                </Link>
+              )}
+              <Link href={addHref} className={topics.length === 0 ? "btn-primary" : "btn-paper"}>
+                Dodaj temat
+              </Link>
+              {topics.length === 0 && (
+                <Link href="/admin/preset" className="btn-paper">
+                  Wybierz gotową lekcję
+                </Link>
+              )}
+            </div>
+          </div>
         </div>
       </header>
       <Group title="Na dziś" topics={reviews} slug={vault.slug} />

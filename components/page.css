@@ -1,7 +1,8 @@
 /* ============================================================
    Wspólny język ekranów: nagłówki, powierzchnie, listy, pola.
    Trzy materiały: ciemny pulpit (tło), papier (to, co się czyta
-   i wypełnia) i aksamit (tylko Salon).
+   i wypełnia) i aksamit (tylko Salon). Skóra jest tylko oprawą
+   księgi i grzbietem na półce.
    ============================================================ */
 
 :root {
@@ -40,7 +41,49 @@
   /* aksamit */
   --v-text: #f0dfd2;
   --v-soft: #e0c3b8;
+
+  /* Rysunek materiałów, wspólny dla księgi na „Dziś”, w sesji i w sekcji. */
+  --hide: #40250f; /* skóra oprawy, klasy .spine-* podmieniają kolor */
+  --leather: url("./ui/textures/leather.avif");
+  --paper-grain: url("./ui/textures/paper.avif");
+  --paper-light:
+    radial-gradient(ellipse 80% 420px at 18% 0, rgba(255, 248, 228, 0.62), transparent 70%),
+    linear-gradient(180deg, #e8ddc4 0%, #e3d7bc 40%, #dccfb0 100%);
+  --edge-side: repeating-linear-gradient(
+    90deg,
+    #d8caa6 0 1px,
+    #a5916a 1px 1.5px,
+    #cbbb95 1.5px 2.5px,
+    #b6a37b 2.5px 3px
+  );
+  --edge-foot: repeating-linear-gradient(
+    0deg,
+    #cfc09b 0 1px,
+    #9c885f 1px 1.5px,
+    #c2b28c 1.5px 2.5px,
+    #ab976e 2.5px 3px
+  );
+  --book-shadow:
+    inset 0 1px 0 rgba(255, 226, 184, 0.22),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.55),
+    0 2px 3px rgba(0, 0, 0, 0.55),
+    0 14px 22px -10px rgba(0, 0, 0, 0.75),
+    0 44px 60px -30px rgba(0, 0, 0, 0.95);
 }
+
+/* Kolor oprawy sekcji: ten sam na półce, w regale i w księdze. */
+.spine-terracotta { --hide: #73291b; }
+.spine-wine { --hide: #46121a; }
+.spine-oxford { --hide: #1f2a40; }
+.spine-lapis { --hide: #213a52; }
+.spine-aubergine { --hide: #3f2340; }
+.spine-buff { --hide: #5a3f1e; }
+.spine-slate { --hide: #33363d; }
+.spine-forest-v2 { --hide: #243f2b; }
+.spine-racing-v2 { --hide: #153020; }
+.spine-steel { --hide: #2d4252; }
+.spine-moss { --hide: #474524; }
+.spine-maroon { --hide: #571b1b; }
 @media (max-width: 767px) {
   :root {
     --title-l: 27px;
@@ -223,23 +266,17 @@
   isolation: isolate;
   color: var(--p-ink);
   background-color: var(--c-paper-200);
-  background-image:
-    radial-gradient(ellipse 80% 420px at 18% 0, rgba(255, 248, 228, 0.6), transparent 70%),
-    linear-gradient(180deg, #e7dcc2 0%, #e2d6ba 40%, #dccfb0 100%);
-}
-.slip::before,
-.tome-spread::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='1.6' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.45  0 0 0 0 0.32  0 0 0 0 0.18  0 0 0 0.14 0'/></filter><rect width='100%25' height='100%25' filter='url(%23p)'/></svg>");
+  background-image: var(--paper-grain), var(--paper-light);
+  background-size: 256px, auto, auto;
+  background-blend-mode: multiply, normal, normal;
 }
 .slip {
   padding: 24px;
   border-radius: 2px;
-  box-shadow: 0 18px 34px -20px rgba(0, 0, 0, 0.85);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 252, 240, 0.65),
+    0 1px 2px rgba(0, 0, 0, 0.5),
+    0 20px 32px -18px rgba(0, 0, 0, 0.9);
 }
 @media (min-width: 768px) {
   .slip {
@@ -342,7 +379,7 @@
   background: #5a1f16;
 }
 
-/* --- Otwarta księga: plan dnia ------------------------------------------------ */
+/* --- Otwarta księga: plan dnia i karta sekcji ---------------------------------- */
 
 .tome {
   margin-inline: -20px;
@@ -354,37 +391,64 @@
 .tome-page + .tome-page {
   border-top: 1px solid var(--p-rule);
 }
+.tome .page-title {
+  color: var(--p-ink);
+}
+.tome .page-lead {
+  color: var(--p-soft);
+}
 @media (min-width: 1024px) {
+  /* Skórzana oprawa, na niej blok kartek, na nim otwarta rozkładówka. */
   .tome {
+    position: relative;
     margin-inline: 0;
-    padding: 11px;
-    border: 1px solid var(--d-frame);
-    background-color: #2a190f;
-    background-image: linear-gradient(180deg, #3b2413 0%, #2a190f 45%, #1c0f07 100%);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 214, 160, 0.14),
-      0 26px 50px -24px rgba(0, 0, 0, 0.85);
+    padding: 9px 14px 17px;
+    border-radius: 5px;
+    background-color: var(--hide);
+    background-image: linear-gradient(180deg, rgba(255, 220, 170, 0.1), rgba(0, 0, 0, 0.38)),
+      var(--leather);
+    background-size: auto, 170px;
+    background-blend-mode: normal, soft-light;
+    box-shadow: var(--book-shadow);
+  }
+  .tome::before {
+    content: "";
+    position: absolute;
+    inset: 11px 8px 9px;
+    border-radius: 1px 1px 3px 3px;
+    background:
+      linear-gradient(180deg, transparent 0, rgba(40, 24, 8, 0.6)) 0 100% / 100% 8px no-repeat,
+      linear-gradient(90deg, rgba(40, 24, 8, 0.5), transparent 6px calc(100% - 6px), rgba(40, 24, 8, 0.6)),
+      var(--edge-foot) 0 100% / 100% 8px no-repeat,
+      var(--edge-side);
   }
   .tome-spread {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    box-shadow: 0 1px 2px rgba(40, 22, 6, 0.6);
   }
+  /* Kartki opadają do grzbietu: cień w zagięciu i jaśniejszy garb obok. */
   .tome-spread::after {
     content: "";
     position: absolute;
     top: 0;
     bottom: 0;
     left: 50%;
-    width: 72px;
+    width: 340px;
     transform: translateX(-50%);
     z-index: -1;
     pointer-events: none;
     background: linear-gradient(
       90deg,
       transparent 0%,
-      rgba(70, 45, 20, 0.1) 30%,
-      rgba(40, 24, 10, 0.42) 50%,
-      rgba(70, 45, 20, 0.1) 70%,
+      rgba(255, 250, 232, 0.3) 20%,
+      rgba(96, 66, 30, 0.07) 36%,
+      rgba(70, 45, 18, 0.2) 45%,
+      rgba(36, 20, 6, 0.52) 49.8%,
+      rgba(36, 20, 6, 0.44) 50.2%,
+      rgba(70, 45, 18, 0.17) 55%,
+      rgba(96, 66, 30, 0.06) 64%,
+      rgba(255, 250, 232, 0.26) 80%,
       transparent 100%
     );
   }
@@ -420,10 +484,7 @@
   isolation: isolate;
   padding: 26px 24px;
   color: var(--v-text);
-  background-color: var(--c-burgundy);
-  background-image:
-    radial-gradient(ellipse 60% 70% at 30% 20%, rgba(180, 70, 90, 0.22), transparent 60%),
-    radial-gradient(ellipse 70% 60% at 80% 90%, rgba(20, 5, 12, 0.55), transparent 60%);
+  background: var(--c-burgundy) url("./ui/textures/velvet.avif") 50% 0 / cover no-repeat;
   border: 1px solid var(--d-frame);
   border-radius: 3px;
 }
@@ -677,8 +738,7 @@ select.input option {
   color: var(--d-soft);
 }
 .page-message {
-  max-width: 640px;
-  padding: 8vh 0;
+  --print-h: 300px;
 }
 .page-message h1 {
   font-family: var(--serif);
@@ -686,15 +746,15 @@ select.input option {
   font-weight: 500;
   font-size: var(--title-xl);
   line-height: 1.1;
-  color: var(--c-paper-50);
+  color: var(--p-ink);
   text-wrap: balance;
 }
-.page-message p {
+.page-message-text > p {
   max-width: var(--measure);
   margin-top: 14px;
   font-size: 17px;
   line-height: 1.6;
-  color: var(--d-soft);
+  color: var(--p-soft);
 }
 .page-message-actions,
 .actions {
@@ -706,10 +766,22 @@ select.input option {
 .page-message-actions {
   margin-top: 26px;
 }
-.page-message .page-message-code {
+.page-message-text > .page-message-code {
   margin-top: 28px;
   font-size: 14px;
-  color: var(--d-muted);
+  color: var(--p-soft);
+}
+@media (min-width: 1024px) {
+  .page-message {
+    --print-h: 420px;
+    margin-top: 4vh;
+  }
+  .page-message-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+  }
 }
 .empty {
   max-width: var(--measure);
@@ -874,6 +946,13 @@ select.input option {
   max-height: calc(100dvh - 150px);
   margin: 0 auto;
   box-shadow: 0 0 0 10px #1f140d, 0 0 0 11px rgba(184, 146, 77, 0.5);
+}
+.lightbox.is-print img {
+  padding: clamp(12px, 3vw, 28px);
+  background-color: var(--c-paper-200);
+  background-image: var(--paper-grain), var(--paper-light);
+  background-size: 256px, auto, auto;
+  background-blend-mode: multiply, normal, normal;
 }
 .lightbox figcaption {
   max-width: var(--measure);
