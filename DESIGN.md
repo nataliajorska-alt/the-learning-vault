@@ -214,6 +214,8 @@ Kartki mają ostre rogi, przyciski, pola i okna 3 px. Koło tylko dla pieczęci,
 - **Komunikat na całą stronę** (`components/ui/PageMessage.tsx`): otwarta księga, po lewej słowa i przyciski, po prawej rycina. Tak wyglądają strona 404, błąd aplikacji i potwierdzenie dodanego tematu.
 - **Regał** (`components/ui/Bookcase.tsx`): grzbiety z liczbą powtórek na zakładce. Tom jest tym grubszy, im więcej ma tematów, a kolor skóry i tłoczony znak są zawsze te same.
 - **Znaki sekcji** (`components/ui/vault-signs.ts`): piętnaście własnych rysunków z pełnych kształtów, czytelnych od 20 px. Rysowane na siatce 32 px, jednym kolorem.
+- **Znak aplikacji** (`components/ui/VaultMark.tsx`): biblioteka widziana przez dziurkę od klucza, w mosiężnej ramie, zawsze na ciemnym. W laku odciska się sam obrys.
+- **Ikona** (`design/icon.svg`, gotowe pliki w `public/icons`): ten sam znak na skórzanej oprawie. Na kartę przeglądarki jest osobna, uproszczona wersja ustawiona na siatce 16 px. Zmieniona ikona dostaje nowe nazwy plików, bo Chrome nie odświeża jej pod starym adresem. Na iPhonie widać ją dopiero po ponownym dodaniu aplikacji do ekranu.
 
 ## Do's and Don'ts
 

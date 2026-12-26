@@ -28,10 +28,10 @@
   margin: 0 auto;
   padding: 48px 20px calc(48px + env(safe-area-inset-bottom));
 }
-.gate-main .wordmark-seal {
-  width: 56px;
-  height: 56px;
-  font-size: var(--title-m);
+.gate-sign {
+  height: 112px;
+  /* światło z biblioteki pada na drzwi */
+  filter: drop-shadow(0 0 28px rgba(255, 176, 84, 0.36));
 }
 .gate h1 {
   margin-top: 24px;

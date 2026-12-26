@@ -10,6 +10,7 @@ import { plPlural } from "@/lib/plural";
 import { buildQueue } from "@/lib/queue";
 import { currentStreak } from "@/lib/today";
 import { openCommandPalette } from "./CommandPalette";
+import { VaultMark } from "./ui/VaultMark";
 
 export function TopNav() {
   const pathname = usePathname();
@@ -23,10 +24,8 @@ export function TopNav() {
   return (
     <header className="topbar">
       <div className="topbar-row">
-        <Link href="/" className="wordmark">
-          <span className="wordmark-seal" aria-hidden>
-            LV
-          </span>
+        <Link href="/" className="wordmark" aria-label="The Learning Vault">
+          <VaultMark className="wordmark-sign" />
           <span className="wordmark-text">
             The Learning <b>Vault</b>
           </span>

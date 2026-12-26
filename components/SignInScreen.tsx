@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth-context";
 import { signInError, type SignInError } from "@/lib/sign-in-error";
+import { VaultMark } from "./ui/VaultMark";
 
 /** Próbka tego, jak działa cała aplikacja: najpierw pytanie, potem odpowiedź. */
 const PAINTINGS = [
@@ -43,9 +44,7 @@ export function SignInScreen() {
   return (
     <main className="gate">
       <div className="gate-main">
-        <span className="wordmark-seal" aria-hidden>
-          LV
-        </span>
+        <VaultMark className="gate-sign" />
         <h1>The Learning Vault</h1>
         <p>
           Prywatna biblioteka na krótką sesję dziennie. Podsuwa powtórkę, zanim zapomnisz,

@@ -26,10 +26,10 @@ export const metadata: Metadata = {
   manifest: "/manifest.json",
   icons: {
     icon: [
-      { url: "/icon.svg", type: "image/svg+xml" },
-      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/keyhole.svg", type: "image/svg+xml" },
+      { url: "/icons/keyhole-192.png", sizes: "192x192", type: "image/png" },
     ],
-    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+    apple: [{ url: "/icons/keyhole-180.png", sizes: "180x180", type: "image/png" }],
   },
 };
 

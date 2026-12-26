@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>The Learning Vault</title>
+  <!--
+    Źródło ikony aplikacji: biblioteka widziana przez dziurkę od klucza.
+    Pliki w public/icons to ten rysunek wyrenderowany w Chromium w 1024 px i pomniejszony:
+      512 i 192   rogi zaokrąglone na 20% boku, za nimi przezroczystość; mniej niż maska iPhone'a (22,4%),
+                  więc po jej przycięciu nigdy nie widać prześwitu
+      180         pełny kwadrat, bo iPhone sam przycina rogi
+      maskable    pełny kwadrat, a #znak ma skalę 0.87 zamiast 1.05, żeby zmieścił się w kole Androida
+    Nowy rysunek dostaje nowe nazwy plików, bo przeglądarki trzymają ikonę pod starym adresem.
+    Znak na kartę przeglądarki (keyhole.svg) i znak w aplikacji (VaultMark.tsx) to osobne, prostsze rysunki.
+  -->
+  <defs>
+    <path id="dziurka" d="M378.4 609.7A252 252 0 1 1 645.6 609.7Q687.5 752.3 746.9 848Q762 884 726 888Q512 914 298 888Q262 884 277.1 848Q336.5 752.3 378.4 609.7Z"/>
+    <clipPath id="otwor"><use href="#dziurka"/></clipPath>
+
+    <radialGradient id="skora" cx=".36" cy=".08" r="1.08">
+      <stop offset="0" stop-color="#7a211a"/>
+      <stop offset=".45" stop-color="#480f0c"/>
+      <stop offset="1" stop-color="#180403"/>
+    </radialGradient>
+    <filter id="ziarno" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".066 .074" numOctaves="4" seed="11" result="szum"/>
+      <feDiffuseLighting in="szum" surfaceScale="2.6" diffuseConstant=".62" lighting-color="#fff">
+        <feDistantLight azimuth="232" elevation="54"/>
+      </feDiffuseLighting>
+    </filter>
+
+    <linearGradient id="mosiadz" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff6d8"/>
+      <stop offset=".18" stop-color="#f0cd84"/>
+      <stop offset=".46" stop-color="#b07d34"/>
+      <stop offset=".68" stop-color="#ecc880"/>
+      <stop offset="1" stop-color="#6b4718"/>
+    </linearGradient>
+    <linearGradient id="rowek" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7d5520"/>
+      <stop offset=".34" stop-color="#c49448"/>
+      <stop offset=".6" stop-color="#fbe6ae"/>
+      <stop offset="1" stop-color="#cf9f52"/>
+    </linearGradient>
+    <linearGradient id="drzwi" x1=".2" y1="0" x2=".7" y2="1">
+      <stop offset="0" stop-color="#120401"/>
+      <stop offset=".42" stop-color="#3a1a07"/>
+      <stop offset=".78" stop-color="#c97c2c"/>
+      <stop offset="1" stop-color="#ffd488"/>
+    </linearGradient>
+
+    <radialGradient id="lampa" gradientUnits="userSpaceOnUse" cx="560" cy="150" r="760">
+      <stop offset="0" stop-color="#fffdf0"/>
+      <stop offset=".2" stop-color="#ffe7a4"/>
+      <stop offset=".42" stop-color="#fbb653"/>
+      <stop offset=".7" stop-color="#b8601f"/>
+      <stop offset="1" stop-color="#4a1c07"/>
+    </radialGradient>
+    <linearGradient id="z-gory" gradientUnits="userSpaceOnUse" x1="0" y1="150" x2="0" y2="900">
+      <stop offset="0" stop-color="#fff1c2" stop-opacity=".42"/>
+      <stop offset=".35" stop-color="#ffcf7c" stop-opacity=".06"/>
+      <stop offset=".62" stop-color="#1a0702" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#120401" stop-opacity=".62"/>
+    </linearGradient>
+    <linearGradient id="grzbiet">
+      <stop offset="0" stop-opacity=".66"/>
+      <stop offset=".13" stop-opacity=".14"/>
+      <stop offset=".3" stop-color="#fff" stop-opacity=".42"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity=".05"/>
+      <stop offset=".8" stop-opacity=".12"/>
+      <stop offset="1" stop-opacity=".7"/>
+    </linearGradient>
+
+    <filter id="cien-tomu" x="-.3" y="-.3" width="1.6" height="1.6"><feGaussianBlur stdDeviation="9"/></filter>
+    <filter id="cien" x="-.3" y="-.3" width="1.6" height="1.6"><feGaussianBlur stdDeviation="20"/></filter>
+    <filter id="blask" x="-.6" y="-.6" width="2.2" height="2.2"><feGaussianBlur stdDeviation="64"/></filter>
+  </defs>
+
+  <!-- skórzana oprawa -->
+  <rect width="1024" height="1024" fill="url(#skora)"/>
+  <rect width="1024" height="1024" filter="url(#ziarno)" opacity=".7" style="mix-blend-mode:soft-light"/>
+
+  <g id="znak" transform="translate(512 512) scale(1.05) translate(-512 -520)">
+    <use href="#dziurka" fill="#ff9a3a" opacity=".4" filter="url(#blask)"/>
+    <use href="#dziurka" fill="none" stroke="#080100" stroke-width="58" opacity=".7" filter="url(#cien)" transform="translate(8 20)"/>
+
+    <!-- biblioteka: światło lampy i cztery tomy -->
+    <g clip-path="url(#otwor)">
+      <rect width="1024" height="1024" fill="url(#lampa)"/>
+      <g fill="#3a1206" opacity=".5" filter="url(#cien-tomu)" transform="translate(16)">
+        <path d="M256 408h90v522h-90zM346 304h96v626h-96zM442 256h102v674H442z"/>
+        <path d="M560 306h92v624h-92z" transform="rotate(8.5 560 930)"/>
+      </g>
+      <g>
+        <rect x="256" y="408" width="90" height="522" rx="10" fill="#dda846"/>
+        <path d="M256 478h90v60h-90z" fill="#7d2817"/>
+        <path d="M256 434h90v8h-90zm0 17h90v5h-90zm0 18h90v6h-90zm0 72h90v6h-90zm0 79h90v8h-90zm0 17h90v5h-90zm0 143h90v8h-90zm0 17h90v5h-90z" fill="#ffe09a"/>
+        <rect x="256" y="408" width="90" height="522" rx="10" fill="url(#grzbiet)"/>
+      </g>
+      <g>
+        <rect x="346" y="304" width="96" height="626" rx="10" fill="#35679f"/>
+        <path d="M346 396h96v76h-96z" fill="#ecdaa8"/>
+        <path d="M346 330h96v8h-96zm0 17h96v5h-96zm0 40h96v6h-96zm0 88h96v6h-96zm0 145h96v8h-96zm0 17h96v5h-96zm0 153h96v8h-96zm0 17h96v5h-96z" fill="#ffe09a"/>
+        <rect x="346" y="304" width="96" height="626" rx="10" fill="url(#grzbiet)"/>
+      </g>
+      <g>
+        <rect x="442" y="256" width="102" height="674" rx="10" fill="#c94c33"/>
+        <path d="M442 364h102v70H442z" fill="#5d150c"/>
+        <path d="M442 282h102v8H442zm0 17h102v5H442zm0 56h102v6H442zm0 82h102v6H442zm0 203h102v8H442zm0 17h102v5H442zm0 143h102v8H442zm0 17h102v5H442z" fill="#ffe09a"/>
+        <rect x="442" y="256" width="102" height="674" rx="10" fill="url(#grzbiet)"/>
+      </g>
+      <g transform="rotate(8.5 560 930)">
+        <rect x="560" y="306" width="92" height="624" rx="10" fill="#3f8758"/>
+        <path d="M560 396h92v72h-92z" fill="#ecdaa8"/>
+        <path d="M560 332h92v8h-92zm0 17h92v5h-92zm0 38h92v6h-92zm0 84h92v6h-92zm0 169h92v8h-92zm0 17h92v5h-92zm0 133h92v8h-92zm0 17h92v5h-92z" fill="#ffe09a"/>
+        <rect x="560" y="306" width="92" height="624" rx="10" fill="url(#grzbiet)"/>
+      </g>
+      <rect width="1024" height="1024" fill="url(#z-gory)"/>
+      <use href="#dziurka" fill="none" stroke="#a3500f" stroke-width="112" opacity=".62" filter="url(#cien)" style="mix-blend-mode:multiply"/>
+      <use href="#dziurka" fill="none" stroke="url(#drzwi)" stroke-width="68"/>
+    </g>
+
+    <!-- mosiężna rama -->
+    <g fill="none">
+      <use href="#dziurka" stroke="#241003" stroke-width="48"/>
+      <use href="#dziurka" stroke="url(#mosiadz)" stroke-width="42"/>
+      <use href="#dziurka" stroke="url(#rowek)" stroke-width="26"/>
+      <use href="#dziurka" stroke="url(#mosiadz)" stroke-width="15"/>
+    </g>
+  </g>
+</svg>

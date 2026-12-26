@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>The Learning Vault</title>
+  <!-- Znak na kartę przeglądarki: uproszczony i ustawiony na siatce 16 px (4 jednostki to jeden piksel). -->
+  <defs>
+    <linearGradient id="skora" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#86261a"/>
+      <stop offset="1" stop-color="#3d0c08"/>
+    </linearGradient>
+    <linearGradient id="mosiadz" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe9b0"/>
+      <stop offset=".5" stop-color="#e2b362"/>
+      <stop offset="1" stop-color="#b98540"/>
+    </linearGradient>
+    <linearGradient id="lampa" x1="0" y1="0" x2="0" y2="1">
+      <stop offset=".1" stop-color="#fff8df"/>
+      <stop offset=".45" stop-color="#ffce74"/>
+    </linearGradient>
+    <clipPath id="otwor">
+      <path d="M22.1 39A18 18 0 1 1 41.9 39Q44.5 48.9 47.7 55Q48.6 58 45.6 58H18.4Q15.4 58 16.3 55Q19.5 48.9 22.1 39Z"/>
+    </clipPath>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#skora)"/>
+  <g clip-path="url(#otwor)">
+    <path d="M0 0h64v64H0z" fill="url(#lampa)"/>
+    <path d="M12 20h16v44H12z" fill="#3c70b2"/>
+    <path d="M28 12h8v52h-8z" fill="#c8432a"/>
+    <path d="M36 24h16v40H36z" fill="#37834f"/>
+  </g>
+  <path d="M22.1 39A18 18 0 1 1 41.9 39Q44.5 48.9 47.7 55Q48.6 58 45.6 58H18.4Q15.4 58 16.3 55Q19.5 48.9 22.1 39Z" fill="none" stroke="url(#mosiadz)" stroke-width="4"/>
+</svg>
