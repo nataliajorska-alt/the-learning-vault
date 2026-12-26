@@ -35,7 +35,7 @@ Trzy rzeczy naraz, których nie łączą zwykłe fiszki (wniosek): powtórka ca�
 
 ## Brand Commitments
 
-- Nazwa: The Learning Vault. Znak: otwarta księga na skórzanej okładce, w aplikacji pieczęć LV.
+- Nazwa: The Learning Vault. Znak: biblioteka widziana przez dziurkę od klucza. Ten sam kształt jest na ikonie, w nagłówku, na ekranie logowania i odciśnięty w laku.
 - „Old money po cichu”: stara biblioteka, bez fajerwerków, bez emoji, bez pochwał.
 - Głos po odpowiedzi: „Tak. To samo.”, „Częściowo. Tu jest sedno:”, „Nie. Tu jest sedno:”.
 - Interfejs po polsku. Do czytelniczki mówimy w formie żeńskiej albo bezosobowo.
